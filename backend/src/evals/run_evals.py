@@ -195,9 +195,10 @@ async def run() -> dict[str, Any]:
     return report
 
 
-def main() -> None:
-    asyncio.run(run())
+async def main() -> dict[str, Any]:
+    """Async entrypoint for CLI/module execution."""
+    return await run()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

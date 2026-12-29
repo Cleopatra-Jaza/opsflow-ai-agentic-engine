@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, ClipboardList, CreditCard, RefreshCw, ShieldAlert, TriangleAlert } from "lucide-react";
+import { Bot, CheckCircle2, ClipboardList, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { approveAction, getApprovals, getTraces, ApprovalItem, TraceEntry } from "@/lib/api";
 
@@ -51,7 +51,11 @@ export default function RightPanel() {
   }, [fetchApprovals, fetchTraces]);
 
   const handleApprove = async (threadId: string, approved: boolean, note?: string) => {
-    setApproving((prev) => new Set([...prev, threadId]));
+    setApproving((prev) => {
+      const next = new Set(prev);
+      next.add(threadId);
+      return next;
+    });
     try {
       await approveAction(threadId, approved, note);
       await fetchApprovals();
@@ -60,10 +64,10 @@ export default function RightPanel() {
       alert(approved ? "Approval failed" : "Rejection failed");
     } finally {
       setApproving((prev) => {
-                const next = new Set(prev);
-                next.delete(threadId);
-                return next;
-              });
+        const next = new Set(prev);
+        next.delete(threadId);
+        return next;
+      });
     }
   };
 
@@ -169,7 +173,7 @@ export default function RightPanel() {
                   <th className="pb-2 text-left w-1/6">Latency</th>
                   <th className="pb-2 text-left w-1/6">Tokens</th>
                   <th className="pb-2 text-left w-1/6">Cost</th>
-                  <th className="pb-2 text-left">Status</div>
+                  <th className="pb-2 text-left">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -197,7 +201,7 @@ export default function RightPanel() {
       </div>
 
       <div className="p-4 border-t border-slate-800 bg-slate-950/80 text-[10px] text-slate-500 leading-relaxed">
-        Human-in-the-Loop: sensitive actions (refunds > $500, outbound emails) pause before execution. Approve or reject from this queue.
+        Human-in-the-Loop: sensitive actions (refunds &gt; $500, outbound emails) pause before execution. Approve or reject from this queue.
       </div>
     </div>
   );

@@ -28,7 +28,9 @@ export default function CenterPanel({ onApprovalRequired }: CenterPanelProps) {
   const eventsRef = useRef<Array<{ node: string; detail: string; latencyMs: number }>>([]);
 
   const scrollToBottom = useCallback(() => {
-    scrollRef.current?.scrollTop = scrollRef.current?.scrollHeight ?? 0;
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
   }, []);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function CenterPanel({ onApprovalRequired }: CenterPanelProps) {
     setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
 
     try {
-      await streamAgent(userMessage, threadId, (event) => {
+      await streamAgent(userMessage, threadId ?? undefined, (event) => {
         switch (event.type) {
           case "trace":
             eventsRef.current.push({ node: event.node, detail: event.detail, latencyMs: event.latency_ms });
@@ -62,21 +64,22 @@ export default function CenterPanel({ onApprovalRequired }: CenterPanelProps) {
             setMessages((prev) => [
               ...prev,
               {
-                role: "assistant",
+                role: "assistant" as const,
                 content: event.content,
                 citations: event.citations,
-                node: activeTrace,
+                node: activeTrace ?? undefined,
                 latencyMs: eventsRef.current[eventsRef.current.length - 1]?.latencyMs,
               },
             ]);
             break;
           case "metrics":
             setMessages((prev) => {
-              const last = prev[prev.length - 1];
+              const next = [...prev];
+              const last = next[next.length - 1];
               if (last && last.role === "assistant") {
-                prev[prev.length - 1] = { ...last, cost: event.estimated_cost_usd, latencyMs: event.latency_ms };
+                next[next.length - 1] = { ...last, cost: event.estimated_cost_usd, latencyMs: event.latency_ms };
               }
-              return prev;
+              return next;
             });
             break;
           case "done":
@@ -172,7 +175,7 @@ export default function CenterPanel({ onApprovalRequired }: CenterPanelProps) {
                   </div>
                 )}
 
-                {msg.node || msg.latencyMs !== undefined || msg.cost !== undefined && (
+                {(msg.node || msg.latencyMs !== undefined || msg.cost !== undefined) && (
                   <div className="mt-2 flex items-center gap-2 text-[10px] text-slate-500">
                     {msg.node && <span className="flex items-center gap-1"><Search className="w-2.5 h-2.5" /> {msg.node}</span>}
                     {msg.latencyMs !== undefined && <span>{msg.latencyMs}ms</span>}

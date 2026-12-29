@@ -1,10 +1,10 @@
 "use client";
 
-import { Copy, FileText, Plus, Search, Trash2, Upload } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, CrmOverview, Customer, Order } from "@/lib/api";
+import { Database, FileText, Plus, Search, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, CrmOverview } from "@/lib/api";
 
-type StatusVariant = "active" | "completed" | "refunded" | "pending" | "churn_risk" | "suspended" | "shipped" | "cancelled";
+type StatusVariant = "active" | "completed" | "refunded" | "pending" | "processing" | "delivered" | "churn_risk" | "suspended" | "shipped" | "cancelled";
 
 function StatusBadge({ status }: { status: string }) {
   const variant: StatusVariant = status as StatusVariant;
