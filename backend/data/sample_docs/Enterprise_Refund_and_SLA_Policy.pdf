@@ -1,0 +1,341 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 4
+/Kids [ 4 0 R 6 0 R 8 0 R 10 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+>>
+>>
+/Contents 5 0 R
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 1741
+>>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 740 Td
+(ENTERPRISE REFUND AND SLA POLICY) Tj
+T*
+(Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations) Tj
+T*
+() Tj
+T*
+(1. Refund Policy Overview) Tj
+T*
+(This policy defines refund eligibility, approval requirements, and timelines for OpsFlow) Tj
+T*
+(subscription customers. Refund requests must include account ID, invoice number,) Tj
+T*
+(business justification, and the requested refund amount in USD.) Tj
+T*
+() Tj
+T*
+(2. Tiered Refund Eligibility \(Subscription Plans\)) Tj
+T*
+(Enterprise Tier:) Tj
+T*
+(- Eligible for prorated refunds within 30 calendar days of invoice date.) Tj
+T*
+(- Unused seats are refundable when removed during the same billing cycle.) Tj
+T*
+(- Contract minimum commitments are non-refundable unless a service-level breach is confirmed.) Tj
+T*
+(- Data export support is included during the refund review period.) Tj
+T*
+() Tj
+T*
+(Pro Tier:) Tj
+T*
+(- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.) Tj
+T*
+(- Unused seats may be credited to the next invoice; cash refunds require manager review.) Tj
+T*
+(- Add-on overage charges are non-refundable after usage is incurred.) Tj
+T*
+() Tj
+T*
+(Starter Tier:) Tj
+T*
+(- Refund requests accepted within 14 calendar days of purchase \(first-time customers only\).) Tj
+T*
+(- No refunds after 14 days except where required by applicable law.) Tj
+T*
+(- Unused seats are not refundable on monthly Starter plans.) Tj
+T*
+() Tj
+T*
+(3. Non-Refundable Items) Tj
+T*
+(- Professional services, onboarding packages, and custom integration work.) Tj
+T*
+(- Third-party pass-through fees and taxes already remitted.) Tj
+T*
+(- Accounts terminated for material policy violation or fraud.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<<
+/Type /Page
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+>>
+>>
+/Contents 7 0 R
+/Parent 2 0 R
+>>
+endobj
+7 0 obj
+<<
+/Length 1500
+>>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 740 Td
+(4. Fraud and Dispute Escalation Rules) Tj
+T*
+(OpsFlow applies fraud-prevention controls to protect customers and the company.) Tj
+T*
+(All refund requests are screened for identity verification, payment anomalies,) Tj
+T*
+(chargeback history, and unusual account activity before approval.) Tj
+T*
+() Tj
+T*
+(4.1 Mandatory Human-in-the-Loop \(HITL\) Approval) Tj
+T*
+(- Any single refund greater than $500 USD requires Human-in-the-Loop manager approval.) Tj
+T*
+(- Refunds greater than $5,000 USD require Finance Director approval plus HITL manager sign-off.) Tj
+T*
+(- Bulk refunds \(3+ invoices for one account in 7 days\) require HITL fraud review.) Tj
+T*
+(- Agent-initiated refund actions MUST pause and create an approval ticket before execution.) Tj
+T*
+() Tj
+T*
+(4.2 Fraud Indicators) Tj
+T*
+(- Mismatched billing identity or unverified payment method changes within 24 hours.) Tj
+T*
+(- Repeated refund requests across related accounts or shared devices.) Tj
+T*
+(- Disputed invoices previously marked as delivered and accepted.) Tj
+T*
+(- Evidence of account takeover or compromised credentials.) Tj
+T*
+() Tj
+T*
+(4.3 Escalation SLA) Tj
+T*
+(- High-risk cases: escalate to Fraud Operations within 1 business hour.) Tj
+T*
+(- Manager HITL decision target: within 4 business hours for Enterprise customers.) Tj
+T*
+(- Customer notification must include case ID, status, and next action timestamp.) Tj
+T*
+(- All escalation decisions are recorded in the immutable audit log.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<<
+/Type /Page
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+>>
+>>
+/Contents 9 0 R
+/Parent 2 0 R
+>>
+endobj
+9 0 obj
+<<
+/Length 1358
+>>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 740 Td
+(5. Enterprise SLA and Uptime Credits) Tj
+T*
+(OpsFlow Enterprise plans include a 99.9% monthly uptime Service Level Agreement \(SLA\).) Tj
+T*
+(Uptime is measured per calendar month excluding scheduled maintenance windows announced) Tj
+T*
+(at least 48 hours in advance.) Tj
+T*
+() Tj
+T*
+(5.1 Uptime Credit Calculation \(Automated\)) Tj
+T*
+(- Monthly Uptime >= 99.9%: no credit.) Tj
+T*
+(- Monthly Uptime < 99.9% and >= 99.0%: 10% service credit of monthly subscription fee.) Tj
+T*
+(- Monthly Uptime < 99.0% and >= 95.0%: 25% service credit of monthly subscription fee.) Tj
+T*
+(- Monthly Uptime < 95.0%: 50% service credit of monthly subscription fee.) Tj
+T*
+() Tj
+T*
+(5.2 Credit Rules) Tj
+T*
+(- Credits are applied to future invoices and are not cash refunds by default.) Tj
+T*
+(- Customer must submit an SLA credit request within 30 days after month end.) Tj
+T*
+(- Automated credit calculation uses monitored availability data and incident records.) Tj
+T*
+(- Credits exclude downtime caused by customer network, third-party outages, or misuse.) Tj
+T*
+() Tj
+T*
+(5.3 Enterprise Support Response Targets) Tj
+T*
+(- Severity 1 \(critical outage\): response within 30 minutes, 24x7.) Tj
+T*
+(- Severity 2 \(major degradation\): response within 2 business hours.) Tj
+T*
+(- Severity 3 \(minor issue\): response within 1 business day.) Tj
+ET
+endstream
+endobj
+10 0 obj
+<<
+/Type /Page
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+>>
+>>
+/Contents 11 0 R
+/Parent 2 0 R
+>>
+endobj
+11 0 obj
+<<
+/Length 1407
+>>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 740 Td
+(6. Customer Communication and Compliance Standards) Tj
+T*
+(OpsFlow communicates refund, dispute, and SLA decisions clearly and consistently.) Tj
+T*
+(All customer-facing messages must include the case reference ID and policy basis.) Tj
+T*
+() Tj
+T*
+(6.1 Communication Standards) Tj
+T*
+(- Acknowledge receipt of refund/SLA requests within 1 business day.) Tj
+T*
+(- Provide plain-language explanations of eligibility, required evidence, and timelines.) Tj
+T*
+(- Do not promise outcomes before verification and required HITL approvals are complete.) Tj
+T*
+(- Use secure channels for sharing invoices, account identifiers, or dispute evidence.) Tj
+T*
+() Tj
+T*
+(6.2 Compliance and Recordkeeping) Tj
+T*
+(- Retain refund, dispute, and SLA records for 7 years per compliance policy.) Tj
+T*
+(- Store approval evidence \(manager identity, timestamp, decision\) in AuditLog records.) Tj
+T*
+(- Protect PII and payment data according to least-privilege access controls.) Tj
+T*
+(- Automated agent actions must be explainable and traceable to policy sections.) Tj
+T*
+() Tj
+T*
+(7. Policy Administration) Tj
+T*
+(- Policy owner: Finance & Customer Operations.) Tj
+T*
+(- Legal review cycle: semi-annual or upon material regulatory change.) Tj
+T*
+(- Exceptions require written approval from Finance Director and Compliance Officer.) Tj
+T*
+(- For questions, contact policy-ops@opsflow.example.) Tj
+ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000132 00000 n 
+0000000181 00000 n 
+0000000358 00000 n 
+0000002151 00000 n 
+0000002328 00000 n 
+0000003880 00000 n 
+0000004057 00000 n 
+0000005467 00000 n 
+0000005646 00000 n 
+trailer
+<<
+/Size 12
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+7106
+%%EOF
