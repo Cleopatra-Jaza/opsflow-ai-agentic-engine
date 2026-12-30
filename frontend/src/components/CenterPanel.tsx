@@ -1,32 +1,27 @@
 "use client";
 
-import { ArrowRight, Bot, Clock, Loader2, RefreshCw, Search, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { streamAgent } from "@/lib/api";
-import { TracePill } from "./TracePill";
-
-type AgentEvent =
-  | { type: "trace"; node: string; detail: string; latency_ms: number }
-  | { type: "approval_required"; thread_id: string; tool_name: string; tool_args: Record<string, unknown>; reason: string }
-  | { type: "answer"; content: string; citations: Array<{ citation: string; page_number: number; section_header: string | null; filename: string }> }
-  | { type: "metrics"; latency_ms: number; tokens: number; estimated_cost_usd: number }
-  | { type: "done" }
-  | { type: "error"; message: string };
+import { ArrowRight, Bot, CheckCircle2, Clock, Loader2, RefreshCw, Search, ShieldAlert, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { approveAction, streamAgent } from "@/lib/api";
+import type { AgentEvent } from "@/lib/api";
 
 interface CenterPanelProps {
   onApprovalRequired?: (threadId: string, toolName: string, toolArgs: Record<string, unknown>) => void;
   externalPrompt?: { id: number; prompt: string } | null;
   onExternalPromptConsumed?: () => void;
   onCitationClick?: (citation: { citation: string; pageNumber: number; sectionHeader: string | null; filename: string; content: string; rerankScore: number }) => void;
+  approvalTrigger?: { id: number; threadId: string; approved: boolean; note?: string } | null;
+  onApprovalTriggerConsumed?: () => void;
 }
 
 type ChatMessage = {
-  role: "user" | "assistant" | "tool";
+  role: "user" | "assistant" | "operator";
   content: string;
   citations?: Array<{ citation: string; page_number: number; section_header: string | null; filename: string }>;
   node?: string;
   latencyMs?: number;
   cost?: number;
+  tone?: "approved" | "rejected" | "info";
 };
 
 function sanitizeAssistantText(text: string): string {
@@ -39,7 +34,105 @@ function sanitizeAssistantText(text: string): string {
     .replace(/\$\s*<=\s*\$/g, "<=");
 }
 
-export default function CenterPanel({ onApprovalRequired, externalPrompt, onExternalPromptConsumed, onCitationClick }: CenterPanelProps) {
+function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const re = /(\*\*[^*]+\*\*|\[Page\s+\d+\])/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push(<span key={`${keyPrefix}-t-${i++}`}>{text.slice(last, m.index)}</span>);
+    const token = m[0];
+    if (token.startsWith("**") && token.endsWith("**")) {
+      parts.push(<strong key={`${keyPrefix}-b-${i++}`} className="font-semibold text-slate-100">{token.slice(2, -2)}</strong>);
+    } else {
+      parts.push(
+        <span key={`${keyPrefix}-c-${i++}`} className="inline-flex items-center mx-0.5 px-1.5 py-0 rounded border border-cyan-400/20 bg-cyan-500/10 text-cyan-300 text-[10px] font-semibold align-baseline">
+          {token}
+        </span>
+      );
+    }
+    last = m.index + token.length;
+  }
+  if (last < text.length) parts.push(<span key={`${keyPrefix}-t-${i++}`}>{text.slice(last)}</span>);
+  return parts.length ? parts : [text];
+}
+
+function RichAssistantContent({ content }: { content: string }) {
+  const lines = sanitizeAssistantText(content).replace(/\r\n/g, "\n").split("\n");
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  let key = 0;
+
+  const flushList = () => {
+    if (!list.length) return;
+    blocks.push(
+      <ul key={`ul-${key++}`} className="my-2 space-y-1.5 pl-1">
+        {list.map((item, idx) => (
+          <li key={idx} className="flex gap-2 text-slate-200">
+            <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-cyan-400/80 shrink-0" />
+            <span className="min-w-0 flex-1">{renderInline(item, `li-${key}-${idx}`)}</span>
+          </li>
+        ))}
+      </ul>
+    );
+    list = [];
+  };
+
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushList();
+      continue;
+    }
+    const heading = trimmed.match(/^#{1,3}\s+(.*)$/);
+    if (heading) {
+      flushList();
+      blocks.push(
+        <div key={`h-${key++}`} className="mt-3 mb-1.5 first:mt-0 text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span className="h-px w-3 bg-cyan-500/50" />
+          <span>{renderInline(heading[1] ?? "", `h-${key}`)}</span>
+        </div>
+      );
+      continue;
+    }
+    const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+    if (bullet) {
+      list.push(bullet[1] ?? "");
+      continue;
+    }
+    flushList();
+    blocks.push(
+      <p key={`p-${key++}`} className="my-1.5 first:mt-0 last:mb-0 leading-relaxed text-slate-200">
+        {renderInline(line, `p-${key}`)}
+      </p>
+    );
+  }
+  flushList();
+  return <div className="text-sm">{blocks}</div>;
+}
+
+const PIPELINE_STEPS = [
+  { key: "Hybrid RAG Search", label: "Hybrid RAG Search" },
+  { key: "CRM Lookup", label: "CRM Lookup" },
+  { key: "Policy Verification", label: "Policy Verification" },
+  { key: "HITL Safety Gate", label: "HITL Safety Gate" },
+] as const;
+
+function stepState(stepKey: string, activeTrace: string | null, streaming: boolean, statusText: string | null): "done" | "active" | "pending" | "paused" {
+  const active = activeTrace ?? "";
+  if (statusText?.toLowerCase().includes("paused") && stepKey === "HITL Safety Gate") return "paused";
+  const order = PIPELINE_STEPS.map((s) => s.key);
+  const activeIdx = order.findIndex((k) => active.includes(k) || (active === "orchestrator" && k === "Policy Verification") || (active.toLowerCase().includes("refund") && k === "HITL Safety Gate") || (active.toLowerCase().includes("email") && k === "HITL Safety Gate"));
+  const stepIdx = order.indexOf(stepKey as any);
+  if (activeIdx === -1) return streaming ? (stepIdx === 0 ? "active" : "pending") : "pending";
+  if (stepIdx < activeIdx) return "done";
+  if (stepIdx === activeIdx) return "active";
+  return "pending";
+}
+
+export default function CenterPanel({ onApprovalRequired, externalPrompt, onExternalPromptConsumed, onCitationClick, approvalTrigger, onApprovalTriggerConsumed }: CenterPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -52,18 +145,92 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
   const threadIdRef = useRef<string | null>(null);
 
   const scrollToBottom = useCallback(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, streaming, statusText, scrollToBottom]);
+  useEffect(() => { scrollToBottom(); }, [messages, streaming, statusText, scrollToBottom]);
+  useEffect(() => { threadIdRef.current = threadId; }, [threadId]);
+
+  const handleEvent = useCallback((event: AgentEvent) => {
+    switch (event.type) {
+      case "trace":
+        eventsRef.current.push({ node: event.node, detail: event.detail, latencyMs: event.latency_ms });
+        setActiveTrace(event.node);
+        setStatusText(event.detail ? `${event.node}: ${event.detail}` : event.node);
+        break;
+      case "approval_required":
+        streamingRef.current = false;
+        setStreaming(false);
+        setStatusText("Paused for human approval");
+        onApprovalRequired?.(event.thread_id, event.tool_name, event.tool_args);
+        break;
+      case "answer":
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: event.content || "(No response content returned.)",
+            citations: event.citations,
+            node: eventsRef.current[eventsRef.current.length - 1]?.node,
+            latencyMs: eventsRef.current[eventsRef.current.length - 1]?.latencyMs,
+          },
+        ]);
+        setStatusText(null);
+        break;
+      case "metrics":
+        setMessages((prev) => {
+          const next = [...prev];
+          for (let i = next.length - 1; i >= 0; i--) {
+            const m = next[i];
+            if (m && m.role === "assistant") {
+              next[i] = { ...m, cost: event.estimated_cost_usd, latencyMs: event.latency_ms };
+              break;
+            }
+          }
+          return next;
+        });
+        break;
+      case "error":
+        setMessages((prev) => [...prev, { role: "assistant", content: `Error: ${event.message}` }]);
+        setStatusText(null);
+        break;
+      case "done":
+        streamingRef.current = false;
+        setStreaming(false);
+        setStatusText(null);
+        break;
+    }
+  }, [onApprovalRequired]);
 
   useEffect(() => {
-    threadIdRef.current = threadId;
-  }, [threadId]);
+    if (!approvalTrigger) return;
+    const { threadId: approvalThreadId, approved, note } = approvalTrigger;
+    onApprovalTriggerConsumed?.();
+    if (streamingRef.current) return;
+
+    setMessages((prev) => [...prev, { role: "operator", content: approved ? "Operator Approved Action — Resuming Execution" : "Operator Rejected Action — Execution Stopped", tone: approved ? "approved" : "rejected" }]);
+    streamingRef.current = true;
+    setStreaming(true);
+    setActiveTrace("orchestrator");
+    setStatusText(approved ? "Resuming approved action..." : "Submitting rejection...");
+    eventsRef.current = [];
+
+    void (async () => {
+      try {
+        const res = await approveAction(approvalThreadId, approved, note, handleEvent);
+        if (res.status === "offline" || res.status === "error") {
+          setMessages((prev) => [...prev, { role: "assistant", content: `Error: Approval request ${res.status}. Check backend connection.` }]);
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Approval action failed.";
+        setMessages((prev) => [...prev, { role: "assistant", content: `Error: ${message}` }]);
+      } finally {
+        streamingRef.current = false;
+        setStreaming(false);
+        setStatusText(null);
+      }
+    })();
+  }, [approvalTrigger?.id, handleEvent, onApprovalTriggerConsumed]);
 
   const startStream = useCallback(async (rawMessage: string) => {
     const userMessage = rawMessage.trim();
@@ -84,59 +251,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
     setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
 
     try {
-      await streamAgent(userMessage, nextThreadId, (event) => {
-        switch (event.type) {
-          case "trace":
-            eventsRef.current.push({ node: event.node, detail: event.detail, latencyMs: event.latency_ms });
-            setActiveTrace(event.node);
-            setStatusText(event.detail ? `${event.node}: ${event.detail}` : event.node);
-            break;
-          case "approval_required":
-            streamingRef.current = false;
-            setStreaming(false);
-            setStatusText("Paused for human approval");
-            onApprovalRequired?.(event.thread_id, event.tool_name, event.tool_args);
-            break;
-          case "answer":
-            setMessages((prev) => [
-              ...prev,
-              {
-                role: "assistant",
-                content: event.content || "(No response content returned.)",
-                citations: event.citations,
-                node: eventsRef.current[eventsRef.current.length - 1]?.node,
-                latencyMs: eventsRef.current[eventsRef.current.length - 1]?.latencyMs,
-              },
-            ]);
-            setStatusText(null);
-            break;
-          case "metrics":
-            setMessages((prev) => {
-              const next = [...prev];
-              for (let i = next.length - 1; i >= 0; i--) {
-                const m = next[i];
-                if (m && m.role === "assistant") {
-                  next[i] = { ...m, cost: event.estimated_cost_usd, latencyMs: event.latency_ms };
-                  break;
-                }
-              }
-              return next;
-            });
-            break;
-          case "error":
-            setMessages((prev) => [
-              ...prev,
-              { role: "assistant", content: `Error: ${event.message}` },
-            ]);
-            setStatusText(null);
-            break;
-          case "done":
-            streamingRef.current = false;
-            setStreaming(false);
-            setStatusText(null);
-            break;
-        }
-      }, () => {
+      await streamAgent(userMessage, nextThreadId, handleEvent, () => {
         streamingRef.current = false;
         setStreaming(false);
         setStatusText((prev) => (prev === "Agent thinking..." ? null : prev));
@@ -169,17 +284,15 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
     }
   };
 
-  const traceNames = ["Hybrid RAG Search", "CRM Lookup", "Policy Verification", "HITL Safety Pause"];
+  const pipeline = useMemo(() => PIPELINE_STEPS.map((s) => ({ ...s, state: stepState(s.key, activeTrace, streaming, statusText) })), [activeTrace, streaming, statusText]);
 
   return (
     <div className="flex-1 min-w-0 flex flex-col h-full border-r border-slate-800 bg-slate-950 relative">
       <div className="px-5 py-3 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+          <Sparkles className="w-4 h-4 text-cyan-400" />
           <span className="font-semibold text-slate-100">Agent Console</span>
-          <span className="ml-auto text-[10px] font-medium px-2 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">
-            SSE Streaming
-          </span>
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">SSE Streaming</span>
         </div>
         <button
           onClick={() => {
@@ -188,6 +301,8 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             setMessages([]);
             setActiveTrace(null);
             setStatusText(null);
+            streamingRef.current = false;
+            setStreaming(false);
             eventsRef.current = [];
           }}
           className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-400 transition-colors"
@@ -197,30 +312,71 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         </button>
       </div>
 
-      <div className="px-5 py-2 bg-slate-900/30 border-b border-slate-800 overflow-x-auto whitespace-nowrap">
-        <div className="flex gap-2">
-          {traceNames.map((name) => (
-            <TracePill
-              key={name}
-              name={name}
-              active={activeTrace === name || (activeTrace === "orchestrator" && name === "Policy Verification")}
-            />
-          ))}
+      <div className="px-5 py-3 bg-slate-900/30 border-b border-slate-800 overflow-x-auto">
+        <div className="flex items-center min-w-max">
+          {pipeline.map((step, i) => {
+            const isActive = step.state === "active";
+            const isDone = step.state === "done";
+            const isPaused = step.state === "paused";
+            return (
+              <div key={step.key} className="flex items-center">
+                <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-full border text-[10px] font-medium transition-all ${isPaused ? "border-amber-400/40 bg-amber-500/10 text-amber-300 shadow-[0_0_0_3px_rgba(245,158,11,0.08)]" : isActive ? "border-cyan-400/40 bg-cyan-500/10 text-cyan-300 shadow-[0_0_0_3px_rgba(34,211,238,0.08)]" : isDone ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-300" : "border-slate-800 bg-slate-900/60 text-slate-500"}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${isPaused ? "bg-amber-400 animate-pulse" : isActive ? "bg-cyan-400 animate-pulse" : isDone ? "bg-emerald-400" : "bg-slate-600"}`} />
+                  <span>{step.label}</span>
+                </div>
+                {i < pipeline.length - 1 && (
+                  <div className="w-6 h-px mx-1.5 bg-slate-800 relative overflow-hidden">
+                    <div className={`absolute inset-y-0 left-0 bg-gradient-to-r from-cyan-500/70 to-indigo-500/50 transition-all duration-500 ${isDone ? "w-full" : isActive ? "w-1/2 animate-pulse" : "w-0"}`} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-5 space-y-4" ref={scrollRef}>
         {messages.length === 0 && !streaming && (
-          <div className="rounded-lg border border-dashed border-slate-800 bg-slate-900/30 p-4 text-sm text-slate-400">
-            Use the demo scenario button or ask a question to start the agent. Responses stream here with traces and citations.
+          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-5 text-sm text-slate-400">
+            <div className="text-slate-200 font-medium mb-1">Ready for a live ops run</div>
+            Use the guided flow on the left: load the policy, then run a scenario. Answers stream here with evidence citations and execution traces.
           </div>
         )}
 
         {messages.map((msg, idx) => {
+          if (msg.role === "operator") {
+            const tone = msg.tone ?? "info";
+            const toneCls = tone === "approved"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+              : tone === "rejected"
+              ? "border-rose-500/30 bg-rose-500/10 text-rose-200"
+              : "border-slate-700 bg-slate-900/70 text-slate-300";
+            const Icon = tone === "approved" ? CheckCircle2 : tone === "rejected" ? ShieldAlert : Clock;
+            return (
+              <div key={idx} className="flex justify-center">
+                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-medium ${toneCls}`}>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{msg.content}</span>
+                </div>
+              </div>
+            );
+          }
+
           if (msg.role === "user") {
+            const isSystem = msg.content.startsWith("System:");
+            if (isSystem) {
+              return (
+                <div key={idx} className="flex justify-center">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 text-[11px] font-medium">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{msg.content.replace(/^System:\s*/i, "")}</span>
+                  </div>
+                </div>
+              );
+            }
             return (
               <div key={idx} className="flex justify-end">
-                <div className="max-w-[80%] rounded-lg bg-blue-600/20 border border-blue-500/30 p-3 text-sm text-blue-100 whitespace-pre-wrap">
+                <div className="max-w-[82%] rounded-2xl rounded-br-md bg-indigo-600/15 border border-indigo-500/25 px-4 py-3 text-sm text-indigo-50 whitespace-pre-wrap shadow-sm">
                   {msg.content}
                 </div>
               </div>
@@ -229,12 +385,14 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
           return (
             <div key={idx} className="flex gap-3">
-              <Bot className="w-4 h-4 mt-1 text-cyan-400 shrink-0" />
-              <div className="flex-1 rounded-lg bg-slate-900 border border-slate-800 p-3 text-sm text-slate-200 leading-relaxed">
-                <div className="whitespace-pre-wrap break-words">{sanitizeAssistantText(msg.content)}</div>
+              <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                <Bot className="w-4 h-4 text-cyan-400" />
+              </div>
+              <div className="flex-1 min-w-0 rounded-2xl rounded-tl-md bg-slate-900/80 border border-slate-800 px-4 py-3 shadow-sm">
+                <RichAssistantContent content={msg.content} />
 
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
                     {msg.citations.map((c, i) => (
                       <button
                         key={`${c.citation}-${i}`}
@@ -247,9 +405,10 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                           content: `Citation: ${c.citation}\nSection: ${c.section_header ?? "N/A"}\nFile: ${c.filename}`,
                           rerankScore: 0,
                         })}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-300 text-[10px] font-medium hover:bg-cyan-500/10 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 text-cyan-200 text-[10px] font-semibold hover:bg-cyan-500/15 hover:border-cyan-300/40 transition-colors"
                         title="Open citation details"
                       >
+                        <span className="w-1 h-1 rounded-full bg-cyan-300" />
                         {c.citation}
                       </button>
                     ))}
@@ -257,9 +416,9 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                 )}
 
                 {(msg.node || msg.latencyMs !== undefined || msg.cost !== undefined) && (
-                  <div className="mt-2 flex items-center gap-2 text-[10px] text-slate-500">
+                  <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-500">
                     {msg.node && <span className="flex items-center gap-1"><Search className="w-2.5 h-2.5" /> {msg.node}</span>}
-                    {msg.latencyMs !== undefined && <span>{msg.latencyMs}ms</span>}
+                    {msg.latencyMs !== undefined && <span>{(msg.latencyMs / 1000).toFixed(2)}s</span>}
                     {msg.cost !== undefined && <span>${msg.cost.toFixed(4)}</span>}
                   </div>
                 )}
@@ -270,8 +429,10 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
         {streaming && (
           <div className="flex gap-3">
-            <Bot className="w-4 h-4 mt-1 text-cyan-400 shrink-0" />
-            <div className="flex-1 rounded-lg bg-slate-900/70 border border-slate-800 p-3 text-sm text-slate-300">
+            <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0 mt-0.5">
+              <Bot className="w-4 h-4 text-cyan-400" />
+            </div>
+            <div className="flex-1 rounded-2xl rounded-tl-md bg-slate-900/70 border border-slate-800 px-4 py-3 text-sm text-slate-300">
               <div className="flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
                 <span>{statusText || "Agent thinking..."}</span>
@@ -279,7 +440,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
               {activeTrace && (
                 <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1">
                   <Clock className="w-2.5 h-2.5" />
-                  Active node: {activeTrace}
+                  Active stage: {activeTrace}
                 </div>
               )}
             </div>
@@ -295,19 +456,19 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             onKeyDown={handleKeyDown}
             disabled={streaming}
             placeholder={streaming ? "Agent is working..." : "Ask about policies, CRM, refunds..."}
-            className="flex-1 px-4 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 focus:ring-2 focus:ring-cyan-500/50 outline-none text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-100 placeholder:text-slate-500 focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500/40 outline-none text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="px-4 py-2.5 rounded-lg border border-transparent bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-cyan-500/30 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
           >
             {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
         <div className="mt-2 flex items-center gap-2 text-[10px] text-slate-500">
-          <span>Thread: {threadId ?? "new"}</span>
-          {streaming && <span className="text-cyan-400">Streaming...</span>}
+          <span className="font-mono">thread: {threadId ?? "new"}</span>
+          {streaming && <span className="text-cyan-400">streaming</span>}
         </div>
       </div>
     </div>

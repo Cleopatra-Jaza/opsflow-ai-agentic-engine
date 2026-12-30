@@ -6,7 +6,6 @@ import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
 import RightPanel from "@/components/RightPanel";
 import { CitationInspector } from "@/components/CitationInspector";
-import { approveAction } from "@/lib/api";
 
 type PendingApproval = {
   threadId: string;
@@ -15,6 +14,7 @@ type PendingApproval = {
 } | null;
 
 type DemoPromptTrigger = { id: number; prompt: string } | null;
+type ApprovalTrigger = { id: number; threadId: string; approved: boolean; note?: string } | null;
 
 export default function Page() {
   const [pendingApproval, setPendingApproval] = useState<PendingApproval>(null);
@@ -28,7 +28,7 @@ export default function Page() {
     rerankScore: number;
   } | null>(null);
   const [demoPrompt, setDemoPrompt] = useState<DemoPromptTrigger>(null);
-  const [approvalBusy, setApprovalBusy] = useState(false);
+  const [approvalTrigger, setApprovalTrigger] = useState<ApprovalTrigger>(null);
 
   const handleSendMessage = useCallback((message: string) => {
     setDemoPrompt({ id: Date.now() + Math.floor(Math.random() * 1000), prompt: message });
@@ -43,18 +43,10 @@ export default function Page() {
     setCitationOpen(true);
   }, []);
 
-  const handleResolveApproval = useCallback(async (approved: boolean) => {
-    if (!pendingApproval) return;
-    setApprovalBusy(true);
-    try {
-      await approveAction(pendingApproval.threadId, approved, approved ? "Approved via dashboard modal" : "Rejected via dashboard modal");
-      setPendingApproval(null);
-    } catch {
-      alert(approved ? "Approval failed. Check backend." : "Rejection failed. Check backend.");
-    } finally {
-      setApprovalBusy(false);
-    }
-  }, [pendingApproval]);
+  const queueApproval = useCallback((threadId: string, approved: boolean, note?: string) => {
+    setApprovalTrigger({ id: Date.now() + Math.floor(Math.random() * 1000), threadId, approved, note });
+    setPendingApproval(null);
+  }, []);
 
   return (
     <div className="flex flex-col h-full bg-slate-950">
@@ -67,40 +59,49 @@ export default function Page() {
           externalPrompt={demoPrompt}
           onExternalPromptConsumed={() => setDemoPrompt(null)}
           onCitationClick={handleViewCitation}
+          approvalTrigger={approvalTrigger}
+          onApprovalTriggerConsumed={() => setApprovalTrigger(null)}
         />
-        <RightPanel />
+        <RightPanel onApprovalAction={queueApproval} />
       </main>
 
       {pendingApproval && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setPendingApproval(null)} />
-          <div className="relative w-full max-w-md bg-slate-900 border border-rose-500/30 rounded-lg shadow-2xl">
+          <div className="relative w-full max-w-md bg-slate-900 border border-amber-500/30 rounded-xl shadow-2xl ring-1 ring-amber-500/20">
             <div className="p-4 border-b border-slate-800">
-              <h3 className="font-semibold text-rose-400">Human Approval Required</h3>
-              <p className="text-xs text-slate-400 mt-1">{pendingApproval.toolName}</p>
-            </div>
-            <div className="p-4">
-              <div className="text-[10px] font-mono text-slate-500 mb-2 break-all">
-                {JSON.stringify(pendingApproval.toolArgs, null, 2)}
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-semibold text-amber-300">Human Approval Required</h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300">HIGH RISK</span>
               </div>
-              <div className="text-xs text-slate-400 mb-3">
-                High-stakes action paused by HITL safety gate. Approve to execute or reject to cancel.
+              <p className="text-xs text-slate-400 mt-1 font-mono">{pendingApproval.toolName}</p>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="text-[11px] text-slate-400">
+                Sensitive action paused by HITL safety gate. Review parameters before execution.
+              </div>
+              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5">
+                {Object.entries(pendingApproval.toolArgs).map(([k, v]) => (
+                  <div key={k} className="flex items-start gap-2 text-[11px]">
+                    <span className="text-slate-500 min-w-[90px] shrink-0">{k}</span>
+                    <span className="text-slate-200 font-mono break-all">{typeof v === "string" ? v : JSON.stringify(v)}</span>
+                  </div>
+                ))}
+                {Object.keys(pendingApproval.toolArgs).length === 0 && <div className="text-[11px] text-slate-500">No parameters.</div>}
               </div>
             </div>
             <div className="px-4 py-3 border-t border-slate-800 flex gap-2">
               <button
-                onClick={() => { void handleResolveApproval(false); }}
-                disabled={approvalBusy}
-                className="flex-1 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors disabled:opacity-50"
+                onClick={() => { queueApproval(pendingApproval.threadId, false, "Rejected via dashboard modal"); }}
+                className="flex-1 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition-colors"
               >
-                {approvalBusy ? "Working..." : "Reject"}
+                Reject
               </button>
               <button
-                onClick={() => { void handleResolveApproval(true); }}
-                disabled={approvalBusy}
-                className="flex-1 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium transition-colors disabled:opacity-50"
+                onClick={() => { queueApproval(pendingApproval.threadId, true, "Approved via dashboard modal"); }}
+                className="flex-1 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors"
               >
-                {approvalBusy ? "Working..." : "Approve & Execute"}
+                Approve &amp; Execute
               </button>
             </div>
           </div>
