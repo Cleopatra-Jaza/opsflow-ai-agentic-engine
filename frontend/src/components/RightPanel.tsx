@@ -1,13 +1,13 @@
 "use client";
 
-import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, ShieldAlert, TriangleAlert, Zap } from "lucide-react";
+import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, ShieldAlert, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getApprovals, getTraces, ApprovalItem, TraceEntry } from "@/lib/api";
 
 function RiskBadge() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-amber-400/30 bg-amber-500/10 text-amber-300">
-      <TriangleAlert className="w-2.5 h-2.5" />
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-amber-400/30 bg-amber-500/10 text-amber-300">
+      <TriangleAlert className="w-3 h-3" />
       HIGH RISK (&gt; $500 Threshold)
     </span>
   );
@@ -37,9 +37,9 @@ function formatStepName(step: string): string {
 function stepBadgeClass(label: string): string {
   switch (label) {
     case "HITL Pause": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
-    case "PDF Ingest": return "bg-cyan-500/10 text-cyan-300 border-cyan-500/25";
+    case "PDF Ingest": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
     case "RAG Search": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
-    case "CRM Lookup": return "bg-blue-500/10 text-blue-300 border-blue-500/25";
+    case "CRM Lookup": return "bg-sky-500/10 text-sky-300 border-sky-500/25";
     case "Refund Action": return "bg-rose-500/10 text-rose-300 border-rose-500/25";
     case "Email Action": return "bg-violet-500/10 text-violet-300 border-violet-500/25";
     default: return "bg-slate-800/80 text-slate-300 border-slate-700";
@@ -87,7 +87,6 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
       if (onApprovalAction) {
         onApprovalAction(threadId, approved, note);
       }
-      // Optimistically remove; stream/refresh will reconcile.
       setApprovals((prev) => prev.filter((a) => a.thread_id !== threadId));
       setTimeout(() => { void fetchApprovals(); void fetchTraces(); }, 1200);
     } finally {
@@ -104,23 +103,48 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const sessionCost = traces.reduce((sum, t) => sum + (t.estimated_cost_usd || 0), 0);
   const latestRuns = useMemo(() => traces.slice(0, 8), [traces]);
 
+  const handleExportAudit = useCallback(() => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      report_type: "opsflow_audit_log",
+      summary: {
+        trace_count: traces.length,
+        latest_run_latency_ms: latestRunLatency,
+        session_tokens: sessionTokens,
+        session_cost_usd: Number(sessionCost.toFixed(6)),
+      },
+      approvals_pending: approvals,
+      traces,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    a.href = url;
+    a.download = `opsflow-audit-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, [approvals, latestRunLatency, sessionCost, sessionTokens, traces]);
+
   return (
-    <div className="flex flex-col h-full border-l border-slate-800 bg-slate-950/50 backdrop-blur-sm overflow-hidden">
+    <div className="flex flex-col h-full border-l border-slate-800 bg-slate-950/60 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <ShieldAlert className="w-3 h-3 text-amber-400" />
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
               HITL Approval Queue
             </h2>
-            <span className={`text-[10px] font-medium border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : "border-slate-700 bg-slate-900 text-slate-400"}`}>
+            <span className={`text-xs font-medium border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
               {approvals.length} paused
             </span>
           </div>
 
           {approvals.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl bg-slate-900/20">
-              <Bot className="w-8 h-8 mb-2 text-slate-700" />
+            <div className="flex flex-col items-center justify-center py-8 text-slate-300 text-sm border border-dashed border-slate-800 rounded-xl bg-slate-900/50 shadow-sm">
+              <Bot className="w-8 h-8 mb-2 text-slate-600" />
               No paused actions awaiting approval
             </div>
           ) : (
@@ -129,25 +153,25 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 const pending = a.pending_actions[0];
                 const args = pending?.tool_args || {};
                 return (
-                  <div key={a.thread_id} className="rounded-xl border border-amber-500/40 bg-slate-900/70 p-3.5 shadow-[0_0_0_1px_rgba(245,158,11,0.12),0_0_24px_rgba(245,158,11,0.08)]">
+                  <div key={a.thread_id} className="rounded-xl border border-amber-500/40 bg-slate-900/90 p-4 shadow-md shadow-amber-950/10 ring-1 ring-amber-500/10">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Approval Required</span>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">Approval Required</span>
                         </div>
                         <div className="font-semibold text-slate-100 text-sm truncate">{pending?.tool_name || "Unknown tool"}</div>
-                        <div className="text-[10px] text-slate-500 truncate mt-0.5">thread: {a.thread_id.slice(0, 8)}…</div>
+                        <div className="text-xs text-slate-400 truncate mt-1">thread: {a.thread_id.slice(0, 8)}…</div>
                       </div>
                       <RiskBadge />
                     </div>
 
-                    <div className="mb-3 rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 space-y-1.5">
+                    <div className="mb-3 rounded-lg border border-slate-700/80 bg-slate-950/70 p-3 space-y-2">
                       {Object.keys(args).length === 0 ? (
-                        <div className="text-[11px] text-slate-500">No parameters.</div>
+                        <div className="text-xs text-slate-400">No parameters.</div>
                       ) : Object.entries(args).map(([k, v]) => (
-                        <div key={k} className="flex items-start gap-2 text-[11px]">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700/70 text-slate-400 font-mono shrink-0">{k}</span>
+                        <div key={k} className="flex items-start gap-2 text-xs">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono shrink-0">{k}</span>
                           <span className="text-slate-200 break-all leading-5">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                         </div>
                       ))}
@@ -157,7 +181,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       <button
                         onClick={() => handleApprove(a.thread_id, true, "Approved via dashboard")}
                         disabled={approving.has(a.thread_id)}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {approving.has(a.thread_id) ? "Working..." : "Approve & Execute"}
@@ -165,7 +189,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       <button
                         onClick={() => handleApprove(a.thread_id, false, "Rejected via dashboard")}
                         disabled={approving.has(a.thread_id)}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         <TriangleAlert className="w-3.5 h-3.5" />
                         Reject
@@ -179,76 +203,84 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         </section>
 
         <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              <ClipboardList className="w-3 h-3" />
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <ClipboardList className="w-3.5 h-3.5" />
               Execution Trace & Cost
             </h2>
+            <button
+              onClick={handleExportAudit}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-colors shadow-sm"
+              title="Download audit log as JSON"
+            >
+              <Download className="w-3.5 h-3.5 text-indigo-300" />
+              Export Audit JSON
+            </button>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-white/10 bg-slate-900/70 backdrop-blur-md p-3 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-tight mb-2">
-                <Clock3 className="w-3 h-3 text-cyan-400" />
+            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
+                <Clock3 className="w-3.5 h-3.5 text-indigo-400" />
                 Latest Run Latency
               </div>
-              <div className="text-xl font-mono font-bold text-cyan-300">{formatLatency(latestRunLatency)}</div>
-              <div className="text-[10px] text-slate-500 mt-1">most recent trace</div>
+              <div className="text-xl font-mono font-bold text-slate-100">{formatLatency(latestRunLatency)}</div>
+              <div className="text-xs text-slate-400 mt-1">most recent trace</div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/70 backdrop-blur-md p-3 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-tight mb-2">
-                <Zap className="w-3 h-3 text-indigo-400" />
+            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
+                <Zap className="w-3.5 h-3.5 text-indigo-400" />
                 Session Tokens
               </div>
-              <div className="text-xl font-mono font-bold text-indigo-300">{sessionTokens.toLocaleString()}</div>
-              <div className="text-[10px] text-slate-500 mt-1">prompt + completion</div>
+              <div className="text-xl font-mono font-bold text-slate-100">{sessionTokens.toLocaleString()}</div>
+              <div className="text-xs text-slate-400 mt-1">prompt + completion</div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/70 backdrop-blur-md p-3 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-tight mb-2">
-                <DollarSign className="w-3 h-3 text-emerald-400" />
+            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
+                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
                 Session Cost ($USD)
               </div>
               <div className="text-xl font-mono font-bold text-emerald-300">${sessionCost.toFixed(4)}</div>
-              <div className="text-[10px] text-slate-500 mt-1">estimated</div>
+              <div className="text-xs text-slate-400 mt-1">estimated</div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden">
-            <div className="px-3 py-2 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Audit Log</span>
-              <span className="text-[10px] text-slate-500">latest 8 runs</span>
+          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 overflow-hidden shadow-md">
+            <div className="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Audit Log</span>
+              <span className="text-xs text-slate-400">latest 8 runs</span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-[10px]">
-                <thead className="text-slate-500 uppercase tracking-tighter bg-slate-950/40">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="text-slate-400 uppercase tracking-tight bg-slate-950/50">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Step</th>
-                    <th className="px-3 py-2 font-medium">Latency</th>
-                    <th className="px-3 py-2 font-medium">Tokens</th>
-                    <th className="px-3 py-2 font-medium">Cost</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2.5 font-medium">Step</th>
+                    <th className="px-3 py-2.5 font-medium">Latency</th>
+                    <th className="px-3 py-2.5 font-medium">Tokens</th>
+                    <th className="px-3 py-2.5 font-medium">Cost</th>
+                    <th className="px-3 py-2.5 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {latestRuns.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-500">No traces yet</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-300">No traces yet</td></tr>
                   ) : (
                     latestRuns.map((t) => {
                       const label = formatStepName(t.step_name);
                       const totalTokens = (t.prompt_tokens || 0) + (t.completion_tokens || 0);
                       return (
-                        <tr key={t.id} className="border-t border-slate-800/70 hover:bg-slate-800/20 transition-colors">
-                          <td className="px-3 py-2">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[9px] font-semibold ${stepBadgeClass(label)}`}>
+                        <tr key={t.id} className="border-t border-slate-800/80 hover:bg-slate-800/30 transition-colors">
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold ${stepBadgeClass(label)}`}>
                               {label}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-slate-300 font-mono">{formatLatency(t.latency_ms)}</td>
-                          <td className="px-3 py-2 text-slate-400 font-mono">{totalTokens.toLocaleString()}</td>
-                          <td className="px-3 py-2 text-slate-400 font-mono">${(t.estimated_cost_usd || 0).toFixed(4)}</td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium border ${t.status === "ok" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-800 text-slate-400 border-slate-700/30"}`}>
-                              <span className={`w-1 h-1 rounded-full ${t.status === "ok" ? "bg-emerald-400" : "bg-slate-500"}`} />
+                          <td className="px-3 py-2.5 text-slate-200 font-mono">{formatLatency(t.latency_ms)}</td>
+                          <td className="px-3 py-2.5 text-slate-300 font-mono">{totalTokens.toLocaleString()}</td>
+                          <td className="px-3 py-2.5 text-slate-300 font-mono">${(t.estimated_cost_usd || 0).toFixed(4)}</td>
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${t.status === "ok" ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" : "bg-slate-800 text-slate-300 border-slate-700"}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${t.status === "ok" ? "bg-emerald-400" : "bg-slate-500"}`} />
                               {t.status || "ok"}
                             </span>
                           </td>
@@ -263,7 +295,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         </section>
       </div>
 
-      <div className="p-4 border-t border-slate-800 bg-slate-950/80 text-[10px] text-slate-500 leading-relaxed">
+      <div className="p-4 border-t border-slate-800 bg-slate-950/90 text-xs text-slate-400 leading-relaxed">
         Human-in-the-Loop: sensitive actions (refunds &gt; $500, outbound emails) pause before execution. Approve or reject from this queue.
       </div>
     </div>
