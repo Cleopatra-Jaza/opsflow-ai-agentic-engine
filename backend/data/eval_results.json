@@ -4,8 +4,8 @@
     "avg_faithfulness": 1.0,
     "avg_answer_relevance": 1.0,
     "avg_context_recall": 1.0,
-    "latency_p50_ms": 1508.29,
-    "latency_p95_ms": 2258.17
+    "latency_p50_ms": 2327.72,
+    "latency_p95_ms": 3321.85
   },
   "results": [
     {
@@ -20,8 +20,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model accurately answers the question based on the retrieved context, matching the expected answer and ground-truth facts completely.",
-      "retrieval_latency_ms": 2384.89,
+      "rationale": "The model accurately answers both parts of the question using the retrieved context, and includes the appropriate page citations present in the context.",
+      "retrieval_latency_ms": 2106.42,
       "retrieved_contexts": [
         {
           "citation": "[Page 1]",
@@ -89,8 +89,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model accurately compares the Starter and Enterprise refund policies using the provided context, completely answering the prompt and maintaining full faithfulness and context recall.",
-      "retrieval_latency_ms": 1332.16,
+      "rationale": "The model accurately compares the Starter and Enterprise refund policies based entirely on the retrieved context, addressing all points in the expected answer.",
+      "retrieval_latency_ms": 2694.12,
       "retrieved_contexts": [
         {
           "citation": "[Page 1]",
@@ -158,8 +158,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model answer correctly and comprehensively states the conditions for human-in-the-loop manager approval based on the retrieved context, and includes appropriate citations.",
-      "retrieval_latency_ms": 1062.48,
+      "rationale": "The model's answer is fully supported by the retrieved context, directly answers the question using all relevant facts from the ground truth, and correctly includes the required citations.",
+      "retrieval_latency_ms": 2160.52,
       "retrieved_contexts": [
         {
           "citation": "[Page 2]",
@@ -227,8 +227,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model answer correctly identifies both SLAs from the retrieved context and includes the required citation [Page 2].",
-      "retrieval_latency_ms": 1878.02,
+      "rationale": "The model answer correctly identifies both the escalation SLA for high-risk fraud cases (1 business hour) and the manager HITL decision target for Enterprise customers (4 business hours), matching the ground truth and retrieved context.",
+      "retrieval_latency_ms": 2494.93,
       "retrieved_contexts": [
         {
           "citation": "[Page 2]",
@@ -296,8 +296,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model answer correctly identifies the uptime credit for the specified range, matching both the retrieved context and the ground truth. Citations are included.",
-      "retrieval_latency_ms": 1684.42,
+      "rationale": "The model answer correctly identifies the 25% service credit for monthly uptime between 95% and 99% based on the retrieved context, and includes the proper citation.",
+      "retrieval_latency_ms": 1809.24,
       "retrieved_contexts": [
         {
           "citation": "[Page 3]",
@@ -365,8 +365,8 @@
       "faithfulness": 1.0,
       "answer_relevance": 1.0,
       "context_recall": 1.0,
-      "rationale": "The model answer accurately covers all aspects of customer communication and recordkeeping requirements for refund or SLA decisions based on the retrieved context, and includes the proper citations.",
-      "retrieval_latency_ms": 1157.6,
+      "rationale": "The model answer is fully supported by the retrieved context, directly addresses the question, and the retrieved context contains all necessary ground-truth facts.",
+      "retrieval_latency_ms": 3531.09,
       "retrieved_contexts": [
         {
           "citation": "[Page 4]",
@@ -423,5 +423,5 @@
       ]
     }
   ],
-  "markdown_table": "| Case | Faithfulness | Relevance | Context Recall | Retrieval ms | Citations OK |\n| --- | --- | --- | --- | --- | --- |\n| refund-001 | 1.00 | 1.00 | 1.00 | 2384.9 | yes |\n| refund-002 | 1.00 | 1.00 | 1.00 | 1332.2 | yes |\n| fraud-001 | 1.00 | 1.00 | 1.00 | 1062.5 | yes |\n| fraud-002 | 1.00 | 1.00 | 1.00 | 1878.0 | yes |\n| sla-001 | 1.00 | 1.00 | 1.00 | 1684.4 | yes |\n| comms-001 | 1.00 | 1.00 | 1.00 | 1157.6 | yes |\n\n### Summary\n\n- Cases: 6\n- Avg Faithfulness: 1.000\n- Avg Answer Relevance: 1.000\n- Avg Context Recall: 1.000\n- Retrieval latency p50: 1508.29 ms\n- Retrieval latency p95: 2258.17 ms"
+  "markdown_table": "| Case | Faithfulness | Relevance | Context Recall | Retrieval ms | Citations OK |\n| --- | --- | --- | --- | --- | --- |\n| refund-001 | 1.00 | 1.00 | 1.00 | 2106.4 | yes |\n| refund-002 | 1.00 | 1.00 | 1.00 | 2694.1 | yes |\n| fraud-001 | 1.00 | 1.00 | 1.00 | 2160.5 | yes |\n| fraud-002 | 1.00 | 1.00 | 1.00 | 2494.9 | yes |\n| sla-001 | 1.00 | 1.00 | 1.00 | 1809.2 | yes |\n| comms-001 | 1.00 | 1.00 | 1.00 | 3531.1 | yes |\n\n### Summary\n\n- Cases: 6\n- Avg Faithfulness: 1.000\n- Avg Answer Relevance: 1.000\n- Avg Context Recall: 1.000\n- Retrieval latency p50: 2327.72 ms\n- Retrieval latency p95: 3321.85 ms"
 }

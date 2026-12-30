@@ -17,6 +17,7 @@ interface CenterPanelProps {
   onApprovalRequired?: (threadId: string, toolName: string, toolArgs: Record<string, unknown>) => void;
   externalPrompt?: { id: number; prompt: string } | null;
   onExternalPromptConsumed?: () => void;
+  onCitationClick?: (citation: { citation: string; pageNumber: number; sectionHeader: string | null; filename: string; content: string; rerankScore: number }) => void;
 }
 
 type ChatMessage = {
@@ -28,7 +29,17 @@ type ChatMessage = {
   cost?: number;
 };
 
-export default function CenterPanel({ onApprovalRequired, externalPrompt, onExternalPromptConsumed }: CenterPanelProps) {
+function sanitizeAssistantText(text: string): string {
+  return text
+    .replace(/\$\\geq\$?/g, ">=")
+    .replace(/\$\\leq\$?/g, "<=")
+    .replace(/\\geq/g, ">=")
+    .replace(/\\leq/g, "<=")
+    .replace(/\$\s*>=\s*\$/g, ">=")
+    .replace(/\$\s*<=\s*\$/g, "<=");
+}
+
+export default function CenterPanel({ onApprovalRequired, externalPrompt, onExternalPromptConsumed, onCitationClick }: CenterPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -220,17 +231,27 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             <div key={idx} className="flex gap-3">
               <Bot className="w-4 h-4 mt-1 text-cyan-400 shrink-0" />
               <div className="flex-1 rounded-lg bg-slate-900 border border-slate-800 p-3 text-sm text-slate-200 leading-relaxed">
-                <div className="whitespace-pre-wrap break-words">{msg.content}</div>
+                <div className="whitespace-pre-wrap break-words">{sanitizeAssistantText(msg.content)}</div>
 
                 {msg.citations && msg.citations.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {msg.citations.map((c, i) => (
-                      <span
+                      <button
                         key={`${c.citation}-${i}`}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-300 text-[10px] font-medium"
+                        type="button"
+                        onClick={() => onCitationClick?.({
+                          citation: c.citation,
+                          pageNumber: c.page_number,
+                          sectionHeader: c.section_header ?? null,
+                          filename: c.filename,
+                          content: `Citation: ${c.citation}\nSection: ${c.section_header ?? "N/A"}\nFile: ${c.filename}`,
+                          rerankScore: 0,
+                        })}
+                        className="flex items-center gap-1 px-2 py-0.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-300 text-[10px] font-medium hover:bg-cyan-500/10 transition-colors"
+                        title="Open citation details"
                       >
                         {c.citation}
-                      </span>
+                      </button>
                     ))}
                   </div>
                 )}

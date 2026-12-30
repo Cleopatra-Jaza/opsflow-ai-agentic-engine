@@ -34,6 +34,14 @@ Most “AI agent” demos fail in production for three reasons. OpsFlow is desig
 
 ---
 
+## Live Dashboard Preview
+
+![OpsFlow dashboard overview](docs/screenshots/dashboard-overview.png)
+
+![OpsFlow HITL approval gate](docs/screenshots/hitl-approval-gate.png)
+
+---
+
 ## 2) System Architecture (Mermaid)
 
 ```mermaid
@@ -107,23 +115,22 @@ graph TD
 
 ---
 
-## 4) Automated RAG Evaluation Benchmark (Sample Structure)
+## 4) Automated RAG Evaluation Benchmark
 
-> **Status:** No committed `backend/data/eval_results.json` was found in this workspace snapshot.  
-> The table below is a **realistic placeholder benchmark structure** (clearly marked) to show the evaluation output format.  
-> **Reproduce real scores:** load the demo policy, configure `GOOGLE_API_KEY`, then run `python -m src.evals.run_evals`.
+> **Source:** `backend/data/eval_results.json` (generated via `python -m src.evals.run_evals` on 2026-12-30 with the bundled demo policy ingested).  
+> **Reproduce:** load the demo policy, configure `GOOGLE_API_KEY`, then run `python -m src.evals.run_evals`.
 
 | Case ID | Question (Summary) | Faithfulness (0-1) | Answer Relevance (0-1) | Context Recall (0-1) | Citations OK | Retrieval Latency (ms) |
 |---|---|---:|---:|---:|:---:|---:|
-| `refund-001` *(placeholder)* | Enterprise refund window + unused seats | 0.95 | 0.96 | 0.98 | ✅ | 420 |
-| `refund-002` *(placeholder)* | Starter vs Enterprise refund differences | 0.93 | 0.94 | 0.95 | ✅ | 445 |
-| `fraud-001` *(placeholder)* | HITL approval threshold for refunds > $500 | 0.97 | 0.98 | 0.99 | ✅ | 410 |
-| `fraud-002` *(placeholder)* | Fraud escalation SLA timings | 0.92 | 0.93 | 0.94 | ✅ | 438 |
-| `sla-001` *(placeholder)* | Uptime credit tier for 95.0%-99.0% | 0.96 | 0.97 | 0.97 | ✅ | 402 |
-| `comms-001` *(placeholder)* | Communication + recordkeeping requirements | 0.91 | 0.92 | 0.93 | ✅ | 455 |
-| **Aggregate** *(placeholder)* | **6-case golden set** | **0.94 avg** | **0.95 avg** | **0.96 avg** | **6/6** | **p50 429 / p95 452** |
+| `refund-001` | Enterprise refund window + unused seats | 1.00 | 1.00 | 1.00 | ✅ | 2106.4 |
+| `refund-002` | Starter vs Enterprise refund differences | 1.00 | 1.00 | 1.00 | ✅ | 2694.1 |
+| `fraud-001` | HITL approval threshold for refunds > $500 | 1.00 | 1.00 | 1.00 | ✅ | 2160.5 |
+| `fraud-002` | Fraud escalation SLA timings | 1.00 | 1.00 | 1.00 | ✅ | 2494.9 |
+| `sla-001` | Uptime credit tier for 95.0%-99.0% | 1.00 | 1.00 | 1.00 | ✅ | 1809.2 |
+| `comms-001` | Communication + recordkeeping requirements | 1.00 | 1.00 | 1.00 | ✅ | 3531.1 |
+| **Aggregate** | **6-case golden set** | **1.00 avg** | **1.00 avg** | **1.00 avg** | **6/6** | **p50 2327.72 / p95 3321.85** |
 
-**Evaluation command (generates real artifact):**
+**Evaluation command (generates/refreshes artifact):**
 ```bash
 cd backend
 python -m src.evals.run_evals
@@ -176,7 +183,12 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+
+# Windows (recommended; uses the app's WindowsSelectorEventLoopPolicy for psycopg async compatibility)
+python -m src.main
+
+# Linux/macOS
+uvicorn src.main:app --host 0.0.0.0 --port 8000
 ```
 
 #### 4) Run frontend (Next.js)

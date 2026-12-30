@@ -41,19 +41,24 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const [loading, setLoading] = useState(false);
   const [ingesting, setIngesting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ filename: string; pages: number; chunks: number; status: string } | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [refreshingCrm, setRefreshingCrm] = useState(false);
 
-  const fetchCrm = useCallback(async () => {
+  const fetchCrm = useCallback(async (manual = false) => {
+    if (manual) setRefreshingCrm(true);
     try {
       const data = await getCrmOverview();
       setCrm(data);
     } catch {
       // silent
+    } finally {
+      if (manual) setRefreshingCrm(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchCrm();
-    const interval = setInterval(fetchCrm, 8000);
+    void fetchCrm(false);
+    const interval = setInterval(() => { void fetchCrm(false); }, 8000);
     return () => clearInterval(interval);
   }, [fetchCrm]);
 
@@ -74,7 +79,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         alert(`Failed to load demo policy: ${detail.slice(0, 180)}${detail.length > 180 ? "..." : ""}`);
       } else {
         onLoadDemo();
-        await fetchCrm();
+        await fetchCrm(true);
       }
     } finally {
       setLoading(false);
@@ -96,10 +101,11 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       if (res.status === "offline" || res.status.startsWith("error_")) {
         alert("Upload unavailable. Check that the backend is running.");
       } else {
-        await fetchCrm();
+        await fetchCrm(true);
       }
     } finally {
       setLoading(false);
+      e.target.value = "";
     }
   };
 
@@ -110,7 +116,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       if (result.status === "offline") {
         alert("Backend is offline. Start the API to reset CRM demo data.");
       } else {
-        await fetchCrm();
+        await fetchCrm(true);
       }
     } finally {
       setLoading(false);
@@ -122,7 +128,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       id: "policy-lookup",
       title: "Policy Lookup (RAG + Citations)",
       description: "Ask about SLA credit tiers, refund windows, HITL rules.",
-      message: "What are the SLA uptime credit tiers and refund rules for Enterprise customers?",
+      message: "What are the SLA uptime credit tiers and refund rules for Enterprise customers? Cite the policy.",
       icon: <FileText className="w-5 h-5 text-cyan-400" />,
       color: "border-cyan-500/20 text-cyan-400",
     },
@@ -130,7 +136,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       id: "crm-check",
       title: "Low-Risk CRM Check",
       description: "Read-only customer & order lookup.",
-      message: "Check order history and refund eligibility for Acme Corp.",
+      message: "Look up customer Acme Logistics GmbH (lena.fischer@acmelogistics.example) and list their orders, including Order #2001 (Enterprise Annual Renewal (FY2026), $25000.00).",
       icon: <Search className="w-5 h-5 text-blue-400" />,
       color: "border-blue-500/20 text-blue-400",
     },
@@ -138,7 +144,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       id: "high-risk-refund",
       title: "High-Risk Refund (HITL Gate)",
       description: "Triggers human-in-the-loop approval before execution.",
-      message: "Process a $750 refund for Acme Corp's Enterprise Analytics Suite order due to SLA downtime and email them.",
+      message: "For Acme Logistics GmbH (lena.fischer@acmelogistics.example, customer_id 1001), process a $750.00 USD refund for Order #2002 (Premium Support Package (Q1 Add-on), $7500.00, refund_eligible=true) due to SLA downtime. Before taking action, check the company policy and confirm approval is required. Then issue the refund for order_id 2002 and send a confirmation email to lena.fischer@acmelogistics.example.",
       icon: <Plus className="w-5 h-5 text-rose-400" />,
       color: "border-rose-500/20 text-rose-400",
     },
@@ -223,20 +229,49 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
         {/* Live CRM Viewer */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
               <Database className="w-3 h-3" />
               Live CRM
             </h2>
-            <button
-              onClick={handleReset}
-              disabled={loading}
-              className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium border border-rose-500/20 bg-rose-500/5 text-rose-400 hover:bg-rose-500/10 disabled:opacity-50 transition-colors"
-              title="Reset demo CRM data"
-            >
-              <Trash2 className="w-3 h-3" />
-              Reset
-            </button>
+            <div className="flex items-center gap-2">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-2 py-1 rounded text-[10px] font-medium border border-slate-700 bg-slate-900 text-slate-200 focus:outline-none focus:ring-1 focus:ring-cyan-500/50"
+                aria-label="Filter CRM by status"
+              >
+                <option value="all" className="bg-slate-900 text-slate-200">All statuses</option>
+                <option value="active" className="bg-slate-900 text-slate-200">active</option>
+                <option value="churn_risk" className="bg-slate-900 text-slate-200">churn_risk</option>
+                <option value="suspended" className="bg-slate-900 text-slate-200">suspended</option>
+                <option value="completed" className="bg-slate-900 text-slate-200">completed</option>
+                <option value="pending" className="bg-slate-900 text-slate-200">pending</option>
+                <option value="processing" className="bg-slate-900 text-slate-200">processing</option>
+                <option value="shipped" className="bg-slate-900 text-slate-200">shipped</option>
+                <option value="delivered" className="bg-slate-900 text-slate-200">delivered</option>
+                <option value="cancelled" className="bg-slate-900 text-slate-200">cancelled</option>
+                <option value="refunded" className="bg-slate-900 text-slate-200">refunded</option>
+              </select>
+              <button
+                onClick={() => { void fetchCrm(true); }}
+                disabled={refreshingCrm}
+                className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition-colors"
+                title="Refresh CRM data"
+              >
+                <Database className="w-3 h-3" />
+                {refreshingCrm ? "Refreshing" : "Refresh"}
+              </button>
+              <button
+                onClick={handleReset}
+                disabled={loading}
+                className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium border border-rose-500/20 bg-rose-500/5 text-rose-400 hover:bg-rose-500/10 disabled:opacity-50 transition-colors"
+                title="Reset demo CRM data"
+              >
+                <Trash2 className="w-3 h-3" />
+                Reset
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -250,7 +285,13 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 </tr>
               </thead>
               <tbody>
-                {crm ? crm.customers.map((c) => {
+                {crm ? crm.customers
+                  .filter((c) => {
+                    if (statusFilter === "all") return true;
+                    if (c.account_status === statusFilter) return true;
+                    return crm.orders.some((o) => o.customer_id === c.id && o.status === statusFilter);
+                  })
+                  .map((c) => {
                   const customerOrders = crm.orders.filter((o) => o.customer_id === c.id);
                   const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "&mdash;";
                   return (

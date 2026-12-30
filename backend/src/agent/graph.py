@@ -30,6 +30,7 @@ MANDATORY RULES:
 5. If information is missing (customer identifier, order id, amount, reason, email content), ask a concise clarifying question.
 6. Be factual and concise. Do not fabricate policy, customer, or order data.
 7. Prefer using tools over guessing. If no policy evidence is found, say so clearly.
+8. Use plain text only for formatting/math/comparisons. Do NOT use LaTeX or Markdown math delimiters. Write comparisons as >= and <=, currency as $500, and percentages as 99.9%.
 """
 
 _graph = None

@@ -85,3 +85,6 @@ logs/
 tmp/
 temp/
 backend/data/uploads/
+
+# Kilo local config
+.kilo/
