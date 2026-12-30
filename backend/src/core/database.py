@@ -109,7 +109,7 @@ class DocumentChunk(Base):
     page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     section_header: Mapped[str | None] = mapped_column(String(512), nullable=True)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    # 768 dims matches Google Gemini `models/text-embedding-004` output.
+    # 768 dims (Matryoshka truncation) for `models/gemini-embedding-001` embeddings.
     embedding: Mapped[list[float] | None] = mapped_column(Vector(768), nullable=True)
     # PostgreSQL full-text search vector (generated from content).
     search_vector: Mapped[Any] = mapped_column(

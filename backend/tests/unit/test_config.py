@@ -10,7 +10,7 @@ def test_settings_defaults() -> None:
     )
     assert settings.environment in {"development", "staging", "production", "test"}
     assert settings.llm_model == "gemini-3.5-flash-lite"
-    assert settings.embedding_model == "models/text-embedding-004"
+    assert settings.embedding_model == "models/gemini-embedding-001"
 
 
 def test_cors_defaults_include_local_frontend() -> None:

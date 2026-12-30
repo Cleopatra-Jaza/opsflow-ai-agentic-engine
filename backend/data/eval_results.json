@@ -1,0 +1,427 @@
+{
+  "summary": {
+    "total_cases": 6,
+    "avg_faithfulness": 1.0,
+    "avg_answer_relevance": 1.0,
+    "avg_context_recall": 1.0,
+    "latency_p50_ms": 1508.29,
+    "latency_p95_ms": 2258.17
+  },
+  "results": [
+    {
+      "id": "refund-001",
+      "question": "What is the refund window for Enterprise tier customers and are unused seats refundable?",
+      "expected_answer": "Enterprise tier customers are eligible for prorated refunds within 30 calendar days of the invoice date. Unused seats are refundable when removed during the same billing cycle.",
+      "model_answer": "Enterprise tier customers are eligible for prorated refunds within 30 calendar days of the invoice date. Unused seats are refundable when removed during the same billing cycle. [Page 1] [Page 1]\n\nEvidence: period.\n\nPro Tier:\n- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.\n- Unused seats may be credited to the next invoice; cash refunds require manager review.\n- Add-on overage charges are non-refundable after usage is incurred.\n\nStarter Tier: Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations\n1.\n\nRefund Policy Overview\nThis policy defines refund eligibility, approval requirements, and timelines for OpsFlow\nsubscription customers.\n\nRefund requests must include account ID, invoi",
+      "required_citations": [
+        "[Page 1]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model accurately answers the question based on the retrieved context, matching the expected answer and ground-truth facts completely.",
+      "retrieval_latency_ms": 2384.89,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "period.\n\nPro Tier:\n- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.\n- Unused seats may be credited to the next invoice; cash refunds require manager review.\n- Add-on overage charges are non-refundable after usage is incurred.\n\nStarter Tier:\n- Refund requests accepted within 14 calendar days of purchase (first-time customers only).\n- No refunds after 14 days except where required by applicable law.\n- Unused seats are not refundable on monthly Starter plans.\n\n3.\n\nNon-Refundable Items\n- Professional services, onboarding packages, and custom integration work.\n- Third-party pass-through fees and taxes already remitted.\n- Accounts terminated for material policy violation or fraud.",
+          "scores": {
+            "vector_score": 0.7222806676310574,
+            "bm25_score": 0.0,
+            "rrf_score": 0.01639344262295082,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations\n1.\n\nRefund Policy Overview\nThis policy defines refund eligibility, approval requirements, and timelines for OpsFlow\nsubscription customers.\n\nRefund requests must include account ID, invoice number,\nbusiness justification, and the requested refund amount in USD.\n\n2.\n\nTiered Refund Eligibility (Subscription Plans)\nEnterprise Tier:\n- Eligible for prorated refunds within 30 calendar days of invoice date.\n- Unused seats are refundable when removed during the same billing cycle.\n- Contract minimum commitments are non-refundable unless a service-level breach is confirmed.\n- Data export support is included during the refund review period.",
+          "scores": {
+            "vector_score": 0.68534458360994,
+            "bm25_score": 0.0,
+            "rrf_score": 0.016129032258064516,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclude downtime caused by customer network, third-party outages, or misuse.\n\n5.3 Enterprise Support Response Targets\n- Severity 1 (critical outage): response within 30 minutes, 24x7.\n- Severity 2 (major degradation): response within 2 business hours.\n- Severity 3 (minor issue): response within 1 business day.",
+          "scores": {
+            "vector_score": 0.6736959546710368,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015873015873015872,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeover or compromised credentials.\n\n4.3 Escalation SLA\n- High-risk cases: escalate to Fraud Operations within 1 business hour.\n- Manager HITL decision target: within 4 business hours for Enterprise customers.\n- Customer notification must include case ID, status, and next action timestamp.\n- All escalation decisions are recorded in the immutable audit log.",
+          "scores": {
+            "vector_score": 0.6397661831348722,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "refund-002",
+      "question": "How does the Starter tier refund policy differ from Enterprise?",
+      "expected_answer": "Starter tier refund requests are accepted within 14 calendar days of purchase for first-time customers only, with no refunds after 14 days except where required by law, and unused seats are not refundable on monthly plans. Enterprise allows prorated refunds within 30 calendar days and allows unused seat refunds in the same billing cycle.",
+      "model_answer": "Starter tier refund requests are accepted within 14 calendar days of purchase for first-time customers only, with no refunds after 14 days except where required by law, and unused seats are not refundable on monthly plans. Enterprise allows prorated refunds within 30 calendar days and allows unused seat refunds in the same billing cycle. [Page 1] [Page 1]\n\nEvidence: period.\n\nPro Tier:\n- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.\n- Unused seats may be credited to the next invoice; cash refunds require manager review.\n- Add-on overage charges are non-refundable after usage is incurred.\n\nStarter Tier: Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations\n1.\n\nRefund Policy Overview\nThis policy defines refund eligibility, approval requirements, and timelines for OpsFlow\nsubscription customers.\n\nRefund requests must include account ID, invoi",
+      "required_citations": [
+        "[Page 1]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model accurately compares the Starter and Enterprise refund policies using the provided context, completely answering the prompt and maintaining full faithfulness and context recall.",
+      "retrieval_latency_ms": 1332.16,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "period.\n\nPro Tier:\n- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.\n- Unused seats may be credited to the next invoice; cash refunds require manager review.\n- Add-on overage charges are non-refundable after usage is incurred.\n\nStarter Tier:\n- Refund requests accepted within 14 calendar days of purchase (first-time customers only).\n- No refunds after 14 days except where required by applicable law.\n- Unused seats are not refundable on monthly Starter plans.\n\n3.\n\nNon-Refundable Items\n- Professional services, onboarding packages, and custom integration work.\n- Third-party pass-through fees and taxes already remitted.\n- Accounts terminated for material policy violation or fraud.",
+          "scores": {
+            "vector_score": 0.7688835556779903,
+            "bm25_score": 0.0,
+            "rrf_score": 0.01639344262295082,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations\n1.\n\nRefund Policy Overview\nThis policy defines refund eligibility, approval requirements, and timelines for OpsFlow\nsubscription customers.\n\nRefund requests must include account ID, invoice number,\nbusiness justification, and the requested refund amount in USD.\n\n2.\n\nTiered Refund Eligibility (Subscription Plans)\nEnterprise Tier:\n- Eligible for prorated refunds within 30 calendar days of invoice date.\n- Unused seats are refundable when removed during the same billing cycle.\n- Contract minimum commitments are non-refundable unless a service-level breach is confirmed.\n- Data export support is included during the refund review period.",
+          "scores": {
+            "vector_score": 0.7032740417385029,
+            "bm25_score": 0.0,
+            "rrf_score": 0.016129032258064516,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclude downtime caused by customer network, third-party outages, or misuse.\n\n5.3 Enterprise Support Response Targets\n- Severity 1 (critical outage): response within 30 minutes, 24x7.\n- Severity 2 (major degradation): response within 2 business hours.\n- Severity 3 (minor issue): response within 1 business day.",
+          "scores": {
+            "vector_score": 0.65570135832385,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015873015873015872,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "OpsFlow Enterprise plans include a 99.9% monthly uptime Service Level Agreement (SLA).\n\nUptime is measured per calendar month excluding scheduled maintenance windows announced\nat least 48 hours in advance.\n\n5.1 Uptime Credit Calculation (Automated)\n- Monthly Uptime >= 99.9%: no credit.\n- Monthly Uptime < 99.9% and >= 99.0%: 10% service credit of monthly subscription fee.\n- Monthly Uptime < 99.0% and >= 95.0%: 25% service credit of monthly subscription fee.\n- Monthly Uptime < 95.0%: 50% service credit of monthly subscription fee.",
+          "scores": {
+            "vector_score": 0.6499202302855897,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fraud-001",
+      "question": "When is human-in-the-loop manager approval required for a refund?",
+      "expected_answer": "Any single refund greater than $500 USD requires Human-in-the-Loop manager approval. Refunds greater than $5,000 USD require Finance Director approval plus HITL manager sign-off, and bulk refunds (3+ invoices for one account in 7 days) require HITL fraud review.",
+      "model_answer": "Any single refund greater than $500 USD requires Human-in-the-Loop manager approval. Refunds greater than $5,000 USD require Finance Director approval plus HITL manager sign-off, and bulk refunds (3+ invoices for one account in 7 days) require HITL fraud review. [Page 2] [Page 4]\n\nEvidence: OpsFlow applies fraud-prevention controls to protect customers and the company.\n\nAll refund requests are screened for identity verification, payment anomalies,\nchargeback history, and unusual account activity before approval.\n\n4.1 Mandatory Human-in-the-Loop (HITL) Approval\n- Any evidence.\n\n6.2 Compliance and Recordkeeping\n- Retain refund, dispute, and SLA records for 7 years per compliance policy.\n- Store approval evidence (manager identity, timestamp, decision) in AuditLog records.\n- Protect PII and payment data according to least-privilege access contr",
+      "required_citations": [
+        "[Page 2]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model answer correctly and comprehensively states the conditions for human-in-the-loop manager approval based on the retrieved context, and includes appropriate citations.",
+      "retrieval_latency_ms": 1062.48,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "OpsFlow applies fraud-prevention controls to protect customers and the company.\n\nAll refund requests are screened for identity verification, payment anomalies,\nchargeback history, and unusual account activity before approval.\n\n4.1 Mandatory Human-in-the-Loop (HITL) Approval\n- Any single refund greater than $500 USD requires Human-in-the-Loop manager approval.\n- Refunds greater than $5,000 USD require Finance Director approval plus HITL manager sign-off.\n- Bulk refunds (3+ invoices for one account in 7 days) require HITL fraud review.\n- Agent-initiated refund actions MUST pause and create an approval ticket before execution.",
+          "scores": {
+            "vector_score": 0.7318614347410527,
+            "bm25_score": 0.07123015820980072,
+            "rrf_score": 0.03278688524590164,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 4]",
+          "page_number": 4,
+          "section_header": "6. Customer Communication and Compliance Standards",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "evidence.\n\n6.2 Compliance and Recordkeeping\n- Retain refund, dispute, and SLA records for 7 years per compliance policy.\n- Store approval evidence (manager identity, timestamp, decision) in AuditLog records.\n- Protect PII and payment data according to least-privilege access controls.\n- Automated agent actions must be explainable and traceable to policy sections.\n\n7.\n\nPolicy Administration\n- Policy owner: Finance & Customer Operations.\n- Legal review cycle: semi-annual or upon material regulatory change.\n- Exceptions require written approval from Finance Director and Compliance Officer.\n- For questions, contact policy-ops@opsflow.example.",
+          "scores": {
+            "vector_score": 0.7238434915720758,
+            "bm25_score": 0.0,
+            "rrf_score": 0.016129032258064516,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeover or compromised credentials.\n\n4.3 Escalation SLA\n- High-risk cases: escalate to Fraud Operations within 1 business hour.\n- Manager HITL decision target: within 4 business hours for Enterprise customers.\n- Customer notification must include case ID, status, and next action timestamp.\n- All escalation decisions are recorded in the immutable audit log.",
+          "scores": {
+            "vector_score": 0.7126680307342911,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015873015873015872,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "Document ID: OPS-POL-2026-001 | Effective: 2026-01-01 | Owner: Finance & Customer Operations\n1.\n\nRefund Policy Overview\nThis policy defines refund eligibility, approval requirements, and timelines for OpsFlow\nsubscription customers.\n\nRefund requests must include account ID, invoice number,\nbusiness justification, and the requested refund amount in USD.\n\n2.\n\nTiered Refund Eligibility (Subscription Plans)\nEnterprise Tier:\n- Eligible for prorated refunds within 30 calendar days of invoice date.\n- Unused seats are refundable when removed during the same billing cycle.\n- Contract minimum commitments are non-refundable unless a service-level breach is confirmed.\n- Data export support is included during the refund review period.",
+          "scores": {
+            "vector_score": 0.631423537635304,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fraud-002",
+      "question": "What is the escalation SLA for high-risk fraud cases and Enterprise HITL decisions?",
+      "expected_answer": "High-risk cases must be escalated to Fraud Operations within 1 business hour. Manager HITL decision target is within 4 business hours for Enterprise customers.",
+      "model_answer": "High-risk cases must be escalated to Fraud Operations within 1 business hour. Manager HITL decision target is within 4 business hours for Enterprise customers. [Page 2] [Page 3]\n\nEvidence: execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeov fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclud",
+      "required_citations": [
+        "[Page 2]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model answer correctly identifies both SLAs from the retrieved context and includes the required citation [Page 2].",
+      "retrieval_latency_ms": 1878.02,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeover or compromised credentials.\n\n4.3 Escalation SLA\n- High-risk cases: escalate to Fraud Operations within 1 business hour.\n- Manager HITL decision target: within 4 business hours for Enterprise customers.\n- Customer notification must include case ID, status, and next action timestamp.\n- All escalation decisions are recorded in the immutable audit log.",
+          "scores": {
+            "vector_score": 0.7833872840642722,
+            "bm25_score": 0.0071428571827709675,
+            "rrf_score": 0.03278688524590164,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclude downtime caused by customer network, third-party outages, or misuse.\n\n5.3 Enterprise Support Response Targets\n- Severity 1 (critical outage): response within 30 minutes, 24x7.\n- Severity 2 (major degradation): response within 2 business hours.\n- Severity 3 (minor issue): response within 1 business day.",
+          "scores": {
+            "vector_score": 0.6800895705479281,
+            "bm25_score": 0.0,
+            "rrf_score": 0.016129032258064516,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "OpsFlow applies fraud-prevention controls to protect customers and the company.\n\nAll refund requests are screened for identity verification, payment anomalies,\nchargeback history, and unusual account activity before approval.\n\n4.1 Mandatory Human-in-the-Loop (HITL) Approval\n- Any single refund greater than $500 USD requires Human-in-the-Loop manager approval.\n- Refunds greater than $5,000 USD require Finance Director approval plus HITL manager sign-off.\n- Bulk refunds (3+ invoices for one account in 7 days) require HITL fraud review.\n- Agent-initiated refund actions MUST pause and create an approval ticket before execution.",
+          "scores": {
+            "vector_score": 0.6499350601057297,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015873015873015872,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 4]",
+          "page_number": 4,
+          "section_header": "6. Customer Communication and Compliance Standards",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "evidence.\n\n6.2 Compliance and Recordkeeping\n- Retain refund, dispute, and SLA records for 7 years per compliance policy.\n- Store approval evidence (manager identity, timestamp, decision) in AuditLog records.\n- Protect PII and payment data according to least-privilege access controls.\n- Automated agent actions must be explainable and traceable to policy sections.\n\n7.\n\nPolicy Administration\n- Policy owner: Finance & Customer Operations.\n- Legal review cycle: semi-annual or upon material regulatory change.\n- Exceptions require written approval from Finance Director and Compliance Officer.\n- For questions, contact policy-ops@opsflow.example.",
+          "scores": {
+            "vector_score": 0.6488901401469963,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "sla-001",
+      "question": "What uptime credits apply when monthly uptime is below 99.0% but at least 95.0%?",
+      "expected_answer": "When monthly uptime is below 99.0% and at least 95.0%, the customer receives a 25% service credit of the monthly subscription fee.",
+      "model_answer": "When monthly uptime is below 99.0% and at least 95.0%, the customer receives a 25% service credit of the monthly subscription fee. [Page 3] [Page 3]\n\nEvidence: fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclud OpsFlow Enterprise plans include a 99.9% monthly uptime Service Level Agreement (SLA).\n\nUptime is measured per calendar month excluding scheduled maintenance windows announced\nat least 48 hours in advance.\n\n5.1 Uptime Credit Calculation (Automated)\n- Monthly Uptime >= 99.9%: no c",
+      "required_citations": [
+        "[Page 3]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model answer correctly identifies the uptime credit for the specified range, matching both the retrieved context and the ground truth. Citations are included.",
+      "retrieval_latency_ms": 1684.42,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclude downtime caused by customer network, third-party outages, or misuse.\n\n5.3 Enterprise Support Response Targets\n- Severity 1 (critical outage): response within 30 minutes, 24x7.\n- Severity 2 (major degradation): response within 2 business hours.\n- Severity 3 (minor issue): response within 1 business day.",
+          "scores": {
+            "vector_score": 0.7212364811959919,
+            "bm25_score": 0.0,
+            "rrf_score": 0.01639344262295082,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "OpsFlow Enterprise plans include a 99.9% monthly uptime Service Level Agreement (SLA).\n\nUptime is measured per calendar month excluding scheduled maintenance windows announced\nat least 48 hours in advance.\n\n5.1 Uptime Credit Calculation (Automated)\n- Monthly Uptime >= 99.9%: no credit.\n- Monthly Uptime < 99.9% and >= 99.0%: 10% service credit of monthly subscription fee.\n- Monthly Uptime < 99.0% and >= 95.0%: 25% service credit of monthly subscription fee.\n- Monthly Uptime < 95.0%: 50% service credit of monthly subscription fee.",
+          "scores": {
+            "vector_score": 0.7174666697868772,
+            "bm25_score": 0.0,
+            "rrf_score": 0.016129032258064516,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 1]",
+          "page_number": 1,
+          "section_header": "ENTERPRISE REFUND AND SLA POLICY",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "period.\n\nPro Tier:\n- Eligible for prorated refunds within 30 calendar days of initial purchase or renewal.\n- Unused seats may be credited to the next invoice; cash refunds require manager review.\n- Add-on overage charges are non-refundable after usage is incurred.\n\nStarter Tier:\n- Refund requests accepted within 14 calendar days of purchase (first-time customers only).\n- No refunds after 14 days except where required by applicable law.\n- Unused seats are not refundable on monthly Starter plans.\n\n3.\n\nNon-Refundable Items\n- Professional services, onboarding packages, and custom integration work.\n- Third-party pass-through fees and taxes already remitted.\n- Accounts terminated for material policy violation or fraud.",
+          "scores": {
+            "vector_score": 0.5928416611601882,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015873015873015872,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeover or compromised credentials.\n\n4.3 Escalation SLA\n- High-risk cases: escalate to Fraud Operations within 1 business hour.\n- Manager HITL decision target: within 4 business hours for Enterprise customers.\n- Customer notification must include case ID, status, and next action timestamp.\n- All escalation decisions are recorded in the immutable audit log.",
+          "scores": {
+            "vector_score": 0.591795907606147,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "comms-001",
+      "question": "What are the customer communication and recordkeeping requirements for refund or SLA decisions?",
+      "expected_answer": "OpsFlow must acknowledge receipt within 1 business day, provide plain-language explanations with case reference ID and policy basis, avoid promising outcomes before verification/HITL approvals, use secure channels, retain records for 7 years, and store approval evidence in AuditLog records.",
+      "model_answer": "OpsFlow must acknowledge receipt within 1 business day, provide plain-language explanations with case reference ID and policy basis, avoid promising outcomes before verification/HITL approvals, use secure channels, retain records for 7 years, and store approval evidence in AuditLog records. [Page 4] [Page 4]\n\nEvidence: OpsFlow communicates refund, dispute, and SLA decisions clearly and consistently.\n\nAll customer-facing messages must include the case reference ID and policy basis.\n\n6.1 Communication Standards\n- Acknowledge receipt of refund/SLA requests within 1 business day.\n- Provide plain-la evidence.\n\n6.2 Compliance and Recordkeeping\n- Retain refund, dispute, and SLA records for 7 years per compliance policy.\n- Store approval evidence (manager identity, timestamp, decision) in AuditLog records.\n- Protect PII and payment data according to least-privilege access contr",
+      "required_citations": [
+        "[Page 4]"
+      ],
+      "citations_ok": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "context_recall": 1.0,
+      "rationale": "The model answer accurately covers all aspects of customer communication and recordkeeping requirements for refund or SLA decisions based on the retrieved context, and includes the proper citations.",
+      "retrieval_latency_ms": 1157.6,
+      "retrieved_contexts": [
+        {
+          "citation": "[Page 4]",
+          "page_number": 4,
+          "section_header": "6. Customer Communication and Compliance Standards",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "OpsFlow communicates refund, dispute, and SLA decisions clearly and consistently.\n\nAll customer-facing messages must include the case reference ID and policy basis.\n\n6.1 Communication Standards\n- Acknowledge receipt of refund/SLA requests within 1 business day.\n- Provide plain-language explanations of eligibility, required evidence, and timelines.\n- Do not promise outcomes before verification and required HITL approvals are complete.\n- Use secure channels for sharing invoices, account identifiers, or dispute evidence.",
+          "scores": {
+            "vector_score": 0.7713172789527581,
+            "bm25_score": 0.10000000149011612,
+            "rrf_score": 0.03278688524590164,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 4]",
+          "page_number": 4,
+          "section_header": "6. Customer Communication and Compliance Standards",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "evidence.\n\n6.2 Compliance and Recordkeeping\n- Retain refund, dispute, and SLA records for 7 years per compliance policy.\n- Store approval evidence (manager identity, timestamp, decision) in AuditLog records.\n- Protect PII and payment data according to least-privilege access controls.\n- Automated agent actions must be explainable and traceable to policy sections.\n\n7.\n\nPolicy Administration\n- Policy owner: Finance & Customer Operations.\n- Legal review cycle: semi-annual or upon material regulatory change.\n- Exceptions require written approval from Finance Director and Compliance Officer.\n- For questions, contact policy-ops@opsflow.example.",
+          "scores": {
+            "vector_score": 0.7519822852697681,
+            "bm25_score": 0.0071428571827709675,
+            "rrf_score": 0.03225806451612903,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 2]",
+          "page_number": 2,
+          "section_header": "4. Fraud and Dispute Escalation Rules",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "execution.\n\n4.2 Fraud Indicators\n- Mismatched billing identity or unverified payment method changes within 24 hours.\n- Repeated refund requests across related accounts or shared devices.\n- Disputed invoices previously marked as delivered and accepted.\n- Evidence of account takeover or compromised credentials.\n\n4.3 Escalation SLA\n- High-risk cases: escalate to Fraud Operations within 1 business hour.\n- Manager HITL decision target: within 4 business hours for Enterprise customers.\n- Customer notification must include case ID, status, and next action timestamp.\n- All escalation decisions are recorded in the immutable audit log.",
+          "scores": {
+            "vector_score": 0.6978084748513191,
+            "bm25_score": 0.006666666828095913,
+            "rrf_score": 0.031746031746031744,
+            "rerank_score": 0.0
+          }
+        },
+        {
+          "citation": "[Page 3]",
+          "page_number": 3,
+          "section_header": "5. Enterprise SLA and Uptime Credits",
+          "filename": "Enterprise_Refund_and_SLA_Policy.pdf",
+          "content": "fee.\n\n5.2 Credit Rules\n- Credits are applied to future invoices and are not cash refunds by default.\n- Customer must submit an SLA credit request within 30 days after month end.\n- Automated credit calculation uses monitored availability data and incident records.\n- Credits exclude downtime caused by customer network, third-party outages, or misuse.\n\n5.3 Enterprise Support Response Targets\n- Severity 1 (critical outage): response within 30 minutes, 24x7.\n- Severity 2 (major degradation): response within 2 business hours.\n- Severity 3 (minor issue): response within 1 business day.",
+          "scores": {
+            "vector_score": 0.658570937903319,
+            "bm25_score": 0.0,
+            "rrf_score": 0.015625,
+            "rerank_score": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "markdown_table": "| Case | Faithfulness | Relevance | Context Recall | Retrieval ms | Citations OK |\n| --- | --- | --- | --- | --- | --- |\n| refund-001 | 1.00 | 1.00 | 1.00 | 2384.9 | yes |\n| refund-002 | 1.00 | 1.00 | 1.00 | 1332.2 | yes |\n| fraud-001 | 1.00 | 1.00 | 1.00 | 1062.5 | yes |\n| fraud-002 | 1.00 | 1.00 | 1.00 | 1878.0 | yes |\n| sla-001 | 1.00 | 1.00 | 1.00 | 1684.4 | yes |\n| comms-001 | 1.00 | 1.00 | 1.00 | 1157.6 | yes |\n\n### Summary\n\n- Cases: 6\n- Avg Faithfulness: 1.000\n- Avg Answer Relevance: 1.000\n- Avg Context Recall: 1.000\n- Retrieval latency p50: 1508.29 ms\n- Retrieval latency p95: 2258.17 ms"
+}

@@ -24,7 +24,7 @@ R = TypeVar("R")
 # USD pricing per 1M tokens (Google AI pricing; free tier may apply in AI Studio).
 # gemini-3.5-flash-lite:        input $0.10 / 1M tokens, output $0.40 / 1M tokens (approx; verify for account)
 # models/gemini-embedding-001:  $0.15 / 1M tokens (approx; often free-tier eligible in AI Studio)
-# models/text-embedding-004:    $0.00 on Google AI Studio free tier (tracked as $0 here).
+# models/text-embedding-004:    $0.00 on Google AI Studio free tier (tracked as $0 here; legacy/compat).
 MODEL_PRICING_USD_PER_1M: dict[str, dict[str, float]] = {
     "gemini-3.5-flash-lite": {"input": 0.10, "output": 0.40},
     "models/gemini-embedding-001": {"input": 0.15, "output": 0.0},

@@ -6,7 +6,7 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Stateful_Agent_Orchestration-1C3C3C)](https://langchain-ai.github.io/langgraph/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16+pgvector-Hybrid_RAG-4169E1?logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
 [![Redis](https://img.shields.io/badge/Redis-Cache_%26_Rate_Limit-DC382D?logo=redis&logoColor=white)](https://redis.io/)
-[![Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash_%2B_Embeddings-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Gemini](https://img.shields.io/badge/Google_Gemini-3.5_Flash_Lite_%2B_Embeddings-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Compose_Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 
@@ -48,7 +48,7 @@ graph TD
     API --> CACHE[Redis Semantic Cache<br/>Read-only response cache + rate limiting]
     CACHE -->|Cache hit| API
 
-    API --> GRAPH[LangGraph Agent Orchestrator<br/>Gemini 2.5 Flash tool-calling agent]
+    API --> GRAPH[LangGraph Agent Orchestrator<br/>Gemini 3.5 Flash Lite tool-calling agent]
     GRAPH --> CP[(PostgreSQL Checkpointer<br/>LangGraph state persistence)]
     GRAPH -->|Safe tools| SAFE[Safe Read-Only Tools<br/>CRM lookup + Policy search]
     GRAPH -->|Sensitive tool call| HITL{interrupt_before<br/>sensitive_tools<br/>HITL Safety Gate}
@@ -59,7 +59,7 @@ graph TD
     SAFE --> CRM
 
     SAFE --> RAG[Hybrid RAG Pipeline]
-    RAG --> EMB[Gemini Embeddings<br/>models/text-embedding-004<br/>768-dim vectors]
+    RAG --> EMB[Gemini Embeddings<br/>models/gemini-embedding-001<br/>768-dim Matryoshka truncation]
     EMB --> VEC[(pgvector<br/>Cosine similarity search)]
     RAG --> LEX[(PostgreSQL FTS / tsvector<br/>BM25-style lexical ranking)]
     VEC --> RRF[RRF Fusion<br/>1/(60 + rank_vec) + 1/(60 + rank_bm25)]
@@ -80,9 +80,9 @@ graph TD
 
 ### Hybrid Retrieval + `[Page X]` Citations (Grounded RAG)
 - **Ingestion pipeline**: PDF extraction with `pypdf`, page-aware chunking, section-header detection, and overlap-aware splitting for citation fidelity.
-- **Embeddings**: Google Gemini `models/text-embedding-004` (768-dim) stored in `pgvector`.
+- **Embeddings**: Google Gemini `models/gemini-embedding-001` (output truncated to 768 dims for pgvector compatibility) stored in `pgvector`.
 - **Hybrid search**: dense vector similarity (`pgvector` cosine distance) + lexical PostgreSQL full-text search (`tsvector` / `ts_rank_cd`) fused via **Reciprocal Rank Fusion (RRF)**.
-- **Precision reranking**: FlashRank cross-encoder reranks fused candidates before answer generation.
+- **Precision reranking**: FlashRank cross-encoder reranks fused candidates before answer generation (with safe fallback to hybrid/RRF ordering when unavailable).
 - **Verifiable outputs**: retrieved evidence carries filename, section header, scores, and exact **`[Page X]`** citations surfaced in the UI citation inspector.
 
 ### Stateful HITL Approval Gates (Safe Agent Actions)
@@ -251,7 +251,7 @@ opsflow-ai-agentic-engine/
 
 **Backend / Agent**
 - FastAPI (SSE gateway), Pydantic v2, SQLAlchemy (async), LangGraph, LangChain
-- Google Gemini (`gemini-3.5-flash-lite`) for reasoning + `models/text-embedding-004` for embeddings
+- Google Gemini (`gemini-3.5-flash-lite`) for reasoning + `models/gemini-embedding-001` for embeddings (768-dim Matryoshka truncation)
 
 **Data / Retrieval / Infra**
 - PostgreSQL 16 + `pgvector` (semantic vectors) + PostgreSQL FTS/`tsvector` (lexical search)
@@ -267,7 +267,7 @@ opsflow-ai-agentic-engine/
 - **Action safety**: sensitive tools are isolated and approval-gated (`interrupt_before`) before execution.
 - **Auditability**: persist and review `audit_logs` for latency, token usage, cost, and action outcomes.
 - **Schema bootstrap**: `init_models()` is provided for local/demo startup; use migrations for production schema evolution.
-- **Vector dimension alignment**: embeddings are configured for Gemini `text-embedding-004` (768 dims); if you change embedding models, migrate vector column dimensions accordingly.
+- **Vector dimension alignment**: embeddings are configured for Gemini `models/gemini-embedding-001` with 768-dim Matryoshka truncation (stored in `Vector(768)`); if you change embedding models/dimensions, migrate vector column dimensions accordingly.
 
 ---
 
