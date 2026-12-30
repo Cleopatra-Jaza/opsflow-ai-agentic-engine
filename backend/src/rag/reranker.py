@@ -1,27 +1,51 @@
-﻿"""FlashRank-based reranking for hybrid-retrieved chunks."""
+﻿"""FlashRank-based reranking for hybrid-retrieved chunks.
+
+FlashRank/onnxruntime are imported lazily to avoid Windows C-extension crashes at
+module import time (see startup import safety).
+"""
 
 from __future__ import annotations
 
+import os
+import sys
 from threading import Lock
-from typing import Optional
-
-from flashrank import Ranker, RerankRequest
+from typing import Any
 
 from src.core.logging import get_logger
 from src.rag.schemas import RetrievedChunk
 
 logger = get_logger(__name__)
 
-_ranker: Ranker | None = None
+_ranker: Any | None = None
 _ranker_lock = Lock()
+_ranker_disabled_reason: str | None = None
 
 
-def _get_ranker() -> Ranker:
+def _disable_reason() -> str | None:
+    global _ranker_disabled_reason
+    if _ranker_disabled_reason:
+        return _ranker_disabled_reason
+    # ONNXRuntime has caused native access violations on some Windows setups.
+    if sys.platform == "win32" and os.getenv("OPSFLOW_ENABLE_FLASHRANK", "").lower() not in {"1", "true", "yes"}:
+        _ranker_disabled_reason = "disabled_on_windows"
+    return _ranker_disabled_reason
+
+
+def _get_ranker() -> Any:
     """Lazily initialize a singleton FlashRank model (fast startup)."""
     global _ranker
+    reason = _disable_reason()
+    if reason:
+        raise RuntimeError(f"FlashRank reranker unavailable: {reason}")
     if _ranker is None:
         with _ranker_lock:
             if _ranker is None:
+                try:
+                    from flashrank import Ranker  # lazy import (onnxruntime C extension)
+                except Exception as exc:
+                    raise RuntimeError(
+                        "FlashRank/onnxruntime failed to load. Reranking is unavailable in this environment."
+                    ) from exc
                 _ranker = Ranker(model_name="ms-marco-TinyBERT-L-2-v2", cache_dir="/tmp/flashrank")
                 logger.info("rag.reranker.model_loaded", model="ms-marco-TinyBERT-L-2-v2")
     return _ranker
@@ -38,7 +62,18 @@ def rerank_chunks(
     if top_n <= 0:
         return []
 
-    ranker = _get_ranker()
+    reason = _disable_reason()
+    if reason:
+        logger.warning("rag.reranker.unavailable_fallback", reason=reason)
+        return chunks[:top_n]
+
+    try:
+        from flashrank import RerankRequest  # lazy import
+        ranker = _get_ranker()
+    except Exception:
+        logger.warning("rag.reranker.unavailable_fallback", reason="flashrank_load_failed")
+        # Safe fallback: preserve hybrid/RRF ordering.
+        return chunks[:top_n]
     passages = [
         {
             "id": chunk.id,
@@ -56,7 +91,12 @@ def rerank_chunks(
         for chunk in chunks
     ]
 
-    results = ranker.rerank(RerankRequest(query=query, passages=passages))
+    try:
+        results = ranker.rerank(RerankRequest(query=query, passages=passages))
+    except Exception as exc:
+        logger.warning("rag.reranker.rerank_failed_fallback", error=str(exc))
+        return chunks[:top_n]
+
     by_id = {chunk.id: chunk for chunk in chunks}
 
     reranked: list[RetrievedChunk] = []
@@ -74,4 +114,4 @@ def rerank_chunks(
         input_chunks=len(chunks),
         output_chunks=len(reranked),
     )
-    return reranked
+    return reranked if reranked else chunks[:top_n]

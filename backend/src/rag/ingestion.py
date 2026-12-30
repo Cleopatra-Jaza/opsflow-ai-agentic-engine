@@ -83,13 +83,6 @@ async def ingest_pdf_document(
     # Flush so rows are assigned IDs and constraints are checked before commit.
     await session.flush()
 
-    # Populate lexical search vector for hybrid retrieval.
-    await session.execute(
-        update(DocumentChunk)
-        .where(DocumentChunk.filename == filename)
-        .values(search_vector=func.to_tsvector("english", func.coalesce(DocumentChunk.content, "")))
-    )
-
     timer.stop()
     await _record_audit(
         session,
@@ -121,10 +114,17 @@ async def ingest_pdf_document(
 
 def _build_embeddings_client(settings: object) -> GoogleGenerativeAIEmbeddings:
     # settings is typed as Any-like here to keep module import-light in tests.
-    return GoogleGenerativeAIEmbeddings(
-        model=getattr(settings, "embedding_model"),
-        google_api_key=getattr(settings, "google_api_key"),
-    )
+    kwargs: dict[str, object] = {
+        "model": getattr(settings, "embedding_model"),
+        "google_api_key": getattr(settings, "google_api_key"),
+    }
+    # `models/gemini-embedding-001` supports configurable output dimensions.
+    # Keep 768 to match the existing pgvector column.
+    output_dimensionality = getattr(settings, "embedding_dimensions", None)
+    model_name = str(getattr(settings, "embedding_model", ""))
+    if output_dimensionality and "gemini-embedding-001" in model_name:
+        kwargs["output_dimensionality"] = int(output_dimensionality)
+    return GoogleGenerativeAIEmbeddings(**kwargs)
 
 
 async def _embed_chunks(
@@ -141,7 +141,8 @@ async def _embed_chunks(
         batch = texts[i : i + _EMBED_BATCH_SIZE]
         # langchain-google-genai embed_documents is synchronous; run off the event loop.
         batch_vectors = await asyncio.to_thread(embeddings.embed_documents, batch)
-        vectors.extend(batch_vectors)
+        # Enforce 768-dim storage contract (gemini-embedding-001 is Matryoshka/truncatable).
+        vectors.extend([list(vec[:768]) for vec in batch_vectors])
 
     # Gemini embeddings API may not always return token usage; estimate conservatively.
     prompt_tokens = _estimate_tokens(texts)

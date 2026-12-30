@@ -6,6 +6,11 @@ Creates the app, configures logging/middleware, and manages service lifecycles
 
 from __future__ import annotations
 
+import sys, asyncio
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
@@ -32,22 +37,33 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     logger.info("app.startup", environment=settings.environment)
 
-    await init_models()
+    logger.info("db.init_models.start")
+    try:
+        await asyncio.wait_for(init_models(), timeout=20)
+        logger.info("db.init_models.completed")
+    except Exception:
+        # Keep API bootable even if DB is slow/unavailable at boot.
+        logger.exception("db.init_models.failed")
+
+    logger.info("redis.init.start")
     try:
         await init_redis()
+        logger.info("redis.init.completed")
     except Exception:
         # Redis is optional for local boot; health endpoint will report status.
-        logger.warning("redis.init_failed")
+        logger.warning("redis.init.failed")
 
-    # Initialize LangGraph Postgres checkpointer and compile graph.
+    # Initialize LangGraph checkpointer and compile graph.
+    logger.info("agent.init.start")
     try:
-        checkpointer = await init_checkpointer()
+        checkpointer = await asyncio.wait_for(init_checkpointer(), timeout=20)
         set_graph(build_graph(checkpointer=checkpointer))
         logger.info("agent.graph.ready")
     except Exception:
         # Keep API bootable for non-agent endpoints; agent routes will report not-ready.
         logger.exception("agent.init_failed")
 
+    logger.info("app.startup.complete")
     yield
 
     await close_checkpointer()
@@ -70,7 +86,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=["*"],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -108,3 +124,11 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    uvicorn.run("src.main:app", host="0.0.0.0", port=8000, loop="asyncio")

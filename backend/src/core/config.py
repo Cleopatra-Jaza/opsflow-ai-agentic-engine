@@ -5,6 +5,7 @@ overridden via real environment variables or a local `.env` file.
 """
 
 from functools import lru_cache
+import os
 from typing import Literal
 
 from pydantic import Field
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
     """Strongly-typed runtime configuration for the OpsFlow backend."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -31,12 +32,16 @@ class Settings(BaseSettings):
         description="Google AI Studio API key. Required for embeddings and LLM calls.",
     )
     llm_model: str = Field(
-        default="gemini-2.5-flash",
+        default="gemini-3.5-flash-lite",
         description="Gemini chat model used for agent reasoning.",
     )
     embedding_model: str = Field(
-        default="models/text-embedding-004",
+        default="models/gemini-embedding-001",
         description="Gemini embedding model used for document and query vectors.",
+    )
+    embedding_dimensions: int = Field(
+        default=768,
+        description="Embedding vector dimensions (must match pgvector column).",
     )
 
     # --- Database ---
@@ -54,7 +59,7 @@ class Settings(BaseSettings):
 
     # --- API ---
     cors_origins: list[str] = Field(
-        default_factory=lambda: ["http://localhost:3000"],
+        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"],
         description="Allowed CORS origins for the frontend.",
     )
 
@@ -66,4 +71,9 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Return a cached Settings instance (safe to call repeatedly)."""
-    return Settings()
+    settings = Settings()
+    # Ensure Gemini SDKs that read env vars directly use the configured key
+    # instead of falling back to Application Default Credentials.
+    if settings.google_api_key:
+        os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key)
+    return settings

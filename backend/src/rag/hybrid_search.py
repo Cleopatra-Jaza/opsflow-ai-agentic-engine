@@ -27,25 +27,81 @@ async def hybrid_retrieve(
 ) -> list[RetrievedChunk]:
     """Retrieve top candidates using vector + lexical search fused by RRF.
 
-    Both searches are executed and merged in Python (RRF) to keep SQL portable
-    and transparent. Each branch fetches `top_k` candidates.
+    Uses FULL OUTER JOIN so semantic vector matches are returned even when
+    lexical tsquery stemming does not match (and vice versa).
     """
     settings = get_settings()
-    embeddings = GoogleGenerativeAIEmbeddings(
-        model=settings.embedding_model,
-        google_api_key=settings.google_api_key,
+    embed_kwargs: dict[str, object] = {
+        "model": settings.embedding_model,
+        "google_api_key": settings.google_api_key,
+    }
+    if settings.embedding_dimensions and "gemini-embedding-001" in settings.embedding_model:
+        embed_kwargs["output_dimensionality"] = int(settings.embedding_dimensions)
+    embeddings = GoogleGenerativeAIEmbeddings(**embed_kwargs)
+    query_embedding = list((await asyncio.to_thread(embeddings.embed_query, query))[:768])
+
+    # FULL OUTER JOIN: vector hits are preserved even when keyword CTE is empty.
+    stmt = text(
+        """
+        WITH vector AS (
+            SELECT
+                id,
+                filename,
+                page_number,
+                section_header,
+                content,
+                1 - (embedding <=> CAST(:query_embedding AS vector)) AS vector_score,
+                ROW_NUMBER() OVER (ORDER BY embedding <=> CAST(:query_embedding AS vector)) AS vrank
+            FROM document_chunks
+            WHERE embedding IS NOT NULL
+            ORDER BY embedding <=> CAST(:query_embedding AS vector)
+            LIMIT :limit
+        ),
+        keyword AS (
+            SELECT
+                id,
+                filename,
+                page_number,
+                section_header,
+                content,
+                ts_rank_cd(search_vector, websearch_to_tsquery('english', :query)) AS bm25_score,
+                ROW_NUMBER() OVER (
+                    ORDER BY ts_rank_cd(search_vector, websearch_to_tsquery('english', :query)) DESC NULLS LAST
+                ) AS krank
+            FROM document_chunks
+            WHERE search_vector @@ websearch_to_tsquery('english', :query)
+            ORDER BY bm25_score DESC NULLS LAST
+            LIMIT :limit
+        )
+        SELECT
+            COALESCE(v.id, k.id) AS id,
+            COALESCE(v.filename, k.filename) AS filename,
+            COALESCE(v.page_number, k.page_number) AS page_number,
+            COALESCE(v.section_header, k.section_header) AS section_header,
+            COALESCE(v.content, k.content) AS content,
+            COALESCE(v.vector_score, 0.0) AS vector_score,
+            COALESCE(k.bm25_score, 0.0) AS bm25_score,
+            (COALESCE(1.0 / (:rrf_k + v.vrank), 0.0) + COALESCE(1.0 / (:rrf_k + k.krank), 0.0)) AS rrf_score
+        FROM vector v
+        FULL OUTER JOIN keyword k ON v.id = k.id
+        ORDER BY rrf_score DESC
+        LIMIT :limit
+        """
+    ).bindparams(bindparam("query_embedding"))
+
+    result = await session.execute(
+        stmt,
+        {
+            "query_embedding": str(query_embedding),
+            "query": query,
+            "limit": top_k,
+            "rrf_k": RRF_K,
+        },
     )
-    query_embedding = await asyncio.to_thread(embeddings.embed_query, query)
-
-    vector_rows = await _vector_search(session, query_embedding=query_embedding, top_k=top_k)
-    keyword_rows = await _keyword_search(session, query=query, top_k=top_k)
-
-    fused = _rrf_fuse(vector_rows=vector_rows, keyword_rows=keyword_rows)
-    fused.sort(key=lambda item: item["rrf_score"], reverse=True)
-    top = fused[:top_k]
+    rows = [dict(row) for row in result.mappings().all()]
 
     results: list[RetrievedChunk] = []
-    for row in top:
+    for row in rows:
         page_number = int(row.get("page_number") or 0)
         citation = f"[Page {page_number}]" if page_number > 0 else "[Page ?]"
         results.append(
@@ -66,92 +122,7 @@ async def hybrid_retrieve(
     logger.info(
         "rag.hybrid_retrieve.completed",
         query_length=len(query),
-        vector_candidates=len(vector_rows),
-        keyword_candidates=len(keyword_rows),
         fused_results=len(results),
+        top_k=top_k,
     )
     return results
-
-
-async def _vector_search(
-    session: AsyncSession,
-    *,
-    query_embedding: list[float],
-    top_k: int,
-) -> list[dict]:
-    # pgvector cosine distance: smaller is closer. Convert to similarity score.
-    stmt = text(
-        """
-        SELECT
-            id,
-            filename,
-            page_number,
-            section_header,
-            content,
-            1 - (embedding <=> CAST(:query_embedding AS vector)) AS vector_score
-        FROM document_chunks
-        WHERE embedding IS NOT NULL
-        ORDER BY embedding <=> CAST(:query_embedding AS vector)
-        LIMIT :limit
-        """
-    ).bindparams(bindparam("query_embedding"))
-    result = await session.execute(
-        stmt,
-        {"query_embedding": str(query_embedding), "limit": top_k},
-    )
-    return [dict(row) for row in result.mappings().all()]
-
-
-async def _keyword_search(session: AsyncSession, *, query: str, top_k: int) -> list[dict]:
-    stmt = text(
-        """
-        SELECT
-            id,
-            filename,
-            page_number,
-            section_header,
-            content,
-            ts_rank_cd(
-                search_vector,
-                plainto_tsquery('english', :query)
-            ) AS bm25_score
-        FROM document_chunks
-        WHERE search_vector @@ plainto_tsquery('english', :query)
-        ORDER BY bm25_score DESC
-        LIMIT :limit
-        """
-    )
-    result = await session.execute(stmt, {"query": query, "limit": top_k})
-    return [dict(row) for row in result.mappings().all()]
-
-
-def _rrf_fuse(*, vector_rows: list[dict], keyword_rows: list[dict]) -> list[dict]:
-    """Fuse vector and keyword rankings using Reciprocal Rank Fusion."""
-    fused: dict[int, dict] = {}
-
-    for rank, row in enumerate(vector_rows, start=1):
-        chunk_id = int(row["id"])
-        entry = fused.setdefault(chunk_id, _base_row(row))
-        entry["vector_score"] = float(row.get("vector_score") or 0.0)
-        entry["rrf_score"] += 1.0 / (RRF_K + rank)
-
-    for rank, row in enumerate(keyword_rows, start=1):
-        chunk_id = int(row["id"])
-        entry = fused.setdefault(chunk_id, _base_row(row))
-        entry["bm25_score"] = float(row.get("bm25_score") or 0.0)
-        entry["rrf_score"] += 1.0 / (RRF_K + rank)
-
-    return list(fused.values())
-
-
-def _base_row(row: dict) -> dict:
-    return {
-        "id": int(row["id"]),
-        "filename": row.get("filename") or "",
-        "page_number": int(row.get("page_number") or 0),
-        "section_header": row.get("section_header") or "",
-        "content": row.get("content") or "",
-        "vector_score": 0.0,
-        "bm25_score": 0.0,
-        "rrf_score": 0.0,
-    }

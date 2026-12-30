@@ -6,13 +6,14 @@ import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
 import RightPanel from "@/components/RightPanel";
 import { CitationInspector } from "@/components/CitationInspector";
-import { ApprovalItem } from "@/lib/api";
 
 type PendingApproval = {
   threadId: string;
   toolName: string;
   toolArgs: Record<string, unknown>;
 } | null;
+
+type DemoPromptTrigger = { id: number; prompt: string } | null;
 
 export default function Page() {
   const [pendingApproval, setPendingApproval] = useState<PendingApproval>(null);
@@ -25,24 +26,15 @@ export default function Page() {
     content: string;
     rerankScore: number;
   } | null>(null);
+  const [demoPrompt, setDemoPrompt] = useState<DemoPromptTrigger>(null);
 
   const handleSendMessage = useCallback((message: string) => {
-    // Handled internally by CenterPanel streaming
+    setDemoPrompt({ id: Date.now() + Math.floor(Math.random() * 1000), prompt: message });
   }, []);
 
   const handleApprovalRequired = useCallback((threadId: string, toolName: string, toolArgs: Record<string, unknown>) => {
     setPendingApproval({ threadId, toolName, toolArgs });
   }, []);
-
-  const handleApprove = async (approved: boolean, note?: string) => {
-    if (!pendingApproval) return;
-    // The RightPanel handles the API call via its own fetchApprovals;
-    // we just need to close the pending state. The CenterPanel streams
-    // already handle resume via SSE. To keep it simple, we trigger
-    // approval via RightPanel's refetch which re-renders.
-    setPendingApproval(null);
-    // Note: actual approve/reject happens through RightPanel buttons
-  };
 
   const handleViewCitation = useCallback((citation: string, pageNumber: number, sectionHeader: string | null, filename: string, content: string, rerankScore: number) => {
     setActiveCitation({ citation, pageNumber, sectionHeader, filename, content, rerankScore });
@@ -55,7 +47,11 @@ export default function Page() {
 
       <main className="flex-1 overflow-hidden flex">
         <LeftPanel onSendMessage={handleSendMessage} onLoadDemo={() => {}} />
-        <CenterPanel onApprovalRequired={handleApprovalRequired} />
+        <CenterPanel
+          onApprovalRequired={handleApprovalRequired}
+          externalPrompt={demoPrompt}
+          onExternalPromptConsumed={() => setDemoPrompt(null)}
+        />
         <RightPanel />
       </main>
 
@@ -86,7 +82,7 @@ export default function Page() {
                 onClick={() => { setPendingApproval(null); }}
                 className="flex-1 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium transition-colors"
               >
-                Approve & Execute
+                Approve &amp; Execute
               </button>
             </div>
           </div>

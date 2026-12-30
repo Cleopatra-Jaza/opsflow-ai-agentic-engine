@@ -251,7 +251,7 @@ opsflow-ai-agentic-engine/
 
 **Backend / Agent**
 - FastAPI (SSE gateway), Pydantic v2, SQLAlchemy (async), LangGraph, LangChain
-- Google Gemini (`gemini-2.5-flash`) for reasoning + `models/text-embedding-004` for embeddings
+- Google Gemini (`gemini-3.5-flash-lite`) for reasoning + `models/text-embedding-004` for embeddings
 
 **Data / Retrieval / Infra**
 - PostgreSQL 16 + `pgvector` (semantic vectors) + PostgreSQL FTS/`tsvector` (lexical search)

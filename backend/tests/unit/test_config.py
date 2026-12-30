@@ -9,7 +9,7 @@ def test_settings_defaults() -> None:
         google_api_key="test-key",
     )
     assert settings.environment in {"development", "staging", "production", "test"}
-    assert settings.llm_model == "gemini-2.5-flash"
+    assert settings.llm_model == "gemini-3.5-flash-lite"
     assert settings.embedding_model == "models/text-embedding-004"
 
 

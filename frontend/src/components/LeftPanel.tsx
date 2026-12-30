@@ -69,6 +69,9 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       });
       if (res.status === "offline") {
         alert("Backend is offline. Start the API to load the demo policy.");
+      } else if (res.status.startsWith("error")) {
+        const detail = res.status.replace(/^error:\s*/i, "");
+        alert(`Failed to load demo policy: ${detail.slice(0, 180)}${detail.length > 180 ? "..." : ""}`);
       } else {
         onLoadDemo();
         await fetchCrm();

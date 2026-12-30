@@ -89,6 +89,10 @@ async def search_company_policy(query: str) -> str:
         candidates = await hybrid_retrieve(session=session, query=q, top_k=12)
         ranked = rerank_chunks(query=q, chunks=candidates, top_n=4)
 
+    # Defensive fallback: never return empty when hybrid candidates exist.
+    if not ranked and candidates:
+        ranked = candidates[:4]
+
     excerpts = [
         {
             "citation": chunk.citation,

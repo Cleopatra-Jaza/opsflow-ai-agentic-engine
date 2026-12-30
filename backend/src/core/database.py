@@ -16,6 +16,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
+    Computed,
     DateTime,
     Float,
     ForeignKey,
@@ -110,8 +111,12 @@ class DocumentChunk(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     # 768 dims matches Google Gemini `models/text-embedding-004` output.
     embedding: Mapped[list[float] | None] = mapped_column(Vector(768), nullable=True)
-    # PostgreSQL full-text search vector (populated during ingestion).
-    search_vector: Mapped[Any] = mapped_column(TSVECTOR, nullable=True)
+    # PostgreSQL full-text search vector (generated from content).
+    search_vector: Mapped[Any] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('english', coalesce(content, ''))", persisted=True),
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -160,6 +165,37 @@ async def init_models() -> None:
     async with engine.begin() as conn:
         # Required for the Vector column type.
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        await conn.run_sync(Base.metadata.create_all)
+        # Reconcile document_chunks schema for existing local DBs created with older dimensions.
+        await conn.execute(
+            text(
+                """
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_name = 'document_chunks' AND column_name = 'embedding'
+                    ) THEN
+                        -- If existing embedding column is not vector(768), rebuild document_chunks.
+                        -- Data is re-ingestible; this keeps local startup reliable.
+                        IF EXISTS (
+                            SELECT 1
+                            FROM pg_attribute a
+                            JOIN pg_class t ON a.attrelid = t.oid
+                            JOIN pg_type ty ON a.atttypid = ty.oid
+                            WHERE t.relname = 'document_chunks'
+                              AND a.attname = 'embedding'
+                              AND ty.typname = 'vector'
+                              AND a.atttypmod <> 768 + 8
+                        ) THEN
+                            DROP TABLE IF EXISTS document_chunks CASCADE;
+                        END IF;
+                    END IF;
+                END $$;
+                """
+            )
+        )
         await conn.run_sync(Base.metadata.create_all)
 
 

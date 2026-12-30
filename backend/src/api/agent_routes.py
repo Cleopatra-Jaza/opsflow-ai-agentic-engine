@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from collections import OrderedDict
 from typing import Any, AsyncIterator
 
 from fastapi import APIRouter, HTTPException
@@ -24,6 +25,19 @@ from src.core.redis_client import get_redis
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/api/v1/agent", tags=["agent"])
+
+_known_thread_ids: "OrderedDict[str, None]" = OrderedDict()
+_THREAD_REGISTRY_MAX = 200
+
+
+def _register_thread(thread_id: str) -> None:
+    tid = (thread_id or "").strip()
+    if not tid:
+        return
+    _known_thread_ids.pop(tid, None)
+    _known_thread_ids[tid] = None
+    while len(_known_thread_ids) > _THREAD_REGISTRY_MAX:
+        _known_thread_ids.popitem(last=False)
 
 
 class StreamRequest(BaseModel):
@@ -81,7 +95,7 @@ def _extract_citations(messages: list[Any]) -> list[dict[str, Any]]:
 def _extract_usage(messages: list[Any]) -> tuple[int, int, float]:
     prompt_tokens = 0
     completion_tokens = 0
-    model = "gemini-2.5-flash"
+    model = "gemini-3.5-flash-lite"
     for msg in messages:
         if getattr(msg, "type", "") != "ai":
             continue
@@ -251,6 +265,7 @@ async def _record_trace(
 async def stream_agent(request: StreamRequest) -> StreamingResponse:
     """Stream agent execution as SSE events."""
     thread_id = request.thread_id or str(uuid.uuid4())
+    _register_thread(thread_id)
     config = {"configurable": {"thread_id": thread_id}}
     message = request.message.strip()
 
@@ -260,38 +275,50 @@ async def stream_agent(request: StreamRequest) -> StreamingResponse:
             redis = get_redis()
             cached = await redis.get_cached_response(message, namespace="agent:answer")
             if cached:
-                async def cached_stream() -> AsyncIterator[str]:
-                    payload = json.loads(cached)
-                    yield _sse({"type": "trace", "node": "cache", "detail": "cache_hit", "latency_ms": 0})
-                    yield _sse({"type": "answer", "content": payload.get("content", ""), "citations": payload.get("citations", [])})
-                    yield _sse({"type": "metrics", "latency_ms": 0, "tokens": 0, "estimated_cost_usd": 0.0, "cached": True})
-                    yield _sse({"type": "done"})
+                payload = json.loads(cached)
+                cached_citations = payload.get("citations") or []
+                # Ignore stale/empty-citation cache entries so policy lookups can recover.
+                if cached_citations:
+                    async def cached_stream() -> AsyncIterator[str]:
+                        yield _sse({"type": "trace", "node": "cache", "detail": "cache_hit", "latency_ms": 0})
+                        yield _sse({"type": "answer", "content": payload.get("content", ""), "citations": cached_citations})
+                        yield _sse({"type": "metrics", "latency_ms": 0, "tokens": 0, "estimated_cost_usd": 0.0, "cached": True})
+                        yield _sse({"type": "done"})
 
-                return StreamingResponse(cached_stream(), media_type="text/event-stream")
+                    return StreamingResponse(cached_stream(), media_type="text/event-stream")
         except Exception:
             logger.warning("agent.cache.read_failed")
 
     async def event_generator() -> AsyncIterator[str]:
+        # Immediate feedback so the UI never appears frozen while graph/model initializes.
+        yield _sse({"type": "trace", "node": "orchestrator", "detail": "Starting agent workflow...", "latency_ms": 0})
         # Wrap to capture final answer for caching.
         collected_answer: str = ""
         collected_citations: list[dict[str, Any]] = []
-        async for chunk in _stream_graph(
-            input_payload={"messages": [HumanMessage(content=message)], "thread_id": thread_id},
-            config=config,
-            thread_id=thread_id,
-        ):
-            # Peek at answer events for cache population.
-            if chunk.startswith("data: "):
-                try:
-                    evt = json.loads(chunk[len("data: "):].strip())
-                    if evt.get("type") == "answer":
-                        collected_answer = evt.get("content", "")
-                        collected_citations = evt.get("citations", [])
-                except Exception:
-                    pass
-            yield chunk
+        try:
+            async for chunk in _stream_graph(
+                input_payload={"messages": [HumanMessage(content=message)], "thread_id": thread_id},
+                config=config,
+                thread_id=thread_id,
+            ):
+                # Peek at answer events for cache population.
+                if chunk.startswith("data: "):
+                    try:
+                        evt = json.loads(chunk[len("data: "):].strip())
+                        if evt.get("type") == "answer":
+                            collected_answer = evt.get("content", "")
+                            collected_citations = evt.get("citations", [])
+                    except Exception:
+                        pass
+                yield chunk
+        except Exception as exc:
+            logger.exception("agent.stream.unhandled", thread_id=thread_id)
+            yield _sse({"type": "error", "message": str(exc)})
+            yield _sse({"type": "answer", "content": f"Error: {exc}", "citations": []})
+            yield _sse({"type": "done"})
+            return
 
-        if request.use_cache and _is_read_only_query(message) and collected_answer:
+        if request.use_cache and _is_read_only_query(message) and collected_answer and collected_citations:
             try:
                 redis = get_redis()
                 await redis.set_cached_response(
@@ -307,14 +334,12 @@ async def stream_agent(request: StreamRequest) -> StreamingResponse:
     return StreamingResponse(event_generator(), media_type="text/event-stream", headers=headers)
 
 
-@router.get("/approvals")
-async def list_approvals() -> dict[str, Any]:
-    """List paused threads awaiting Human-in-the-Loop approval."""
-    graph = get_graph()
-    approvals: list[dict[str, Any]] = []
-
+async def _list_thread_ids_from_postgres() -> list[str]:
+    """Best-effort thread-id discovery for Postgres checkpointer."""
+    pool = get_checkpointer_pool()
+    if pool is None:
+        return []
     try:
-        pool = get_checkpointer_pool()
         async with pool.connection() as conn:
             async with conn.cursor() as cur:
                 # LangGraph checkpoint tables (v2.x): checkpoints(thread_id, ...)
@@ -327,12 +352,27 @@ async def list_approvals() -> dict[str, Any]:
                     """
                 )
                 rows = await cur.fetchall()
-        thread_ids = [r[0] for r in rows if r and r[0]]
+        return [str(r[0]) for r in rows if r and r[0]]
     except Exception:
-        # Fallback: no checkpoints table yet / incompatible schema.
-        logger.warning("agent.approvals.list_failed")
-        thread_ids = []
+        # Postgres schema/table may not exist in fallback/memory mode.
+        logger.debug("agent.approvals.postgres_thread_scan_unavailable")
+        return []
 
+
+def _merge_thread_ids(*groups: list[str]) -> list[str]:
+    merged: list[str] = []
+    seen: set[str] = set()
+    for group in groups:
+        for tid in group:
+            if not tid or tid in seen:
+                continue
+            seen.add(tid)
+            merged.append(tid)
+    return merged
+
+
+async def _collect_pending_approvals(graph: Any, thread_ids: list[str]) -> list[dict[str, Any]]:
+    approvals: list[dict[str, Any]] = []
     for thread_id in thread_ids:
         try:
             config = {"configurable": {"thread_id": thread_id}}
@@ -357,8 +397,19 @@ async def list_approvals() -> dict[str, Any]:
                     break
             approvals.append({"thread_id": thread_id, "next": list(state.next), "pending_actions": pending})
         except Exception:
+            # Ignore per-thread inspection failures; keep listing best-effort.
             continue
+    return approvals
 
+
+@router.get("/approvals")
+async def list_approvals() -> dict[str, Any]:
+    """List paused threads awaiting Human-in-the-Loop approval."""
+    graph = get_graph()
+    registry_ids = list(reversed(list(_known_thread_ids.keys())))
+    postgres_ids = await _list_thread_ids_from_postgres()
+    thread_ids = _merge_thread_ids(registry_ids, postgres_ids)
+    approvals = await _collect_pending_approvals(graph, thread_ids)
     return {"count": len(approvals), "approvals": approvals}
 
 
