@@ -7,7 +7,8 @@ import { getHealth, HealthStatus, resetCrm } from "@/lib/api";
 type HealthStatusVariant = "ok" | "error" | "degraded" | "unknown";
 
 function HealthBadge({ service, status }: { service: string; status: string }) {
-  const variant: HealthStatusVariant = status === "ok" ? "ok" : status === "error" ? "error" : status === "degraded" ? "degraded" : "unknown";
+  const variant: HealthStatusVariant = status === "ok" ? "ok" : status === "error" ? "error" : status === "degraded" ? "degraded" : status === "offline" ? "unknown" : "unknown";
+  const label = status === "offline" ? "offline" : status;
 
   const getColor = (): string => {
     switch (variant) {
@@ -26,7 +27,7 @@ function HealthBadge({ service, status }: { service: string; status: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getColor()}`}>
       {getIcon(status)}
-      {service}
+      {service}: {label}
     </span>
   );
 }
@@ -38,27 +39,28 @@ export default function Header() {
 
   useEffect(() => {
     let cancelled = false;
-    const interval = setInterval(async () => {
-      try {
-        const h = await getHealth();
-        if (!cancelled) setHealth(h);
-      } catch {
-        if (!cancelled) setHealth({ status: "degraded", postgres: "error", redis: "error" });
+    const load = async () => {
+      const h = await getHealth();
+      if (!cancelled) {
+        setHealth(h);
+        setLoading(false);
       }
-    }, 5000);
-
-    getHealth().then((h) => { if (!cancelled) setHealth(h); }).finally(() => { if (!cancelled) setLoading(false); });
-
-    return () => { cancelled = true; clearInterval(interval); };
+    };
+    void load();
+    const interval = setInterval(load, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, []);
 
   const handleReset = async () => {
     setResetLoading(true);
     try {
-      await resetCrm();
-    } catch (e) {
-      console.error("Reset failed", e);
-      alert("Failed to reset demo state");
+      const result = await resetCrm();
+      if (result.status === "offline") {
+        alert("Backend is offline. Start the API to reset demo state.");
+      }
     } finally {
       setResetLoading(false);
     }
@@ -83,11 +85,14 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
       <div className="flex items-center justify-between px-6 py-3">
-        <div className="flex items-center gap-2.5">
-          <Activity className="w-5 h-5 text-cyan-400" />
-          <span className="font-bold text-lg text-slate-100 tracking-tight">OpsFlow AI</span>
-          <span className="text-xs font-medium bg-slate-800 text-cyan-400 px-2 py-0.5 rounded border border-cyan-400/20">Agentic Engine</span>
-        </div>
+          <div className="flex items-center gap-2.5">
+            <Activity className="w-5 h-5 text-cyan-400" />
+            <span className="font-bold text-lg text-slate-100 tracking-tight">OpsFlow AI</span>
+            <span className="text-xs font-medium bg-slate-800 text-cyan-400 px-2 py-0.5 rounded border border-cyan-400/20">Agentic Engine</span>
+            {health?.status === "offline" && (
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-400">Backend offline</span>
+            )}
+          </div>
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">

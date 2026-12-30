@@ -85,6 +85,13 @@ export default function CenterPanel({ onApprovalRequired }: CenterPanelProps) {
           case "done":
             setStreaming(false);
             break;
+          case "error":
+            setStreaming(false);
+            setMessages((prev) => [
+              ...prev,
+              { role: "assistant" as const, content: `⚠️ ${event.message}` },
+            ]);
+            break;
         }
       });
     } catch {

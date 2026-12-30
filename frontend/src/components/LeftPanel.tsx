@@ -67,12 +67,14 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         chunks: res.total_chunks,
         status: res.status,
       });
+      if (res.status === "offline") {
+        alert("Backend is offline. Start the API to load the demo policy.");
+      } else {
+        onLoadDemo();
+        await fetchCrm();
+      }
+    } finally {
       setLoading(false);
-      onLoadDemo();
-      fetchCrm();
-    } catch (e) {
-      setLoading(false);
-      alert("Failed to load demo policy");
     }
   };
 
@@ -88,23 +90,27 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         chunks: res.total_chunks,
         status: res.status,
       });
+      if (res.status === "offline" || res.status.startsWith("error_")) {
+        alert("Upload unavailable. Check that the backend is running.");
+      } else {
+        await fetchCrm();
+      }
+    } finally {
       setLoading(false);
-      fetchCrm();
-    } catch {
-      setLoading(false);
-      alert("Failed to upload PDF");
     }
   };
 
   const handleReset = async () => {
     setLoading(true);
     try {
-      await resetCrm();
+      const result = await resetCrm();
+      if (result.status === "offline") {
+        alert("Backend is offline. Start the API to reset CRM demo data.");
+      } else {
+        await fetchCrm();
+      }
+    } finally {
       setLoading(false);
-      fetchCrm();
-    } catch {
-      setLoading(false);
-      alert("Failed to reset CRM");
     }
   };
 
