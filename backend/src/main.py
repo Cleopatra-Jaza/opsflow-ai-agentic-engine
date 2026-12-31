@@ -23,6 +23,7 @@ from sqlalchemy import text
 from src.agent.checkpointer import close_checkpointer, init_checkpointer
 from src.agent.graph import build_graph, set_graph
 from src.api.agent_routes import router as agent_router
+from src.api.audit_routes import router as audit_router
 from src.api.crm_routes import router as crm_router
 from src.api.rag_routes import router as rag_router
 from src.core.config import get_settings
@@ -122,6 +123,7 @@ def create_app() -> FastAPI:
     app.include_router(rag_router)
     app.include_router(agent_router)
     app.include_router(crm_router)
+    app.include_router(audit_router)
     return app
 
 
@@ -134,3 +136,4 @@ if __name__ == "__main__":
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     uvicorn.run("src.main:app", host="0.0.0.0", port=8000, loop="asyncio")
+

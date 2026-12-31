@@ -18,6 +18,7 @@ from sqlalchemy import select
 from src.agent.checkpointer import get_checkpointer_pool
 from src.agent.graph import get_graph
 from src.agent.guardrails import ensure_safe_text
+from src.agent.pii_guard import redact_pii
 from src.agent.tools import SENSITIVE_TOOL_NAMES
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
@@ -276,11 +277,25 @@ async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_rol
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    pii = redact_pii(message)
+    safe_message = pii.text
+    if pii.total > 0:
+        logger.info("agent.pii.redacted", thread_id=thread_id, total=pii.total, counts=pii.counts)
+        await _record_trace(
+            thread_id=thread_id,
+            step_name="security.pii_redaction",
+            latency_ms=0,
+            tokens=0,
+            cost=0.0,
+            status="ok",
+            metadata={"redacted_total": pii.total, "counts": pii.counts, "shield": "pii_redaction_active"},
+        )
+
     # Simple cache for read-only queries.
-    if request.use_cache and _is_read_only_query(message):
+    if request.use_cache and _is_read_only_query(safe_message):
         try:
             redis = get_redis()
-            cached = await redis.get_cached_response(message, namespace="agent:answer")
+            cached = await redis.get_cached_response(safe_message, namespace="agent:answer")
             if cached:
                 payload = json.loads(cached)
                 cached_citations = payload.get("citations") or []
@@ -298,13 +313,15 @@ async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_rol
 
     async def event_generator() -> AsyncIterator[str]:
         # Immediate feedback so the UI never appears frozen while graph/model initializes.
-        yield _sse({"type": "trace", "node": "orchestrator", "detail": "Starting agent workflow...", "latency_ms": 0})
+        yield _sse({"type": "trace", "node": "orchestrator", "detail": "Starting agent workflow..." + (f" (PII redacted: {pii.total})" if pii.total > 0 else ""), "latency_ms": 0})
+        if pii.total > 0:
+            yield _sse({"type": "trace", "node": "pii_guard", "detail": f"Redacted PII fields before LLM: {pii.counts}", "latency_ms": 0})
         # Wrap to capture final answer for caching.
         collected_answer: str = ""
         collected_citations: list[dict[str, Any]] = []
         try:
             async for chunk in _stream_graph(
-                input_payload={"messages": [HumanMessage(content=message)], "thread_id": thread_id},
+                input_payload={"messages": [HumanMessage(content=safe_message)], "thread_id": thread_id},
                 config=config,
                 thread_id=thread_id,
             ):
@@ -325,11 +342,11 @@ async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_rol
             yield _sse({"type": "done"})
             return
 
-        if request.use_cache and _is_read_only_query(message) and collected_answer and collected_citations:
+        if request.use_cache and _is_read_only_query(safe_message) and collected_answer and collected_citations:
             try:
                 redis = get_redis()
                 await redis.set_cached_response(
-                    message,
+                    safe_message,
                     json.dumps({"content": collected_answer, "citations": collected_citations}, ensure_ascii=False),
                     namespace="agent:answer",
                     ttl_seconds=300,
@@ -517,4 +534,5 @@ async def get_traces(limit: int = 50) -> dict[str, Any]:
             for row in rows
         ],
     }
+
 

@@ -1,8 +1,8 @@
 ﻿"use client";
 
-import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, TriangleAlert, Zap } from "lucide-react";
+import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import { exportAuditCsv, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
 function RiskBadge() {
   return (
@@ -142,6 +142,14 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     URL.revokeObjectURL(url);
   }, [approvals, latestRunLatency, sessionCost, sessionTokens, traces]);
 
+  const handleExportComplianceCsv = useCallback(async () => {
+    try {
+      await exportAuditCsv();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Failed to export compliance CSV");
+    }
+  }, []);
+
   return (
     <div className="flex flex-col h-full border-l border-slate-800 bg-slate-950/60 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -227,18 +235,34 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-              <ClipboardList className="w-3.5 h-3.5" />
-              Execution Trace & Cost
-            </h2>
-            <button
-              onClick={handleExportAudit}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-colors shadow-sm"
-              title="Download audit log as JSON"
-            >
-              <Download className="w-3.5 h-3.5 text-indigo-300" />
-              Export Audit JSON
-            </button>
+            <div className="space-y-1">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <ClipboardList className="w-3.5 h-3.5" />
+                Execution Trace & Cost
+              </h2>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                <ShieldCheck className="w-3 h-3" />
+                Shield: PII Redaction Active
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => { void handleExportComplianceCsv(); }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-200 text-xs font-medium transition-colors shadow-sm"
+                title="Download tenant compliance audit logs as CSV"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-300" />
+                Export Compliance CSV
+              </button>
+              <button
+                onClick={handleExportAudit}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-colors shadow-sm"
+                title="Download audit log as JSON"
+              >
+                <Download className="w-3.5 h-3.5 text-indigo-300" />
+                Export Audit JSON
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
