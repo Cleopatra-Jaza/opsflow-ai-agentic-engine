@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ChevronDown, ChevronRight, Database, FileText, Play, RefreshCw, Search, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { loadDemoPolicy, getCrmOverview, getTenantBudget, resetCrm, setTenantBudget, uploadPdf, getDocumentStatuses, CrmOverview, DocumentIngestionStatus, TenantBudgetStatus, TENANT_EVENT } from "@/lib/api";
+import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, getDocumentStatuses, CrmOverview, DocumentIngestionStatus, TENANT_EVENT } from "@/lib/api";
 
 type StatusVariant = "active" | "completed" | "refunded" | "pending" | "processing" | "delivered" | "churn_risk" | "suspended" | "shipped" | "cancelled";
 
@@ -67,9 +67,6 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ filename: string; pages: number; chunks: number; status: string } | null>(null);
   const [documents, setDocuments] = useState<DocumentIngestionStatus[]>([]);
-  const [budget, setBudget] = useState<TenantBudgetStatus | null>(null);
-  const [budgetInput, setBudgetInput] = useState("10");
-  const [savingBudget, setSavingBudget] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [refreshingCrm, setRefreshingCrm] = useState(false);
   const [expandedCustomers, setExpandedCustomers] = useState<Set<number>>(new Set());
@@ -107,28 +104,18 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     }
   }, []);
 
-  const fetchBudget = useCallback(async () => {
-    try {
-      const b = await getTenantBudget();
-      setBudget(b);
-      if (b) setBudgetInput(String(b.monthly_budget_usd));
-    } catch {
-      // silent
-    }
-  }, []);
-
   useEffect(() => {
     void fetchCrm(false);
     void fetchDocs();
-    void fetchBudget();
-    const interval = setInterval(() => { void fetchCrm(false); void fetchDocs(); void fetchBudget(); }, 8000);
-    const onTenant = () => { void fetchCrm(false); void fetchDocs(); void fetchBudget(); };
+
+    const interval = setInterval(() => { void fetchCrm(false); void fetchDocs(); }, 8000);
+    const onTenant = () => { void fetchCrm(false); void fetchDocs(); };
     window.addEventListener(TENANT_EVENT, onTenant as EventListener);
     return () => {
       clearInterval(interval);
       window.removeEventListener(TENANT_EVENT, onTenant as EventListener);
     };
-  }, [fetchCrm, fetchDocs, fetchBudget]);
+  }, [fetchCrm, fetchDocs]);
 
   const handleLoadDemo = async () => {
     setLoading(true);
@@ -327,57 +314,6 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4 shadow-md space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">FinOps Budget Guard</h3>
-              <span className={`text-[11px] font-medium ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
-                {budget?.exceeded ? "Budget exceeded" : "Within budget"}
-              </span>
-            </div>
-            <div>
-              <div className="flex items-center justify-between text-xs text-slate-300">
-                <span>Tenant AI Spend</span>
-                <span className="font-mono">${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(4)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(2)}</span>
-              </div>
-              <div className="mt-2 h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
-                  style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                value={budgetInput}
-                onChange={(e) => setBudgetInput(e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200 outline-none"
-                aria-label="Monthly budget cap USD"
-              />
-              <button
-                type="button"
-                disabled={savingBudget}
-                onClick={async () => {
-                  const v = Number(budgetInput);
-                  if (!Number.isFinite(v) || v < 0) return;
-                  setSavingBudget(true);
-                  try {
-                    const updated = await setTenantBudget(v);
-                    if (updated) setBudget(updated);
-                  } finally {
-                    setSavingBudget(false);
-                  }
-                }}
-                className="shrink-0 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/20 disabled:opacity-50"
-              >
-                {savingBudget ? "Saving..." : "Set Cap"}
-              </button>
-            </div>
-            <div className="text-[11px] text-slate-400">Circuit breaker blocks agent runs when monthly spend exceeds cap (HTTP 402).</div>
-          </div>
-
           <div className="pt-4 border-t border-slate-800">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">1-Click Demo Scenarios</h3>
@@ -523,6 +459,9 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     </aside>
   );
 }
+
+
+
 
 
 

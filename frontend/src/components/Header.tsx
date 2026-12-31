@@ -1,36 +1,39 @@
 ﻿"use client";
 
-import { Activity, Building2, CheckCircle2, Clock, Database, RotateCcw, Shield, UserCircle2, Wifi } from "lucide-react";
+import { Activity, Building2, RotateCcw, Shield, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
-type HealthStatusVariant = "ok" | "error" | "degraded" | "unknown";
-
-function HealthBadge({ service, status }: { service: string; status: string }) {
-  const variant: HealthStatusVariant = status === "ok" ? "ok" : status === "error" ? "error" : status === "degraded" ? "degraded" : "unknown";
-  const label = status === "offline" ? "offline" : status;
-
-  const getColor = (): string => {
-    switch (variant) {
-      case "ok": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
-      case "error": return "bg-rose-500/10 text-rose-300 border-rose-500/25";
-      case "degraded": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
-      default: return "bg-slate-800 text-slate-300 border-slate-700";
-    }
-  };
+function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
+  const backend = health?.status ?? "unknown";
+  const postgres = health?.postgres ?? "unknown";
+  const redis = health?.redis ?? "unknown";
+  const allOk = backend === "ok" && postgres === "ok" && redis === "ok";
+  const allOffline = backend === "offline" && postgres === "offline" && redis === "offline";
+  const label = allOk ? "System Healthy" : allOffline ? "System Offline" : "System Degraded";
+  const dot = allOk ? "bg-emerald-400" : allOffline ? "bg-rose-400" : "bg-amber-400";
+  const cls = allOk
+    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+    : allOffline
+    ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
+    : "border-amber-500/25 bg-amber-500/10 text-amber-300";
+  const title = `Backend: ${backend}\nPostgres: ${postgres}\nRedis: ${redis}`;
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getColor()}`}>
-      {status === "ok" ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-      <span className="text-slate-400">{service}</span>
-      <span className="font-semibold">{label}</span>
+    <span
+      className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium border ${cls} whitespace-nowrap`}
+      title={title}
+      aria-label={`System health. ${title.replace(/\n/g, ", ")}`}
+    >
+      <span className={`h-2 w-2 rounded-full ${dot} ${allOk ? "shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" : ""}`} />
+      <span>{label}</span>
     </span>
   );
 }
 
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 p-1 shadow-sm">
+    <div className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/90 p-1 shadow-sm">
       <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-slate-400">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
@@ -182,22 +185,14 @@ export default function Header() {
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="font-bold text-lg text-slate-100 tracking-tight">OpsFlow AI</span>
               <span className="text-xs font-semibold bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-500/20">Agentic Engine</span>
-              {health?.status === "offline" && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300">Backend offline</span>
-              )}
             </div>
             <div className="text-xs text-slate-400 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden xl:flex items-center gap-2">
-            <Database className="w-3.5 h-3.5 text-slate-500" />
-            <HealthBadge service="Postgres" status={health?.postgres ?? "unknown"} />
-            <Wifi className="w-3.5 h-3.5 text-slate-500 ml-1" />
-            <HealthBadge service="Redis" status={health?.redis ?? "unknown"} />
-          </div>
-          <div className="hidden xl:block w-px h-6 bg-slate-800 mx-1" />
+        <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          <SystemHealthBadge health={health} />
+
           <div className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm">
             <Building2 className="w-3.5 h-3.5 text-slate-400" />
             <span className="hidden md:inline text-xs text-slate-400">Tenant</span>
@@ -214,20 +209,16 @@ export default function Header() {
             </select>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm min-w-[260px]">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-                <span className="truncate">Tenant AI Spend</span>
-                <span className={`font-mono ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
-                  ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(4)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(2)}
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
-                  style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
-                />
-              </div>
+          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm">
+            <span className="text-[11px] text-slate-400 whitespace-nowrap">AI Spend</span>
+            <span className={`font-mono text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
+              ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
+            </span>
+            <div className="h-1.5 w-14 rounded-full bg-slate-800 overflow-hidden" title="Monthly tenant AI spend">
+              <div
+                className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
+                style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
+              />
             </div>
             <input
               type="number"
@@ -235,8 +226,9 @@ export default function Header() {
               step="0.5"
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
-              className="w-16 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-200 outline-none"
+              className="w-14 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-200 outline-none"
               title="Monthly budget cap (USD)"
+              aria-label="Monthly budget cap USD"
             />
             <button
               type="button"
@@ -248,11 +240,14 @@ export default function Header() {
               {budgetSaving ? "..." : "Set"}
             </button>
           </div>
+
           <RoleSwitcher role={role} onChange={handleRoleChange} />
-          <div className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
+
+          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
             <Shield className="w-3.5 h-3.5" />
             <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
           </div>
+
           <button
             onClick={handleReset}
             disabled={resetLoading}
@@ -266,9 +261,3 @@ export default function Header() {
     </header>
   );
 }
-
-
-
-
-
-

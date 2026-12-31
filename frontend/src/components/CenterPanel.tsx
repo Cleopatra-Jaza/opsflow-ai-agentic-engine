@@ -339,7 +339,23 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         {messages.length === 0 && !streaming && (
           <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/70 p-5 text-sm text-slate-300 shadow-sm">
             <div className="text-slate-100 font-medium mb-1">Ready for a live ops run</div>
-            <div className="text-xs text-slate-300 leading-relaxed">Use the guided flow on the left: load the policy, then run a scenario. Answers stream here with evidence citations and execution traces.</div>
+            <div className="text-xs text-slate-300 leading-relaxed">Use the guided flow on the left, or start with a quick prompt below. Answers stream here with evidence citations and execution traces.</div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                "Check Order #2002 refund eligibility",
+                "Summarize SLA credit tiers",
+                "List enterprise VIP customers",
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => { setInput(prompt); void startStream(prompt); }}
+                  className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-100 transition-colors"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
