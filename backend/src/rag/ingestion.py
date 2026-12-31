@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Sequence
+from collections.abc import Sequence
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from sqlalchemy import delete, func, update
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agent.guardrails import ensure_safe_text
@@ -14,6 +14,7 @@ from src.core.config import get_settings
 from src.core.database import AuditLog, DocumentChunk
 from src.core.logging import get_logger
 from src.core.observability import Timer, calculate_token_cost_usd
+from src.core.retry import call_with_retry
 from src.rag.chunker import extract_and_chunk_pdf
 from src.rag.schemas import DocumentChunkCreate, IngestionResponse
 
@@ -134,8 +135,8 @@ async def ingest_pdf_document(
 def _build_embeddings_client(settings: object) -> GoogleGenerativeAIEmbeddings:
     # settings is typed as Any-like here to keep module import-light in tests.
     kwargs: dict[str, object] = {
-        "model": getattr(settings, "embedding_model"),
-        "google_api_key": getattr(settings, "google_api_key"),
+        "model": settings.embedding_model,
+        "google_api_key": settings.google_api_key,
     }
     # `models/gemini-embedding-001` supports configurable output dimensions.
     # Keep 768 to match the existing pgvector column.
@@ -208,6 +209,7 @@ async def _record_audit(
         )
     )
     await session.flush()
+
 
 
 

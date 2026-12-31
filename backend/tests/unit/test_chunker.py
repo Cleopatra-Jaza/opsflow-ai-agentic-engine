@@ -7,19 +7,25 @@ from src.rag.chunker import extract_and_chunk_pdf
 
 def _make_pdf(pages: list[str]) -> bytes:
     writer = PdfWriter()
-    for text in pages:
+    for _text in pages:
         page = writer.add_blank_page(width=612, height=792)
         # pypdf low-level text injection isn't needed for chunker test; use simple pages via writer.
         # Instead create a minimal PDF with text objects.
     import io
+
     # Build a minimal PDF with extractable text using the project generator primitives.
-    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+    from pypdf.generic import (
+        DecodedStreamObject,
+        DictionaryObject,
+        NameObject,
+        NumberObject,
+    )
 
     buf = io.BytesIO()
     w = PdfWriter()
-    for text in pages:
+    for _text in pages:
         content = DecodedStreamObject()
-        body = "BT /F1 11 Tf 54 740 Td (" + text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") + ") Tj ET"
+        body = "BT /F1 11 Tf 54 740 Td (" + _text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") + ") Tj ET"
         content.set_data(body.encode("latin-1"))
         content[NameObject("/Length")] = NumberObject(len(content._data))
         page = w.add_blank_page(width=612, height=792)
@@ -53,11 +59,15 @@ def test_extract_and_chunk_pdf_returns_page_metadata() -> None:
 
 
 def test_extract_and_chunk_pdf_empty_returns_empty() -> None:
-    from pypdf import PdfWriter
     import io
+
+    from pypdf import PdfWriter
     buf = io.BytesIO()
     w = PdfWriter()
     w.add_blank_page(width=612, height=792)
     w.write(buf)
     chunks = extract_and_chunk_pdf(buf.getvalue(), filename="empty.pdf")
     assert chunks == []
+
+
+

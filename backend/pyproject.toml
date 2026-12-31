@@ -42,6 +42,7 @@ dependencies = [
   "httpx>=0.27.0,<1.0.0",
   "python-multipart>=0.0.9,<1.0.0",
   "tenacity>=8.3.0,<10.0.0",
+  "alembic>=1.13.2,<2.0.0",
 ]
 
 [project.optional-dependencies]
@@ -72,8 +73,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC"]
-ignore = ["E501"]
+ignore = ["E501", "B008"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["src"]
+
 

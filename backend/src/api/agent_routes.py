@@ -6,7 +6,8 @@ import json
 import time
 import uuid
 from collections import OrderedDict
-from typing import Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -15,8 +16,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from src.agent.checkpointer import get_checkpointer_pool
-from src.agent.guardrails import ensure_safe_text
 from src.agent.graph import get_graph
+from src.agent.guardrails import ensure_safe_text
 from src.agent.tools import SENSITIVE_TOOL_NAMES
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
@@ -28,7 +29,7 @@ logger = get_logger(__name__)
 
 router = APIRouter(prefix="/api/v1/agent", tags=["agent"])
 
-_known_thread_ids: "OrderedDict[str, None]" = OrderedDict()
+_known_thread_ids: OrderedDict[str, None] = OrderedDict()
 _THREAD_REGISTRY_MAX = 200
 
 
@@ -432,7 +433,6 @@ async def approve_action(request: ApproveRequest, _role: str = Depends(require_a
         raise HTTPException(status_code=409, detail="Thread is not paused for sensitive tool approval.")
 
     async def event_generator() -> AsyncIterator[str]:
-        started = time.perf_counter()
         try:
             if request.approved:
                 yield _sse({"type": "trace", "node": "approval", "detail": "approved", "latency_ms": 0})
@@ -517,3 +517,4 @@ async def get_traces(limit: int = 50) -> dict[str, Any]:
             for row in rows
         ],
     }
+

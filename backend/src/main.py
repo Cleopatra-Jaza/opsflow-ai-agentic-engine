@@ -6,13 +6,15 @@ Creates the app, configures logging/middleware, and manages service lifecycles
 
 from __future__ import annotations
 
-import sys, asyncio
+import asyncio
+import sys
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -74,7 +76,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     """Application factory."""
-    settings = get_settings()
+    get_settings()
     app = FastAPI(
         title="OpsFlow AI Agentic Engine",
         description="Enterprise Agentic RAG & Autonomous Workflow Automation Platform.",

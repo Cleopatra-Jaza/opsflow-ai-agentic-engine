@@ -33,7 +33,6 @@ def scan_text_for_prompt_injection(text: str | None, *, source: str = "input") -
     for name, pattern in _PATTERNS:
         match = pattern.search(sample)
         if match:
-            snippet = " ".join(match.group(0).split())[:120]
             return GuardrailResult(
                 blocked=True,
                 pattern=name,
@@ -47,3 +46,5 @@ def ensure_safe_text(text: str | None, *, source: str = "input") -> None:
     result = scan_text_for_prompt_injection(text, source=source)
     if result.blocked:
         raise ValueError(result.reason or f"Potential prompt injection detected in {source}.")
+
+

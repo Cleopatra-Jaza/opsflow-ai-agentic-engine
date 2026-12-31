@@ -9,10 +9,11 @@ Provides:
 from __future__ import annotations
 
 import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from functools import wraps
-from typing import Any, AsyncIterator, Awaitable, Callable, ParamSpec, TypeVar
+from typing import Any, ParamSpec, TypeVar
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -72,7 +73,7 @@ class Timer:
         self._start: float | None = None
         self.elapsed_ms: int = 0
 
-    def start(self) -> "Timer":
+    def start(self) -> Timer:
         self._start = time.perf_counter()
         return self
 
@@ -82,13 +83,13 @@ class Timer:
         self.elapsed_ms = int((time.perf_counter() - self._start) * 1000)
         return self.elapsed_ms
 
-    def __enter__(self) -> "Timer":
+    def __enter__(self) -> Timer:
         return self.start()
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
         self.stop()
 
-    async def __aenter__(self) -> "Timer":
+    async def __aenter__(self) -> Timer:
         return self.start()
 
     async def __aexit__(self, exc_type: Any, exc: Any, tb: Any) -> None:

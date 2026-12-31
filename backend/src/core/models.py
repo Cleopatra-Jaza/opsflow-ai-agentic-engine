@@ -43,7 +43,7 @@ class Customer(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    orders: Mapped[list["Order"]] = relationship(
+    orders: Mapped[list[Order]] = relationship(
         back_populates="customer", cascade="all, delete-orphan", lazy="selectin"
     )
 

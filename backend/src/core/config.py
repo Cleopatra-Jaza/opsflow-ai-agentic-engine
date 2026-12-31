@@ -4,8 +4,8 @@ Uses pydantic-settings so configuration is validated at startup and can be
 overridden via real environment variables or a local `.env` file.
 """
 
-from functools import lru_cache
 import os
+from functools import lru_cache
 from typing import Literal
 
 from pydantic import Field
