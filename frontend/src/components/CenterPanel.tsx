@@ -350,7 +350,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                   key={prompt}
                   type="button"
                   onClick={() => { setInput(prompt); void startStream(prompt); }}
-                  className="inline-flex items-center rounded-full border border-emerald-500/20 bg-[#06140f]/75 px-3 py-1.5 text-xs font-medium text-emerald-50/90 hover:border-pink-500/40 hover:bg-pink-500/10 hover:text-pink-100 transition-colors"
+                  className="inline-flex items-center rounded-full border border-pink-500/40 bg-pink-500/15 px-3 py-1.5 text-xs font-medium text-pink-100 hover:bg-pink-500/25 hover:border-pink-400/60 transition-colors shadow-[0_0_0_1px_rgba(236,72,153,0.08)]"
                 >
                   {prompt}
                 </button>
@@ -490,5 +490,6 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
     </div>
   );
 }
+
 
 

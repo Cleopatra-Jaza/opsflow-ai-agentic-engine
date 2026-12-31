@@ -50,7 +50,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("admin")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-gradient-to-r from-pink-500/25 to-fuchsia-500/20 text-pink-100 border border-pink-400/40 shadow-[0_0_0_1px_rgba(236,72,153,0.15)]" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white border border-pink-400/50 shadow-lg shadow-pink-500/25" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
         aria-pressed={role === "admin"}
         title="Can approve/reject HITL sensitive actions"
       >
@@ -243,7 +243,7 @@ export default function Header() {
 
           <RoleSwitcher role={role} onChange={handleRoleChange} />
 
-          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
+          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-pink-500/35 bg-pink-500/15 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.10)]" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
             <Shield className="w-3.5 h-3.5" />
             <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
           </div>
@@ -261,5 +261,6 @@ export default function Header() {
     </header>
   );
 }
+
 
 

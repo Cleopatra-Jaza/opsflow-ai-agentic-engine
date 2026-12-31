@@ -207,7 +207,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       title: "High-Risk Refund (HITL Gate)",
       description: "Triggers approval before execution.",
       message: "For Acme Logistics GmbH (lena.fischer@acmelogistics.example, customer_id 1001), process a $750.00 USD refund for Order #2002 (Premium Support Package (Q1 Add-on), $7500.00, refund_eligible=true) due to SLA downtime. Before taking action, check the company policy and confirm approval is required. Then issue the refund for order_id 2002 and send a confirmation email to lena.fischer@acmelogistics.example.",
-      icon: <ShieldAlert className="w-4 h-4 text-rose-400" />,
+      icon: <ShieldAlert className="w-4 h-4 text-pink-400" />,
     },
   ];
 
@@ -226,7 +226,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         <section className="space-y-3">
           <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 p-4 shadow-md">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">2-Step Demo Guide</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span>2-Step Demo Guide</h2>
               <span className="text-xs text-emerald-200/60">~60 sec</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -251,16 +251,16 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <button
               onClick={handleLoadDemo}
               disabled={loading}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 shadow-sm ${!policyLoaded ? "border-emerald-400/45 bg-emerald-500/12 hover:bg-emerald-500/18 text-emerald-50 ring-1 ring-emerald-400/25 shadow-[0_8px_24px_rgba(16,185,129,0.10)]" : "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-50/90"}`}
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 shadow-sm ${!policyLoaded ? "border-pink-500/50 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white ring-1 ring-pink-400/30 shadow-lg shadow-pink-500/25" : "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-50/90"}`}
             >
               <span className="flex items-center gap-2.5">
-                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-emerald-400" />}
+                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-pink-100" />}
                 <span className="font-medium">{policyLoaded ? "Policy Loaded" : "1-Click Load Policy PDF"}</span>
               </span>
               {loading ? (
                 <span className="text-xs text-emerald-100/75 animate-pulse">Loading...</span>
               ) : (
-                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-emerald-300"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
+                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-pink-100/90"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
               )}
             </button>
 
@@ -316,17 +316,17 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
           <div className="pt-4 border-t border-emerald-500/15">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">1-Click Demo Scenarios</h3>
-              {policyLoaded && <span className="text-xs font-medium text-emerald-300">Step 2 ready</span>}
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span>1-Click Demo Scenarios</h3>
+              {policyLoaded && <span className="text-xs font-medium text-pink-300">Step 2 ready</span>}
             </div>
             <div className="space-y-2">
               {scenarios.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => onSendMessage(s.message)}
-                  className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-lg border bg-[#0b221a]/90 hover:bg-emerald-950/60 text-sm text-emerald-50/90 transition-all text-left shadow-sm ${policyLoaded ? "border-emerald-500/20 hover:border-pink-500/35 hover:shadow-[0_0_0_1px_rgba(236,72,153,0.12)]" : "border-emerald-500/15"}`}
+                  className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-lg border text-sm text-emerald-50/90 transition-all text-left shadow-sm ${s.id === "high-risk-refund" ? "bg-pink-500/[0.08] border-pink-500/40 hover:bg-pink-500/[0.14] hover:border-pink-400/60 shadow-pink-500/10" : policyLoaded ? "bg-[#0b221a]/90 border-emerald-500/20 hover:border-pink-500/35 hover:shadow-[0_0_0_1px_rgba(236,72,153,0.12)]" : "bg-[#0b221a]/90 border-emerald-500/15"}`}
                 >
-                  <span className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 bg-[#06140f] border border-emerald-500/15">
+                  <span className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 border ${s.id === "high-risk-refund" ? "bg-pink-500/15 border-pink-500/35" : "bg-[#06140f] border-emerald-500/15"}`}>
                     {s.icon}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -459,6 +459,8 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     </aside>
   );
 }
+
+
 
 
 
