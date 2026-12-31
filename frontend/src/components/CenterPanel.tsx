@@ -287,11 +287,11 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
   const pipeline = useMemo(() => PIPELINE_STEPS.map((s) => ({ ...s, state: stepState(s.key, activeTrace, streaming, statusText) })), [activeTrace, streaming, statusText]);
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col h-full border-r border-emerald-500/15 bg-[#06140f] relative">
-      <div className="px-5 py-3.5 border-b border-emerald-500/15 bg-[#0b221a]/75 flex items-center justify-between">
+    <div className="flex-1 min-w-0 flex flex-col h-full rounded-2xl border border-pink-400/20 bg-pink-500/[0.04] backdrop-blur-xl backdrop-saturate-150 relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(236,72,153,0.06)]">
+      <div className="px-5 py-3.5 border-b border-white/10 bg-white/[0.04] backdrop-blur-xl flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Sparkles className="w-4 h-4 text-pink-400" />
-          <span className="font-semibold text-emerald-50">Agent Console</span>
+          <Sparkles className="w-4 h-4 text-pink-300 drop-shadow-[0_0_8px_rgba(236,72,153,0.5)]" />
+          <span className="font-semibold text-pink-50">Agent Console</span>
           <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-emerald-500/20 bg-[#0b221a] text-emerald-100/75">SSE Streaming</span>
         </div>
         <button
@@ -305,14 +305,14 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             setStreaming(false);
             eventsRef.current = [];
           }}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-emerald-500/20 bg-[#0b221a] hover:bg-emerald-950/60 text-emerald-50/90 transition-colors"
+          className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           New Thread
         </button>
       </div>
 
-      <div className="px-5 py-3 bg-[#0b221a]/50 border-b border-emerald-500/15 overflow-x-auto">
+      <div className="px-5 py-3 bg-white/[0.03] border-b border-white/10 overflow-x-auto backdrop-blur-xl">
         <div className="flex items-center min-w-max">
           {pipeline.map((step, i) => {
             const isActive = step.state === "active";
@@ -337,7 +337,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
       <div className="flex-1 overflow-y-auto p-5 space-y-4" ref={scrollRef}>
         {messages.length === 0 && !streaming && (
-          <div className="rounded-xl border border-dashed border-emerald-500/20 bg-[#0b221a]/75 p-5 text-sm text-emerald-100/75 shadow-sm">
+          <div className="glass-card tilt-3d rounded-2xl border border-white/15 p-5 text-sm text-emerald-100/75 animate-fade-slide-up">
             <div className="text-emerald-50 font-medium mb-1">Ready for a live ops run</div>
             <div className="text-xs text-emerald-100/75 leading-relaxed">Use the guided flow on the left, or start with a quick prompt below. Answers stream here with evidence citations and execution traces.</div>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -350,7 +350,11 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                   key={prompt}
                   type="button"
                   onClick={() => { setInput(prompt); void startStream(prompt); }}
-                  className="inline-flex items-center rounded-full border border-pink-500/40 bg-pink-500/15 px-3 py-1.5 text-xs font-medium text-pink-100 hover:bg-pink-500/25 hover:border-pink-400/60 transition-colors shadow-[0_0_0_1px_rgba(236,72,153,0.08)]"
+                  className={`btn-sheen tilt-3d inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] ${
+                    prompt.includes("Order") ? "border-pink-400/45 bg-pink-500/15 text-pink-100 hover:bg-pink-500/25" :
+                    prompt.includes("SLA") ? "border-yellow-400/45 bg-yellow-400/15 text-yellow-100 hover:bg-yellow-400/25" :
+                    "border-emerald-400/45 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"
+                  }`}
                 >
                   {prompt}
                 </button>
@@ -392,7 +396,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             }
             return (
               <div key={idx} className="flex justify-end">
-                <div className="max-w-[82%] rounded-2xl rounded-br-md bg-emerald-600/10 border border-emerald-500/25 px-4 py-3 text-sm text-emerald-50 whitespace-pre-wrap shadow-sm">
+                <div className="animate-fade-slide-up max-w-[82%] rounded-2xl rounded-br-md bg-emerald-500/10 border border-emerald-400/20 backdrop-blur-xl px-4 py-3 text-sm text-emerald-50 whitespace-pre-wrap shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.14)]">
                   {msg.content}
                 </div>
               </div>
@@ -401,14 +405,14 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
           return (
             <div key={idx} className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
-                <Bot className="w-4 h-4 text-emerald-400" />
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 via-pink-500/15 to-yellow-400/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
+                <Bot className="w-4 h-4 text-pink-300" />
               </div>
-              <div className="flex-1 min-w-0 rounded-2xl rounded-tl-md bg-[#0b221a]/90 border border-emerald-500/20 px-4 py-3 shadow-md">
+              <div className="animate-fade-slide-up flex-1 min-w-0 rounded-2xl rounded-tl-md bg-white/[0.05] border border-white/15 backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)]">
                 <RichAssistantContent content={msg.content} />
 
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 pt-2.5 border-t border-emerald-500/15">
+                  <div className="mt-3 flex flex-wrap gap-1.5 pt-2.5 border-t border-white/10 animate-fade-slide-up">
                     {msg.citations.map((c, i) => (
                       <button
                         key={`${c.citation}-${i}`}
@@ -421,7 +425,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                           content: `Citation: ${c.citation}\nSection: ${c.section_header ?? "N/A"}\nFile: ${c.filename}`,
                           rerankScore: 0,
                         })}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-pink-500/40 bg-pink-500/15 text-pink-100 text-xs font-semibold hover:bg-pink-500/20 hover:border-pink-400/60 transition-colors"
+                        className="tilt-3d inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-pink-400/45 bg-pink-500/15 text-pink-100 text-xs font-semibold hover:bg-pink-500/25 hover:border-pink-300/70 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
                         title="Open citation details"
                       >
                         <span className="w-1 h-1 rounded-full bg-pink-300" />
@@ -445,10 +449,10 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
         {streaming && (
           <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
-              <Bot className="w-4 h-4 text-emerald-400" />
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 via-pink-500/15 to-yellow-400/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
+              <Bot className="w-4 h-4 text-pink-300" />
             </div>
-            <div className="flex-1 rounded-2xl rounded-tl-md bg-[#0b221a]/90 border border-emerald-500/20 px-4 py-3 text-sm text-emerald-50/90 shadow-md">
+            <div className="animate-fade-slide-up flex-1 rounded-2xl rounded-tl-md bg-white/[0.05] border border-white/15 backdrop-blur-xl px-4 py-3 text-sm text-emerald-50/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)]">
               <div className="flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-pink-400" />
                 <span>{statusText || "Agent thinking..."}</span>
@@ -464,7 +468,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         )}
       </div>
 
-      <div className="px-5 py-3.5 border-t border-emerald-500/15 bg-[#06140f]/90 backdrop-blur">
+      <div className="px-5 py-3.5 border-t border-white/10 bg-white/[0.04] backdrop-blur-xl">
         <form onSubmit={handleSend} className="flex items-end gap-2">
           <input
             value={input}
@@ -472,12 +476,12 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             onKeyDown={handleKeyDown}
             disabled={streaming}
             placeholder={streaming ? "Agent is working..." : "Ask about policies, CRM, refunds..."}
-            className="flex-1 px-4 py-3 rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 text-emerald-50 placeholder:text-emerald-200/60 focus:ring-2 focus:ring-pink-500/30 focus:border-pink-500/45 outline-none text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="flex-1 px-4 py-3 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50 placeholder:text-white/35 focus:ring-2 focus:ring-pink-500/30 focus:border-pink-400/50 outline-none text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
           />
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="px-4 py-3 rounded-xl border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-[0_8px_24px_rgba(236,72,153,0.25)]"
+            className="btn-sheen tilt-3d px-4 py-3 rounded-xl border border-pink-400/45 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-pink-500/25"
           >
             {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
           </button>

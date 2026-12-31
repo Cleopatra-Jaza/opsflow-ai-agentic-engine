@@ -21,11 +21,11 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium border ${cls} whitespace-nowrap`}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border backdrop-blur-xl backdrop-saturate-150 whitespace-nowrap shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] ${allOk ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(16,185,129,0.18)]" : allOffline ? "border-rose-400/30 bg-rose-500/12 text-rose-200" : "border-amber-400/30 bg-amber-500/12 text-amber-200"}`}
       title={title}
       aria-label={`System health. ${title.replace(/\n/g, ", ")}`}
     >
-      <span className={`h-2 w-2 rounded-full ${dot} ${allOk ? "shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" : ""}`} />
+      <span className={`h-2 w-2 rounded-full ${dot} ${allOk ? "shadow-[0_0_10px_rgba(16,185,129,0.9)]" : ""}`} />
       <span>{label}</span>
     </span>
   );
@@ -33,7 +33,7 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 p-1 shadow-sm">
+    <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.18)]">
       <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-emerald-200/60">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
@@ -41,7 +41,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("agent")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "agent" ? "bg-slate-700 text-emerald-50 border border-emerald-500/25" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${role === "agent" ? "bg-white/10 text-emerald-50 border border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]" : "text-emerald-200/60 hover:text-emerald-50/90 hover:bg-white/[0.04]"}`}
         aria-pressed={role === "agent"}
         title="Can chat and trigger workflows; cannot approve sensitive actions"
       >
@@ -50,7 +50,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("admin")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white border border-pink-400/50 shadow-lg shadow-pink-500/25" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
+        className={`btn-sheen px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all duration-300 ${role === "admin" ? "bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white border border-pink-400/50 shadow-lg shadow-pink-500/30" : "text-emerald-200/60 hover:text-emerald-50/90 hover:bg-white/[0.04]"}`}
         aria-pressed={role === "admin"}
         title="Can approve/reject HITL sensitive actions"
       >
@@ -157,11 +157,11 @@ export default function Header() {
 
   if (loading && !health) {
     return (
-      <header className="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#06140f]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
         <div className="flex items-center justify-between px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shadow-[0_0_20px_rgba(236,72,153,0.12)]">
-              <Activity className="w-5 h-5 text-pink-400 drop-shadow-[0_0_10px_rgba(236,72,153,0.45)]" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_24px_rgba(236,72,153,0.18),inset_0_1px_1px_rgba(255,255,255,0.25)] animate-float-3d">
+              <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
             </div>
             <div>
               <span className="font-semibold text-emerald-50 tracking-tight">OpsFlow AI</span>
@@ -175,16 +175,16 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#06140f]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
       <div className="flex items-center justify-between px-6 py-3.5 gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shadow-[0_0_24px_rgba(236,72,153,0.16)] shrink-0">
-            <Activity className="w-5 h-5 text-pink-400 drop-shadow-[0_0_10px_rgba(236,72,153,0.45)]" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0 animate-float-3d">
+            <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="font-bold text-lg text-emerald-50 tracking-tight">OpsFlow AI</span>
-              <span className="text-xs font-semibold bg-pink-500/10 text-pink-300 px-2 py-0.5 rounded-md border border-pink-500/30 shadow-[0_0_18px_rgba(236,72,153,0.12)]">Agentic Engine</span>
+              <span className="text-xs font-semibold bg-pink-500/15 text-pink-200 px-2 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl">Agentic Engine</span>
             </div>
             <div className="text-xs text-emerald-200/60 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
           </div>
@@ -193,8 +193,8 @@ export default function Header() {
         <div className="flex items-center gap-2.5 flex-wrap justify-end">
           <SystemHealthBadge health={health} />
 
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 px-2.5 py-1.5 shadow-sm">
-            <Building2 className="w-3.5 h-3.5 text-emerald-200/60" />
+          <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
+            <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
             <span className="hidden md:inline text-xs text-emerald-200/60">Tenant</span>
             <select
               value={tenantId}
@@ -209,14 +209,14 @@ export default function Header() {
             </select>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 px-2.5 py-1.5 shadow-sm">
-            <span className="text-[11px] text-emerald-200/60 whitespace-nowrap">AI Spend</span>
-            <span className={`font-mono text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
+          <div className="hidden lg:flex items-center gap-2 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
+            <span className="text-[11px] text-yellow-100/80 whitespace-nowrap font-medium">AI Spend</span>
+            <span className={`font-mono text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-yellow-300"}`}>
               ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
             </span>
-            <div className="h-1.5 w-14 rounded-full bg-emerald-950/60 overflow-hidden" title="Monthly tenant AI spend">
+            <div className="h-1.5 w-16 rounded-full bg-black/20 overflow-hidden border border-white/10" title="Monthly tenant AI spend">
               <div
-                className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
+                className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-gradient-to-r from-yellow-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.7)]"}`}
                 style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
               />
             </div>
@@ -234,7 +234,7 @@ export default function Header() {
               type="button"
               onClick={() => { void handleBudgetSave(); }}
               disabled={budgetSaving}
-              className="rounded border border-pink-500/30 bg-pink-500/10 px-2 py-1 text-[11px] text-pink-200 hover:bg-pink-500/20 disabled:opacity-50"
+              className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2 py-1 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
               title="Update tenant budget cap"
             >
               {budgetSaving ? "..." : "Set"}
@@ -243,7 +243,7 @@ export default function Header() {
 
           <RoleSwitcher role={role} onChange={handleRoleChange} />
 
-          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-pink-500/35 bg-pink-500/15 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.10)]" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
+          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
             <Shield className="w-3.5 h-3.5" />
             <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
           </div>
@@ -251,7 +251,7 @@ export default function Header() {
           <button
             onClick={handleReset}
             disabled={resetLoading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 hover:bg-emerald-950/60 text-emerald-50/90 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="btn-sheen flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)] backdrop-blur-xl"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />
             {resetLoading ? "Resetting..." : "Reset Demo State"}

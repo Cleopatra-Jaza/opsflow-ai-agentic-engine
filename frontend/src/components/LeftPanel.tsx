@@ -10,15 +10,15 @@ function StatusBadge({ status }: { status: string }) {
   const variant: StatusVariant = status as StatusVariant;
   const getColor = (): string => {
     switch (variant) {
-      case "active": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
-      case "completed": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
+      case "active": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/35 shadow-[0_0_10px_rgba(16,185,129,0.10)]";
+      case "completed": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/30";
       case "refunded": return "bg-rose-500/10 text-rose-300 border-rose-500/30";
-      case "pending": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
-      case "processing": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
-      case "shipped": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
-      case "delivered": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
+      case "pending": return "bg-yellow-400/15 text-yellow-200 border-yellow-400/35";
+      case "processing": return "bg-pink-500/10 text-pink-200 border-pink-400/30";
+      case "shipped": return "bg-pink-500/10 text-pink-200 border-pink-400/30";
+      case "delivered": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/30";
       case "cancelled": return "bg-emerald-900/30 text-emerald-100/75 border-emerald-500/20";
-      case "churn_risk": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
+      case "churn_risk": return "bg-yellow-400/15 text-yellow-200 border-yellow-400/35";
       case "suspended": return "bg-rose-500/10 text-rose-300 border-rose-500/30";
       default: return "bg-emerald-950/60 text-emerald-100/75 border-emerald-500/20";
     }
@@ -193,21 +193,21 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       title: "Policy Lookup (RAG + Citations)",
       description: "Ask about SLA credit tiers, refund windows, and HITL rules.",
       message: "What are the SLA uptime credit tiers and refund rules for Enterprise customers? Cite the policy.",
-      icon: <FileText className="w-4 h-4 text-pink-400" />,
+      icon: <FileText className="w-4 h-4 text-emerald-300" />,
     },
     {
       id: "crm-check",
       title: "Low-Risk CRM Check",
       description: "Read-only customer and order lookup.",
       message: "Look up customer Acme Logistics GmbH (lena.fischer@acmelogistics.example) and list their orders, including Order #2001 (Enterprise Annual Renewal (FY2026), $25000.00).",
-      icon: <Search className="w-4 h-4 text-emerald-400" />,
+      icon: <Search className="w-4 h-4 text-yellow-300" />,
     },
     {
       id: "high-risk-refund",
       title: "High-Risk Refund (HITL Gate)",
       description: "Triggers approval before execution.",
       message: "For Acme Logistics GmbH (lena.fischer@acmelogistics.example, customer_id 1001), process a $750.00 USD refund for Order #2002 (Premium Support Package (Q1 Add-on), $7500.00, refund_eligible=true) due to SLA downtime. Before taking action, check the company policy and confirm approval is required. Then issue the refund for order_id 2002 and send a confirmation email to lena.fischer@acmelogistics.example.",
-      icon: <ShieldAlert className="w-4 h-4 text-pink-400" />,
+      icon: <ShieldAlert className="w-4 h-4 text-pink-300" />,
     },
   ];
 
@@ -230,19 +230,19 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <span className="text-xs text-emerald-200/60">~60 sec</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className={`rounded-lg border px-3 py-2.5 ${!policyLoaded ? "border-emerald-500/40 bg-emerald-500/10 ring-1 ring-emerald-500/25 shadow-[0_0_0_1px_rgba(16,185,129,0.08)]" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+              <div className={`rounded-xl border px-3 py-2.5 backdrop-blur-xl transition-all duration-300 ${!policyLoaded ? "border-emerald-400/45 bg-emerald-500/15 ring-1 ring-emerald-400/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(16,185,129,0.12)]" : "border-emerald-400/25 bg-emerald-500/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
                   {policyLoaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
-                  <span className={policyLoaded ? "text-emerald-300" : "text-emerald-300"}>Step 1</span>
+                  <span className="text-emerald-300">STEP 1</span>
                 </div>
-                <div className="text-xs text-emerald-50/90 mt-1.5">{policyLoaded ? "Policy Ready" : "Load Policy PDF"}</div>
+                <div className="text-xs text-emerald-50 font-medium mt-1.5">{policyLoaded ? "Policy Ready" : "Load Policy PDF"}</div>
               </div>
-              <div className={`rounded-lg border px-3 py-2.5 ${policyLoaded ? "border-pink-500/35 bg-pink-500/10 ring-1 ring-pink-500/20" : "border-emerald-500/15 bg-emerald-950/40"}`}>
+              <div className={`rounded-xl border px-3 py-2.5 backdrop-blur-xl transition-all duration-300 ${policyLoaded ? "border-yellow-400/45 bg-yellow-400/15 ring-1 ring-yellow-400/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(250,204,21,0.10)]" : "border-yellow-400/20 bg-yellow-400/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                  <span className={`w-1.5 h-1.5 rounded-full ${policyLoaded ? "bg-pink-400 animate-pulse" : "bg-emerald-900"}`} />
-                  <span className={policyLoaded ? "text-pink-300" : "text-emerald-200/60"}>Step 2</span>
+                  <span className={`w-1.5 h-1.5 rounded-full ${policyLoaded ? "bg-yellow-300 animate-pulse shadow-[0_0_10px_rgba(250,204,21,0.8)]" : "bg-yellow-500/40"}`} />
+                  <span className={policyLoaded ? "text-yellow-200" : "text-yellow-200/60"}>STEP 2</span>
                 </div>
-                <div className={`text-xs mt-1.5 ${policyLoaded ? "text-emerald-50/90" : "text-emerald-200/60"}`}>Run Agent Scenario</div>
+                <div className={`text-xs mt-1.5 font-medium ${policyLoaded ? "text-yellow-50" : "text-yellow-100/50"}`}>Run Agent Scenario</div>
               </div>
             </div>
           </div>
@@ -317,32 +317,43 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
           <div className="pt-4 border-t border-emerald-500/15">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span>1-Click Demo Scenarios</h3>
-              {policyLoaded && <span className="text-xs font-medium text-pink-300">Step 2 ready</span>}
+              {policyLoaded && <span className="text-xs font-medium text-yellow-300">Step 2 ready</span>}
             </div>
             <div className="space-y-2">
-              {scenarios.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => onSendMessage(s.message)}
-                  className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-lg border text-sm text-emerald-50/90 transition-all text-left shadow-sm ${s.id === "high-risk-refund" ? "bg-pink-500/[0.08] border-pink-500/40 hover:bg-pink-500/[0.14] hover:border-pink-400/60 shadow-pink-500/10" : policyLoaded ? "bg-[#0b221a]/90 border-emerald-500/20 hover:border-pink-500/35 hover:shadow-[0_0_0_1px_rgba(236,72,153,0.12)]" : "bg-[#0b221a]/90 border-emerald-500/15"}`}
-                >
-                  <span className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 border ${s.id === "high-risk-refund" ? "bg-pink-500/15 border-pink-500/35" : "bg-[#06140f] border-emerald-500/15"}`}>
-                    {s.icon}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate text-emerald-50">{s.title}</div>
-                    <div className="text-xs text-emerald-100/75 truncate mt-1">{s.description}</div>
-                  </div>
-                  <Play className="w-3.5 h-3.5 text-emerald-200/45 group-hover:text-pink-300 shrink-0" />
-                </button>
-              ))}
+              {scenarios.map((s, idx) => {
+                    const isGreen = s.id === "policy-lookup";
+                    const isYellow = s.id === "crm-check";
+                    const isPink = s.id === "high-risk-refund";
+                    return (
+                    <button
+                      key={s.id}
+                      onClick={() => onSendMessage(s.message)}
+                      style={{ animationDelay: `${idx * 70}ms` }}
+                      className={`group tilt-3d animate-fade-slide-up w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm transition-all duration-300 text-left backdrop-blur-xl backdrop-saturate-150 ${
+                        isPink
+                          ? "bg-pink-500/[0.10] border-pink-400/40 hover:bg-pink-500/[0.16] hover:border-pink-300/60 text-pink-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(236,72,153,0.12)]"
+                          : isYellow
+                          ? "bg-yellow-400/[0.09] border-yellow-400/35 hover:bg-yellow-400/[0.14] hover:border-yellow-300/55 text-yellow-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(250,204,21,0.10)]"
+                          : "bg-emerald-500/[0.09] border-emerald-400/35 hover:bg-emerald-500/[0.14] hover:border-emerald-300/55 text-emerald-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(16,185,129,0.10)]"
+                      }`}
+                    >
+                      <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] ${isPink ? "bg-pink-500/18 border-pink-400/35" : isYellow ? "bg-yellow-400/15 border-yellow-400/35" : "bg-emerald-500/18 border-emerald-400/35"}`}>
+                        {s.icon}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className={`font-medium truncate ${isPink ? "text-pink-50" : isYellow ? "text-yellow-50" : "text-emerald-50"}`}>{s.title}</div>
+                        <div className="text-xs text-white/65 truncate mt-1">{s.description}</div>
+                      </div>
+                      <Play className={`w-3.5 h-3.5 shrink-0 ${isPink ? "text-pink-300/70 group-hover:text-pink-200" : isYellow ? "text-yellow-300/70 group-hover:text-yellow-200" : "text-emerald-300/70 group-hover:text-emerald-200"}`} />
+                    </button>
+                  );})}
             </div>
           </div>
         </section>
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-100/75">
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
               <Database className="w-3.5 h-3.5" />
               Live CRM
             </h2>
@@ -350,7 +361,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-emerald-500/20 bg-[#0b221a] text-emerald-50/90 focus:outline-none focus:ring-1 focus:ring-pink-500/40"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50/90 focus:outline-none focus:ring-1 focus:ring-yellow-400/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
                 aria-label="Filter CRM by status"
               >
                 <option value="all" className="bg-[#0b221a] text-emerald-50/90">All statuses</option>
@@ -368,7 +379,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <button
                 onClick={() => { void fetchCrm(true); }}
                 disabled={refreshingCrm}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-emerald-500/20 bg-[#0b221a] text-emerald-50/90 hover:bg-emerald-950/60 disabled:opacity-50 transition-colors"
+                className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50/90 hover:bg-white/[0.09] disabled:opacity-50 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
                 title="Refresh CRM data"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshingCrm ? "animate-spin" : ""}`} />
@@ -377,7 +388,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <button
                 onClick={handleReset}
                 disabled={loading}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-rose-500/25 bg-rose-500/5 text-rose-300 hover:bg-rose-500/10 disabled:opacity-50 transition-colors"
+                className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-400/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/15 disabled:opacity-50 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]"
                 title="Reset demo CRM data"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -390,15 +401,15 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <CrmSkeleton />
           ) : (
             <div className="space-y-2">
-              {filteredCustomers.map((c) => {
+              {filteredCustomers.map((c, idx) => {
                 const customerOrders = crm.orders.filter((o) => o.customer_id === c.id);
                 const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "â€”";
                 const expanded = expandedCustomers.has(c.id);
                 return (
-                  <div key={c.id} className="rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 overflow-hidden shadow-sm">
+                  <div key={c.id} style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }} className="tilt-3d animate-fade-slide-up rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)]">
                     <button
                       onClick={() => toggleCustomer(c.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-emerald-950/40 transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-white/[0.05] transition-colors text-left"
                     >
                       {expanded ? <ChevronDown className="w-4 h-4 text-emerald-200/60 shrink-0" /> : <ChevronRight className="w-4 h-4 text-emerald-200/60 shrink-0" />}
                       <div className="flex-1 min-w-0">
@@ -411,11 +422,11 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                       <StatusBadge status={c.account_status} />
                     </button>
                     {expanded && (
-                      <div className="border-t border-emerald-500/15 bg-emerald-950/40 px-3 py-2.5 space-y-2">
+                      <div className="border-t border-white/10 bg-emerald-500/[0.05] px-3 py-2.5 space-y-2">
                         {customerOrders.length === 0 ? (
                           <div className="text-xs text-emerald-200/60 py-1">No orders.</div>
                         ) : customerOrders.map((o) => (
-                          <div key={o.id} className="flex items-center justify-between gap-3 rounded-md border border-emerald-500/15 bg-[#0b221a]/75 px-3 py-2.5">
+                          <div key={o.id} className="tilt-3d flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.04] backdrop-blur-xl px-3 py-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-300">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-mono text-emerald-200/60">#{o.id}</span>
@@ -453,12 +464,13 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         </section>
       </div>
 
-      <div className="p-4 border-t border-emerald-500/15 bg-[#06140f]/90 text-xs text-emerald-200/60 leading-relaxed">
+      <div className="p-4 border-t border-white/10 bg-black/10 backdrop-blur-xl text-xs text-emerald-200/60 leading-relaxed">
         Demo CRM seeded with 5 enterprise B2B customers and 8 orders. Expand a customer row to watch order status changes (e.g. <span className="text-rose-300 font-medium">REFUNDED</span>) after approval.
       </div>
     </aside>
   );
 }
+
 
 
 
