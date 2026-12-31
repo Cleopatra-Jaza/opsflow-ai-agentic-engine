@@ -283,11 +283,16 @@ opsflow-ai-agentic-engine/
 
 ---
 
-## Why this is a strong Upwork portfolio project
+## Enterprise Adaptation & Production Use Cases
 
-This repo demonstrates the exact capabilities enterprise clients pay for in AI delivery engagements:
+This architecture is designed for production enterprise workflows where grounded answers, controlled automation, and operational visibility are required:
 - **RAG that can be trusted** (hybrid retrieval + reranking + citations)
 - **Agent workflows that can be controlled** (stateful HITL approvals)
 - **Systems that can be operated** (SSE observability + cost/latency tracing + Docker/CI)
 
-If you need this pattern adapted to your domain (HR ops, finance ops, compliance, support, RevOps), the architecture is modular and production-oriented by design.
+The modular design adapts cleanly to common enterprise domains:
+- **HR Ops:** policy Q&A, employee request triage, and approval-gated HR actions
+- **Finance Ops:** refund/reconciliation workflows with policy checks and human approval controls
+- **Compliance:** evidence-backed policy responses with auditable traces and citation trails
+- **Customer Support:** CRM-aware assistance with grounded responses and safe action execution
+- **RevOps:** controlled quote/order operations with workflow state, approvals, and auditability

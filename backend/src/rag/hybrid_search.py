@@ -6,6 +6,7 @@ Results are fused with Reciprocal Rank Fusion (RRF) for robust ranking.
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from sqlalchemy import bindparam, text
@@ -18,6 +19,52 @@ from src.rag.schemas import RetrievedChunk
 logger = get_logger(__name__)
 
 RRF_K = 60
+
+
+def _rrf_fuse(
+    *,
+    vector_rows: list[dict[str, Any]],
+    keyword_rows: list[dict[str, Any]],
+    k: int = RRF_K,
+) -> list[dict[str, Any]]:
+    """Fuse vector and keyword retrieval rows using Reciprocal Rank Fusion."""
+    fused: dict[int, dict[str, Any]] = {}
+
+    def ensure(row: dict[str, Any]) -> dict[str, Any]:
+        row_id = int(row["id"])
+        if row_id not in fused:
+            fused[row_id] = {
+                "id": row_id,
+                "filename": row.get("filename", ""),
+                "page_number": row.get("page_number"),
+                "section_header": row.get("section_header", ""),
+                "content": row.get("content", ""),
+                "vector_score": float(row.get("vector_score") or 0.0),
+                "bm25_score": float(row.get("bm25_score") or 0.0),
+                "rrf_score": 0.0,
+            }
+        else:
+            item = fused[row_id]
+            for key in ("filename", "page_number", "section_header", "content"):
+                if not item.get(key) and row.get(key):
+                    item[key] = row.get(key)
+            if row.get("vector_score") is not None:
+                item["vector_score"] = float(row.get("vector_score") or 0.0)
+            if row.get("bm25_score") is not None:
+                item["bm25_score"] = float(row.get("bm25_score") or 0.0)
+        return fused[row_id]
+
+    for rank, row in enumerate(vector_rows, start=1):
+        item = ensure(row)
+        item["rrf_score"] += 1.0 / (k + rank)
+        item["vector_score"] = float(row.get("vector_score") or 0.0)
+
+    for rank, row in enumerate(keyword_rows, start=1):
+        item = ensure(row)
+        item["rrf_score"] += 1.0 / (k + rank)
+        item["bm25_score"] = float(row.get("bm25_score") or 0.0)
+
+    return sorted(fused.values(), key=lambda r: r["rrf_score"], reverse=True)
 
 
 async def hybrid_retrieve(
