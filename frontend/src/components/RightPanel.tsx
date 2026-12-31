@@ -45,6 +45,79 @@ function stepBadgeClass(label: string): string {
     default: return "bg-emerald-950/50 text-emerald-100/75 border-emerald-500/20";
   }
 }
+function buildSparkPoints(values: number[], width: number, height: number, pad = 4): string {
+  if (values.length === 0) return "";
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  const span = max - min || 1;
+  return values
+    .map((v, i) => {
+      const x = (i / Math.max(values.length - 1, 1)) * (width - pad * 2) + pad;
+      const y = height - pad - ((v - min) / span) * (height - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+function AreaSpark({
+  values,
+  tone,
+  id,
+}: {
+  values: number[];
+  tone: "emerald" | "pink" | "yellow";
+  id: string;
+}) {
+  const w = 220;
+  const h = 56;
+  const points = buildSparkPoints(values, w, h, 5);
+  const first = points.split(" ")[0] ?? "0,52";
+  const last = points.split(" ").slice(-1)[0] ?? "220,52";
+  const [fx] = first.split(",");
+  const [lx] = last.split(",");
+  const area = points ? `M ${fx} ${h - 4} L ${points.replace(/,/g, " ").replace(/ (\d+\.\d+) /g, " $1 ").split(" ").reduce((acc, cur, idx, arr) => { return acc; }, "")}` : "";
+  // build area path properly
+  const coords = points ? points.split(" ").map((p) => p.split(",")) : [];
+  const areaPath = coords.length
+    ? `M ${coords[0][0]} ${h - 4} L ${coords.map((c) => `${c[0]} ${c[1]}`).join(" L ")} L ${coords[coords.length - 1][0]} ${h - 4} Z`
+    : "";
+  const linePath = coords.length ? `M ${coords.map((c) => `${c[0]} ${c[1]}`).join(" L ")}` : "";
+  const stroke = tone === "emerald" ? "#34d399" : tone === "pink" ? "#f472b6" : "#facc15";
+  const fillFrom = tone === "emerald" ? "rgba(16,185,129,0.35)" : tone === "pink" ? "rgba(236,72,153,0.35)" : "rgba(250,204,21,0.35)";
+  const fillTo = tone === "emerald" ? "rgba(16,185,129,0)" : tone === "pink" ? "rgba(236,72,153,0)" : "rgba(250,204,21,0)";
+  const gid = `lg-${id}`;
+  const aid = `ag-${id}`;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-14 mt-2 overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.9" />
+          <stop offset="100%" stopColor={stroke} stopOpacity="1" />
+        </linearGradient>
+        <linearGradient id={aid} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor={fillFrom} />
+          <stop offset="100%" stopColor={fillTo} />
+        </linearGradient>
+      </defs>
+      {areaPath && <path d={areaPath} fill={`url(#${aid})`} />}
+      {linePath && (
+        <path
+          d={linePath}
+          fill="none"
+          stroke={`url(#${gid})`}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="260"
+          strokeDashoffset="260"
+          style={{ animation: "sparkDraw 900ms cubic-bezier(0.22,1,0.36,1) forwards" }}
+        />
+      )}
+      {coords.length > 0 && <circle cx={coords[coords.length - 1][0]} cy={coords[coords.length - 1][1]} r="2.6" fill={stroke} className="animate-pulse" />}
+    </svg>
+  );
+}
+
 
 export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (threadId: string, approved: boolean, note?: string) => void }) {
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
@@ -151,14 +224,25 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     }
   }, []);
 
+  const onHoverGlow = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
+  const latencySeries = (latestRuns.length ? [...latestRuns].reverse().map((t) => Math.max(0, t.latency_ms || 0)) : [0, 0, 0, 0, 0, 0]).slice(-8);
+  const tokenSeries = (latestRuns.length ? [...latestRuns].reverse().map((t) => (t.prompt_tokens || 0) + (t.completion_tokens || 0)) : [0, 0, 0, 0, 0, 0]).slice(-8);
+  const costSeries = (latestRuns.length ? [...latestRuns].reverse().map((t) => Number((t.estimated_cost_usd || 0) * 1000)) : [0, 0, 0, 0, 0, 0]).slice(-8); // milli-USD for visible shape
+
   return (
-    <div className="flex flex-col h-full rounded-2xl border border-yellow-400/20 bg-yellow-400/[0.04] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(250,204,21,0.06)]">
+    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full rounded-2xl border border-yellow-400/20 bg-yellow-400/[0.04] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(250,204,21,0.06)]">
+      <div className="glow-layer" />
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-pink-400">
               <span className="inline-block h-3.5 w-1 rounded-full bg-pink-500 mr-0.5"></span><ShieldAlert className="w-3.5 h-3.5 text-pink-400" />
-              HITL Approval Queue
+              <span className="tracking-tight">HITL Approval Queue</span>
             </h2>
             <span className={`text-xs font-semibold border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-pink-500/40 bg-pink-500/15 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.12)]" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
               {approvals.length} paused
@@ -305,35 +389,38 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(0,0,0,0.18)]" style={{ animationDelay: "0ms" }}>
-              <div className="flex items-center gap-1.5 text-xs text-emerald-100/80 uppercase tracking-tight mb-2">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(16,185,129,0.10)]" style={{ animationDelay: "0ms" }}>
+              <div className="flex items-center gap-1.5 text-[11px] text-emerald-100/75 uppercase tracking-[0.08em] mb-1.5">
                 <Clock3 className="w-3.5 h-3.5 text-emerald-300" />
-                Latest Run Latency
+                Latency
               </div>
-              <div className="text-xl font-mono font-bold text-emerald-50">{formatLatency(latestRunLatency)}</div>
-              <div className="text-xs text-emerald-200/60 mt-1">most recent trace</div>
+              <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-emerald-50">{formatLatency(latestRunLatency)}</div>
+              <AreaSpark values={latencySeries} tone="emerald" id="latency" />
+              <div className="text-[11px] text-emerald-200/55 mt-1 tracking-tight">most recent trace</div>
             </div>
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(0,0,0,0.18)]" style={{ animationDelay: "60ms" }}>
-              <div className="flex items-center gap-1.5 text-xs text-pink-100/80 uppercase tracking-tight mb-2">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-pink-400/20 bg-pink-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(236,72,153,0.10)]" style={{ animationDelay: "60ms" }}>
+              <div className="flex items-center gap-1.5 text-[11px] text-pink-100/75 uppercase tracking-[0.08em] mb-1.5">
                 <Zap className="w-3.5 h-3.5 text-pink-300" />
-                Session Tokens
+                Tokens
               </div>
-              <div className="text-xl font-mono font-bold text-emerald-50">{sessionTokens.toLocaleString()}</div>
-              <div className="text-xs text-emerald-200/60 mt-1">prompt + completion</div>
+              <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-emerald-50">{sessionTokens.toLocaleString()}</div>
+              <AreaSpark values={tokenSeries} tone="pink" id="tokens" />
+              <div className="text-[11px] text-pink-100/55 mt-1 tracking-tight">prompt + completion</div>
             </div>
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_10px_24px_rgba(250,204,21,0.12)]" style={{ animationDelay: "120ms" }}>
-              <div className="flex items-center gap-1.5 text-xs text-yellow-100/85 uppercase tracking-tight mb-2">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-yellow-400/30 bg-yellow-400/[0.08] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_10px_24px_rgba(250,204,21,0.12)]" style={{ animationDelay: "120ms" }}>
+              <div className="flex items-center gap-1.5 text-[11px] text-yellow-100/80 uppercase tracking-[0.08em] mb-1.5">
                 <DollarSign className="w-3.5 h-3.5 text-yellow-300" />
-                Session Cost ($USD)
+                Session Cost
               </div>
-              <div className="text-xl font-mono font-bold text-yellow-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.35)]">${sessionCost.toFixed(4)}</div>
-              <div className="text-xs text-emerald-200/60 mt-1">estimated</div>
+              <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-yellow-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.35)]">${sessionCost.toFixed(4)}</div>
+              <AreaSpark values={costSeries} tone="yellow" id="cost" />
+              <div className="text-[11px] text-yellow-100/55 mt-1 tracking-tight">estimated USD</div>
             </div>
           </div>
 
           <div className="glass-card tilt-3d rounded-xl border border-white/15 overflow-hidden">
             <div className="px-3 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.03]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">Audit Log</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75 tracking-tight">Audit Log</span>
               <span className="text-xs text-emerald-200/60">latest 8 runs</span>
             </div>
             <div className="overflow-x-auto">
@@ -382,7 +469,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
       </div>
 
       <div className="p-4 border-t border-white/10 bg-black/10 backdrop-blur-xl text-xs text-emerald-200/60 leading-relaxed">
-        Human-in-the-Loop: sensitive actions (refunds &gt; $500, outbound emails) pause before execution. Approve or reject from this queue.
+        <span className="tracking-tight">Human-in-the-Loop gate active.</span> Sensitive actions (refunds &gt; $500, outbound email) pause for operator approval.
       </div>
     </div>
   );

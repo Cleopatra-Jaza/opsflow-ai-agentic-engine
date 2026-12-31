@@ -1,8 +1,9 @@
 ﻿"use client";
 
-import { Activity, Building2, RotateCcw, Shield, UserCircle2 } from "lucide-react";
+import { Activity, Building2, Command, RotateCcw, Shield, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
+import CommandPalette from "@/components/CommandPalette";
+import { exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
 function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const backend = health?.status ?? "unknown";
@@ -26,7 +27,7 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
       aria-label={`System health. ${title.replace(/\n/g, ", ")}`}
     >
       <span className={`h-2 w-2 rounded-full ${dot} ${allOk ? "shadow-[0_0_10px_rgba(16,185,129,0.9)]" : ""}`} />
-      <span>{label}</span>
+      <span className="tracking-tight">{label}</span>
     </span>
   );
 }
@@ -34,7 +35,7 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
     <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.18)]">
-      <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-emerald-200/60">
+      <div className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
       </div>
@@ -69,6 +70,7 @@ export default function Header() {
   const [budget, setBudget] = useState<TenantBudgetStatus | null>(null);
   const [budgetInput, setBudgetInput] = useState("10");
   const [budgetSaving, setBudgetSaving] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
     setRole(getUserRole());
@@ -95,17 +97,11 @@ export default function Header() {
     let cancelled = false;
     const load = async () => {
       const h = await getHealth();
-      if (!cancelled) {
-        setHealth(h);
-        setLoading(false);
-      }
+      if (!cancelled) { setHealth(h); setLoading(false); }
     };
     void load();
     const interval = setInterval(load, 5000);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
+    return () => { cancelled = true; clearInterval(interval); };
   }, []);
 
   useEffect(() => {
@@ -125,23 +121,12 @@ export default function Header() {
     setResetLoading(true);
     try {
       const result = await resetCrm();
-      if (result.status === "offline") {
-        alert("Backend is offline. Start the API to reset demo state.");
-      }
-    } finally {
-      setResetLoading(false);
-    }
+      if (result.status === "offline") alert("Backend is offline. Start the API to reset demo state.");
+    } finally { setResetLoading(false); }
   };
 
-  const handleRoleChange = (next: UserRole) => {
-    setUserRole(next);
-    setRole(next);
-  };
-
-  const handleTenantChange = (next: TenantId) => {
-    setTenantId(next);
-    setTenantIdState(next);
-  };
+  const handleRoleChange = (next: UserRole) => { setUserRole(next); setRole(next); };
+  const handleTenantChange = (next: TenantId) => { setTenantId(next); setTenantIdState(next); };
 
   const handleBudgetSave = async () => {
     const value = Number(budgetInput);
@@ -150,117 +135,129 @@ export default function Header() {
     try {
       const updated = await setTenantBudget(value);
       if (updated) setBudget(updated);
-    } finally {
-      setBudgetSaving(false);
-    }
+    } finally { setBudgetSaving(false); }
   };
 
-  if (loading && !health) {
-    return (
-      <header className="sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
-        <div className="flex items-center justify-between px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_24px_rgba(236,72,153,0.18),inset_0_1px_1px_rgba(255,255,255,0.25)] animate-float-3d">
-              <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
-            </div>
-            <div>
-              <span className="font-semibold text-emerald-50 tracking-tight">OpsFlow AI</span>
-              <div className="text-xs text-emerald-200/60">Enterprise Agentic Operations</div>
-            </div>
-          </div>
-          <span className="text-xs text-emerald-200/60 animate-pulse">Connecting to services&hellip;</span>
-        </div>
-      </header>
-    );
-  }
+  const fire = (name: string, detail?: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
+  const onHoverGlow = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
 
   return (
-    <header className="sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
-      <div className="flex items-center justify-between px-6 py-3.5 gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0 animate-float-3d">
-            <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="font-bold text-lg text-emerald-50 tracking-tight">OpsFlow AI</span>
-              <span className="text-xs font-semibold bg-pink-500/15 text-pink-200 px-2 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl">Agentic Engine</span>
+    <>
+      <header onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
+        <div className="glow-layer" />
+        <div className="relative flex items-center justify-between px-6 py-3.5 gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0 animate-float-3d">
+              <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
             </div>
-            <div className="text-xs text-emerald-200/60 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap justify-end">
-          <SystemHealthBadge health={health} />
-
-          <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
-            <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
-            <span className="hidden md:inline text-xs text-emerald-200/60">Tenant</span>
-            <select
-              value={tenantId}
-              onChange={(e) => handleTenantChange(e.target.value as TenantId)}
-              className="bg-transparent text-xs text-emerald-50/90 outline-none cursor-pointer"
-              aria-label="Tenant selector"
-              title="Select tenant context (sends X-Tenant-ID)"
-            >
-              {TENANT_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id} className="bg-[#0b221a] text-emerald-50/90">{t.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-2 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
-            <span className="text-[11px] text-yellow-100/80 whitespace-nowrap font-medium">AI Spend</span>
-            <span className={`font-mono text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-yellow-300"}`}>
-              ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
-            </span>
-            <div className="h-1.5 w-16 rounded-full bg-black/20 overflow-hidden border border-white/10" title="Monthly tenant AI spend">
-              <div
-                className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-gradient-to-r from-yellow-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.7)]"}`}
-                style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
-              />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="font-semibold text-[17px] text-emerald-50 tracking-tight">OpsFlow AI</span>
+                <span className="text-[11px] font-semibold bg-pink-500/15 text-pink-200 px-2 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl tracking-tight">Agentic Engine</span>
+              </div>
+              <div className="text-[11px] text-emerald-200/55 mt-0.5 truncate tracking-[0.01em]">Policy-grounded operations with human approval controls</div>
             </div>
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              value={budgetInput}
-              onChange={(e) => setBudgetInput(e.target.value)}
-              className="w-14 rounded border border-emerald-500/20 bg-[#06140f] px-1.5 py-1 text-[11px] text-emerald-50/90 outline-none"
-              title="Monthly budget cap (USD)"
-              aria-label="Monthly budget cap USD"
-            />
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap justify-end">
             <button
-              type="button"
-              onClick={() => { void handleBudgetSave(); }}
-              disabled={budgetSaving}
-              className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2 py-1 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
-              title="Update tenant budget cap"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] px-3 py-1.5 text-[11px] text-white/65 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] backdrop-blur-xl"
+              title="Open command palette (Ctrl+K)"
             >
-              {budgetSaving ? "..." : "Set"}
+              <Command className="w-3.5 h-3.5" />
+              <span className="tracking-tight">Command</span>
+              <kbd className="ml-1 rounded-md border border-white/10 bg-black/20 px-1.5 py-0.5 font-mono text-[10px] text-white/55">⌘K</kbd>
+            </button>
+
+            <SystemHealthBadge health={health} />
+
+            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
+              <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
+              <span className="hidden md:inline text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">Tenant</span>
+              <select
+                value={tenantId}
+                onChange={(e) => handleTenantChange(e.target.value as TenantId)}
+                className="bg-transparent text-xs text-emerald-50/90 outline-none cursor-pointer"
+                aria-label="Tenant selector"
+                title="Select tenant context (sends X-Tenant-ID)"
+              >
+                {TENANT_OPTIONS.map((t) => (
+                  <option key={t.id} value={t.id} className="bg-[#0b221a] text-emerald-50/90">{t.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="hidden lg:flex items-center gap-2 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
+              <span className="text-[10px] text-yellow-100/75 whitespace-nowrap font-medium uppercase tracking-[0.1em]">AI Spend</span>
+              <span className={`font-mono tabular-nums text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-yellow-300"}`}>
+                ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
+              </span>
+              <div className="h-1.5 w-16 rounded-full bg-black/20 overflow-hidden border border-white/10" title="Monthly tenant AI spend">
+                <div
+                  className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-gradient-to-r from-yellow-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.7)]"}`}
+                  style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
+                />
+              </div>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={budgetInput}
+                onChange={(e) => setBudgetInput(e.target.value)}
+                className="w-14 rounded border border-white/10 bg-black/20 px-1.5 py-1 text-[11px] text-emerald-50/90 outline-none font-mono tabular-nums"
+                title="Monthly budget cap (USD)"
+                aria-label="Monthly budget cap USD"
+              />
+              <button
+                type="button"
+                onClick={() => { void handleBudgetSave(); }}
+                disabled={budgetSaving}
+                className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2 py-1 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
+                title="Update tenant budget cap"
+              >
+                {budgetSaving ? "..." : "Set"}
+              </button>
+            </div>
+
+            <RoleSwitcher role={role} onChange={handleRoleChange} />
+
+            <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
+              <Shield className="w-3.5 h-3.5" />
+              <span className="tracking-tight">{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
+            </div>
+
+            <button
+              onClick={handleReset}
+              disabled={resetLoading}
+              className="btn-sheen flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)] backdrop-blur-xl"
+            >
+              <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />
+              {resetLoading ? "Resetting..." : "Reset Demo State"}
             </button>
           </div>
-
-          <RoleSwitcher role={role} onChange={handleRoleChange} />
-
-          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
-            <Shield className="w-3.5 h-3.5" />
-            <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
-          </div>
-
-          <button
-            onClick={handleReset}
-            disabled={resetLoading}
-            className="btn-sheen flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)] backdrop-blur-xl"
-          >
-            <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />
-            {resetLoading ? "Resetting..." : "Reset Demo State"}
-          </button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onLoadPolicy={() => fire("opsflow:command", { action: "load-policy" })}
+        onRunRefundScenario={() => fire("opsflow:command", { action: "run-refund" })}
+        onSwitchRole={() => handleRoleChange(role === "admin" ? "agent" : "admin")}
+        onSwitchTenant={() => {
+          const order: TenantId[] = ["default-org", "acme-corp", "globex-inc"];
+          const idx = order.indexOf(tenantId);
+          handleTenantChange(order[(idx + 1) % order.length] || "default-org");
+        }}
+        onExportCsv={async () => {
+          try { await exportAuditCsv(); } catch (e) { alert(e instanceof Error ? e.message : "Export failed"); }
+        }}
+      />
+    </>
   );
 }
-
-
-

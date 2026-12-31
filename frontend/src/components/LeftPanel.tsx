@@ -110,10 +110,20 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
     const interval = setInterval(() => { void fetchCrm(false); void fetchDocs(); }, 8000);
     const onTenant = () => { void fetchCrm(false); void fetchDocs(); };
+    const onCommand = (e: Event) => {
+      const detail = (e as CustomEvent<{ action?: string }>).detail;
+      if (detail?.action === "load-policy") void handleLoadDemo();
+      if (detail?.action === "run-refund") {
+        const refund = scenarios.find((s) => s.id === "high-risk-refund");
+        if (refund) onSendMessage(refund.message);
+      }
+    };
     window.addEventListener(TENANT_EVENT, onTenant as EventListener);
+    window.addEventListener("opsflow:command", onCommand as EventListener);
     return () => {
       clearInterval(interval);
       window.removeEventListener(TENANT_EVENT, onTenant as EventListener);
+      window.removeEventListener("opsflow:command", onCommand as EventListener);
     };
   }, [fetchCrm, fetchDocs]);
 
@@ -226,7 +236,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         <section className="space-y-3">
           <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 p-4 shadow-md">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span>2-Step Demo Guide</h2>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">2-Step Demo Guide</span></h2>
               <span className="text-xs text-emerald-200/60">~60 sec</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -316,7 +326,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
           <div className="pt-4 border-t border-emerald-500/15">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span>1-Click Demo Scenarios</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">1-Click Demo Scenarios</span></h3>
               {policyLoaded && <span className="text-xs font-medium text-yellow-300">Step 2 ready</span>}
             </div>
             <div className="space-y-2">
@@ -353,9 +363,9 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               <Database className="w-3.5 h-3.5" />
-              Live CRM
+              <span className="tracking-tight">Live CRM</span>
             </h2>
             <div className="flex items-center gap-2">
               <select
@@ -433,7 +443,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                                 <span className="text-xs text-emerald-50/90 truncate">{o.product_name}</span>
                               </div>
                               <div className="mt-1.5 flex items-center gap-2 text-xs text-emerald-200/60">
-                                <span className="font-mono text-emerald-50/90">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className="font-mono tabular-nums text-emerald-50/90">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                 <span className={o.refund_eligible ? "text-emerald-300" : "text-emerald-200/60"}>
                                   {o.refund_eligible ? "refund eligible" : "not eligible"}
                                 </span>

@@ -286,13 +286,33 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
   const pipeline = useMemo(() => PIPELINE_STEPS.map((s) => ({ ...s, state: stepState(s.key, activeTrace, streaming, statusText) })), [activeTrace, streaming, statusText]);
 
+  const onHoverGlow = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
   return (
-    <div className="flex-1 min-w-0 flex flex-col h-full rounded-2xl border border-pink-400/20 bg-pink-500/[0.04] backdrop-blur-xl backdrop-saturate-150 relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(236,72,153,0.06)]">
+    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex-1 min-w-0 flex flex-col h-full rounded-2xl border border-pink-400/20 bg-pink-500/[0.04] backdrop-blur-xl backdrop-saturate-150 relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(236,72,153,0.06)]">
+      <div className="glow-layer" />
       <div className="px-5 py-3.5 border-b border-white/10 bg-white/[0.04] backdrop-blur-xl flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Sparkles className="w-4 h-4 text-pink-300 drop-shadow-[0_0_8px_rgba(236,72,153,0.5)]" />
-          <span className="font-semibold text-pink-50">Agent Console</span>
-          <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-emerald-500/20 bg-[#0b221a] text-emerald-100/75">SSE Streaming</span>
+        <div className="flex items-center gap-3">
+          <div className="relative w-9 h-9 shrink-0">
+            <div className={`absolute inset-0 rounded-full blur-md transition-opacity duration-500 ${streaming ? "opacity-100 bg-gradient-to-r from-emerald-400/50 via-pink-500/50 to-yellow-400/50 animate-pulse" : "opacity-40 bg-gradient-to-r from-emerald-400/20 via-pink-500/20 to-yellow-400/20"}`} />
+            <div className={`relative w-9 h-9 rounded-xl border border-white/20 bg-black/20 backdrop-blur-xl flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] ${streaming ? "shadow-[0_0_24px_rgba(236,72,153,0.25)]" : ""}`}>
+              <div className={`w-2.5 h-2.5 rounded-full bg-gradient-to-r from-emerald-400 via-pink-400 to-yellow-300 ${streaming ? "animate-pulse scale-110 shadow-[0_0_14px_rgba(250,204,21,0.8)]" : "opacity-60"}`} />
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="font-semibold text-pink-50 tracking-tight">Agent Console</span>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-emerald-500/20 bg-[#0b221a] text-emerald-100/75 tracking-tight">SSE Streaming</span>
+            </div>
+            <div className="mt-1 h-1.5 w-44 rounded-full bg-white/[0.06] overflow-hidden border border-white/10 relative">
+              <div className={`absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-emerald-400 via-pink-500 to-yellow-300 ${streaming ? "animate-[neuralWave_1.4s_ease-in-out_infinite]" : "opacity-0"}`} />
+              <div className={`absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-pink-500/10 to-yellow-400/10 ${streaming ? "opacity-100" : "opacity-40"}`} />
+            </div>
+          </div>
         </div>
         <button
           onClick={() => {
@@ -305,7 +325,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             setStreaming(false);
             eventsRef.current = [];
           }}
-          className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
+          className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           New Thread
@@ -396,7 +416,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             }
             return (
               <div key={idx} className="flex justify-end">
-                <div className="animate-fade-slide-up max-w-[82%] rounded-2xl rounded-br-md bg-emerald-500/10 border border-emerald-400/20 backdrop-blur-xl px-4 py-3 text-sm text-emerald-50 whitespace-pre-wrap shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.14)]">
+                <div className="animate-fade-slide-up max-w-[82%] rounded-2xl rounded-br-md bg-emerald-500/10 border border-emerald-400/20 backdrop-blur-xl px-4 py-3 text-sm text-emerald-50 whitespace-pre-wrap shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.14)] transition-transform duration-300 hover:-translate-y-0.5">
                   {msg.content}
                 </div>
               </div>
@@ -408,7 +428,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 via-pink-500/15 to-yellow-400/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
                 <Bot className="w-4 h-4 text-pink-300" />
               </div>
-              <div className="animate-fade-slide-up flex-1 min-w-0 rounded-2xl rounded-tl-md bg-white/[0.05] border border-white/15 backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)]">
+              <div className="animate-fade-slide-up flex-1 min-w-0 rounded-2xl rounded-tl-md bg-white/[0.05] border border-white/15 backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_14px_28px_rgba(0,0,0,0.22)]">
                 <RichAssistantContent content={msg.content} />
 
                 {msg.citations && msg.citations.length > 0 && (
@@ -425,7 +445,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                           content: `Citation: ${c.citation}\nSection: ${c.section_header ?? "N/A"}\nFile: ${c.filename}`,
                           rerankScore: 0,
                         })}
-                        className="tilt-3d inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-pink-400/45 bg-pink-500/15 text-pink-100 text-xs font-semibold hover:bg-pink-500/25 hover:border-pink-300/70 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
+                        className="tilt-3d inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-pink-400/45 bg-pink-500/15 text-pink-100 text-xs font-semibold hover:bg-pink-500/25 hover:border-pink-300/70 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
                         title="Open citation details"
                       >
                         <span className="w-1 h-1 rounded-full bg-pink-300" />
@@ -481,7 +501,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="btn-sheen tilt-3d px-4 py-3 rounded-xl border border-pink-400/45 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-pink-500/25"
+            className="btn-sheen tilt-3d px-4 py-3 rounded-xl border border-pink-400/45 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.99] shadow-lg shadow-pink-500/25"
           >
             {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
           </button>
