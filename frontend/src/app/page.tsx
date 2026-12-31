@@ -1,11 +1,12 @@
-"use client";
+﻿"use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/Header";
 import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
 import RightPanel from "@/components/RightPanel";
 import { CitationInspector } from "@/components/CitationInspector";
+import { getUserRole, ROLE_EVENT, type UserRole } from "@/lib/api";
 
 type PendingApproval = {
   threadId: string;
@@ -29,6 +30,18 @@ export default function Page() {
   } | null>(null);
   const [demoPrompt, setDemoPrompt] = useState<DemoPromptTrigger>(null);
   const [approvalTrigger, setApprovalTrigger] = useState<ApprovalTrigger>(null);
+  const [role, setRole] = useState<UserRole>("admin");
+
+  useEffect(() => {
+    setRole(getUserRole());
+    const onRole = (e: Event) => {
+      const detail = (e as CustomEvent<UserRole>).detail;
+      if (detail === "agent" || detail === "admin") setRole(detail);
+      else setRole(getUserRole());
+    };
+    window.addEventListener(ROLE_EVENT, onRole as EventListener);
+    return () => window.removeEventListener(ROLE_EVENT, onRole as EventListener);
+  }, []);
 
   const handleSendMessage = useCallback((message: string) => {
     setDemoPrompt({ id: Date.now() + Math.floor(Math.random() * 1000), prompt: message });
@@ -47,6 +60,8 @@ export default function Page() {
     setApprovalTrigger({ id: Date.now() + Math.floor(Math.random() * 1000), threadId, approved, note });
     setPendingApproval(null);
   }, []);
+
+  const canApprove = role === "admin";
 
   return (
     <div className="flex flex-col h-full bg-slate-950">
@@ -72,34 +87,43 @@ export default function Page() {
             <div className="p-4 border-b border-slate-800">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-semibold text-amber-300">Human Approval Required</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300">HIGH RISK</span>
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300">HIGH RISK</span>
               </div>
               <p className="text-xs text-slate-400 mt-1 font-mono">{pendingApproval.toolName}</p>
             </div>
             <div className="p-4 space-y-3">
-              <div className="text-[11px] text-slate-400">
+              <div className="text-xs text-slate-300">
                 Sensitive action paused by HITL safety gate. Review parameters before execution.
               </div>
+              {!canApprove && (
+                <div className="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-300">
+                  Support Agent role cannot approve or reject sensitive actions. Switch to Finance Admin in the top navbar.
+                </div>
+              )}
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5">
                 {Object.entries(pendingApproval.toolArgs).map(([k, v]) => (
-                  <div key={k} className="flex items-start gap-2 text-[11px]">
-                    <span className="text-slate-500 min-w-[90px] shrink-0">{k}</span>
+                  <div key={k} className="flex items-start gap-2 text-xs">
+                    <span className="text-slate-400 min-w-[90px] shrink-0">{k}</span>
                     <span className="text-slate-200 font-mono break-all">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                   </div>
                 ))}
-                {Object.keys(pendingApproval.toolArgs).length === 0 && <div className="text-[11px] text-slate-500">No parameters.</div>}
+                {Object.keys(pendingApproval.toolArgs).length === 0 && <div className="text-xs text-slate-400">No parameters.</div>}
               </div>
             </div>
             <div className="px-4 py-3 border-t border-slate-800 flex gap-2">
               <button
                 onClick={() => { queueApproval(pendingApproval.threadId, false, "Rejected via dashboard modal"); }}
-                className="flex-1 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition-colors"
+                disabled={!canApprove}
+                title={!canApprove ? "Finance Admin role required to reject" : "Reject this action"}
+                className="flex-1 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Reject
               </button>
               <button
                 onClick={() => { queueApproval(pendingApproval.threadId, true, "Approved via dashboard modal"); }}
-                className="flex-1 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors"
+                disabled={!canApprove}
+                title={!canApprove ? "Finance Admin role required to approve" : "Approve and execute this action"}
+                className="flex-1 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Approve &amp; Execute
               </button>

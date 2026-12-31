@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
-import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, ShieldAlert, TriangleAlert, Zap } from "lucide-react";
+import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getApprovals, getTraces, ApprovalItem, TraceEntry } from "@/lib/api";
+import { getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
 function RiskBadge() {
   return (
@@ -50,6 +50,19 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
   const [traces, setTraces] = useState<TraceEntry[]>([]);
   const [approving, setApproving] = useState<Set<string>>(new Set());
+  const [role, setRole] = useState<UserRole>("admin");
+  const canApprove = role === "admin";
+
+  useEffect(() => {
+    setRole(getUserRole());
+    const onRole = (e: Event) => {
+      const detail = (e as CustomEvent<UserRole>).detail;
+      if (detail === "agent" || detail === "admin") setRole(detail);
+      else setRole(getUserRole());
+    };
+    window.addEventListener(ROLE_EVENT, onRole as EventListener);
+    return () => window.removeEventListener(ROLE_EVENT, onRole as EventListener);
+  }, []);
 
   const fetchApprovals = useCallback(async () => {
     try {
@@ -78,6 +91,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   }, [fetchApprovals, fetchTraces]);
 
   const handleApprove = async (threadId: string, approved: boolean, note?: string) => {
+    if (!canApprove) return;
     setApproving((prev) => {
       const next = new Set(prev);
       next.add(threadId);
@@ -142,6 +156,13 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
             </span>
           </div>
 
+          {!canApprove && (
+            <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-amber-300" />
+              <span>Support Agent role is view-only for approvals. Switch to Finance Admin to approve/reject.</span>
+            </div>
+          )}
+
           {approvals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-slate-300 text-sm border border-dashed border-slate-800 rounded-xl bg-slate-900/50 shadow-sm">
               <Bot className="w-8 h-8 mb-2 text-slate-600" />
@@ -180,7 +201,8 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleApprove(a.thread_id, true, "Approved via dashboard")}
-                        disabled={approving.has(a.thread_id)}
+                        disabled={!canApprove || approving.has(a.thread_id)}
+                        title={!canApprove ? "Finance Admin role required to approve" : "Approve and execute this action"}
                         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -188,7 +210,8 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       </button>
                       <button
                         onClick={() => handleApprove(a.thread_id, false, "Rejected via dashboard")}
-                        disabled={approving.has(a.thread_id)}
+                        disabled={!canApprove || approving.has(a.thread_id)}
+                        title={!canApprove ? "Finance Admin role required to reject" : "Reject this action"}
                         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         <TriangleAlert className="w-3.5 h-3.5" />

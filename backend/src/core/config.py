@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     redis_url: str = Field(default="redis://localhost:6379/0")
 
     # --- API ---
+    api_key: str = Field(
+        default="",
+        description="Optional API key. When set, requests must include matching X-API-Key header.",
+    )
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"],
         description="Allowed CORS origins for the frontend.",

@@ -8,19 +8,21 @@ import uuid
 from collections import OrderedDict
 from typing import Any, AsyncIterator
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from src.agent.checkpointer import get_checkpointer_pool
+from src.agent.guardrails import ensure_safe_text
 from src.agent.graph import get_graph
 from src.agent.tools import SENSITIVE_TOOL_NAMES
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
 from src.core.observability import calculate_token_cost_usd
 from src.core.redis_client import get_redis
+from src.core.security import get_user_role, require_admin
 
 logger = get_logger(__name__)
 
@@ -262,12 +264,16 @@ async def _record_trace(
 
 
 @router.post("/stream")
-async def stream_agent(request: StreamRequest) -> StreamingResponse:
+async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_role)) -> StreamingResponse:
     """Stream agent execution as SSE events."""
     thread_id = request.thread_id or str(uuid.uuid4())
     _register_thread(thread_id)
     config = {"configurable": {"thread_id": thread_id}}
     message = request.message.strip()
+    try:
+        ensure_safe_text(message, source="user_message")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     # Simple cache for read-only queries.
     if request.use_cache and _is_read_only_query(message):
@@ -414,7 +420,7 @@ async def list_approvals() -> dict[str, Any]:
 
 
 @router.post("/approve")
-async def approve_action(request: ApproveRequest) -> StreamingResponse:
+async def approve_action(request: ApproveRequest, _role: str = Depends(require_admin)) -> StreamingResponse:
     """Approve or reject a paused sensitive action and resume the graph (SSE)."""
     graph = get_graph()
     thread_id = request.thread_id

@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
-import { Activity, CheckCircle2, Clock, Database, RotateCcw, Wifi } from "lucide-react";
+import { Activity, CheckCircle2, Clock, Database, RotateCcw, Shield, UserCircle2, Wifi } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getHealth, HealthStatus, resetCrm } from "@/lib/api";
+import { getHealth, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setUserRole, type UserRole } from "@/lib/api";
 
 type HealthStatusVariant = "ok" | "error" | "degraded" | "unknown";
 
@@ -28,10 +28,51 @@ function HealthBadge({ service, status }: { service: string; status: string }) {
   );
 }
 
+function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 p-1 shadow-sm">
+      <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-slate-400">
+        <UserCircle2 className="w-3.5 h-3.5" />
+        <span>Role</span>
+      </div>
+      <button
+        type="button"
+        onClick={() => onChange("agent")}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "agent" ? "bg-slate-700 text-slate-100 border border-slate-600" : "text-slate-400 hover:text-slate-200"}`}
+        aria-pressed={role === "agent"}
+        title="Can chat and trigger workflows; cannot approve sensitive actions"
+      >
+        Support Agent
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("admin")}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-indigo-500/20 text-indigo-200 border border-indigo-500/30" : "text-slate-400 hover:text-slate-200"}`}
+        aria-pressed={role === "admin"}
+        title="Can approve/reject HITL sensitive actions"
+      >
+        Finance Admin
+      </button>
+    </div>
+  );
+}
+
 export default function Header() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetLoading, setResetLoading] = useState(false);
+  const [role, setRole] = useState<UserRole>("admin");
+
+  useEffect(() => {
+    setRole(getUserRole());
+    const onRole = (e: Event) => {
+      const detail = (e as CustomEvent<UserRole>).detail;
+      if (detail === "agent" || detail === "admin") setRole(detail);
+      else setRole(getUserRole());
+    };
+    window.addEventListener(ROLE_EVENT, onRole as EventListener);
+    return () => window.removeEventListener(ROLE_EVENT, onRole as EventListener);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +103,11 @@ export default function Header() {
     }
   };
 
+  const handleRoleChange = (next: UserRole) => {
+    setUserRole(next);
+    setRole(next);
+  };
+
   if (loading && !health) {
     return (
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
@@ -83,31 +129,36 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-      <div className="flex items-center justify-between px-6 py-3.5">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shadow-sm">
+      <div className="flex items-center justify-between px-6 py-3.5 gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shadow-sm shrink-0">
             <Activity className="w-5 h-5 text-indigo-400" />
           </div>
-          <div>
-            <div className="flex items-center gap-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <span className="font-bold text-lg text-slate-100 tracking-tight">OpsFlow AI</span>
               <span className="text-xs font-semibold bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-500/20">Agentic Engine</span>
               {health?.status === "offline" && (
                 <span className="text-xs font-medium px-2 py-0.5 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300">Backend offline</span>
               )}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Policy-grounded operations with human approval controls</div>
+            <div className="text-xs text-slate-400 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+          <div className="hidden xl:flex items-center gap-2">
             <Database className="w-3.5 h-3.5 text-slate-500" />
             <HealthBadge service="Postgres" status={health?.postgres ?? "unknown"} />
             <Wifi className="w-3.5 h-3.5 text-slate-500 ml-1" />
             <HealthBadge service="Redis" status={health?.redis ?? "unknown"} />
           </div>
-          <div className="w-px h-6 bg-slate-800 mx-1" />
+          <div className="hidden xl:block w-px h-6 bg-slate-800 mx-1" />
+          <RoleSwitcher role={role} onChange={handleRoleChange} />
+          <div className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
+            <Shield className="w-3.5 h-3.5" />
+            <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
+          </div>
           <button
             onClick={handleReset}
             disabled={resetLoading}

@@ -9,8 +9,10 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.agent.guardrails import ensure_safe_text
 from src.core.database import get_db_session
 from src.core.logging import get_logger
+from src.core.security import get_user_role
 from src.rag.hybrid_search import hybrid_retrieve
 from src.rag.ingestion import ingest_pdf_document
 from src.rag.reranker import rerank_chunks
@@ -77,6 +79,7 @@ class SearchResponse(BaseModel):
 async def upload_pdf(
     file: UploadFile = File(...),
     session: AsyncSession = Depends(get_db_session),
+    _role: str = Depends(get_user_role),
 ) -> IngestionResponse:
     """Upload and ingest a PDF document into the RAG index."""
     filename = (file.filename or "").strip()
@@ -98,6 +101,7 @@ async def upload_pdf(
 @router.post("/load-demo-policy", response_model=IngestionResponse)
 async def load_demo_policy(
     session: AsyncSession = Depends(get_db_session),
+    _role: str = Depends(get_user_role),
 ) -> IngestionResponse:
     """Load and ingest the bundled Enterprise Refund & SLA Policy PDF."""
     demo_path = _resolve_demo_policy_path()
@@ -125,12 +129,16 @@ async def load_demo_policy(
 async def search_rag(
     request: SearchRequest,
     session: AsyncSession = Depends(get_db_session),
+    _role: str = Depends(get_user_role),
 ) -> SearchResponse:
     """Run hybrid retrieval + FlashRank reranking and return cited chunks."""
     started = time.perf_counter()
     try:
+        ensure_safe_text(request.query, source="search_query")
         candidates = await hybrid_retrieve(session=session, query=request.query, top_k=request.top_k)
         ranked = rerank_chunks(query=request.query, chunks=candidates, top_n=request.top_n)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Search failed: {exc}") from exc
 

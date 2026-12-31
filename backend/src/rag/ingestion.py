@@ -9,6 +9,7 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from sqlalchemy import delete, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.agent.guardrails import ensure_safe_text
 from src.core.config import get_settings
 from src.core.database import AuditLog, DocumentChunk
 from src.core.logging import get_logger
@@ -40,6 +41,13 @@ async def ingest_pdf_document(
 
     chunks = extract_and_chunk_pdf(file_bytes=file_bytes, filename=filename)
     total_pages = max((c.metadata.page_number for c in chunks), default=0)
+
+    # Prompt-injection guardrail: scan extracted chunks before embedding/persisting.
+    for chunk in chunks:
+        ensure_safe_text(
+            chunk.content,
+            source=f"uploaded_pdf:{filename}:page_{chunk.metadata.page_number}:chunk_{chunk.metadata.chunk_index}",
+        )
 
     # Idempotent re-upload: replace previous rows for this filename.
     await session.execute(delete(DocumentChunk).where(DocumentChunk.filename == filename))
