@@ -31,8 +31,9 @@ from src.rag.reranker import rerank_chunks
 logger = get_logger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEMO_PDF = REPO_ROOT / "backend" / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
-RESULTS_PATH = REPO_ROOT / "backend" / "data" / "eval_results.json"
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+DEMO_PDF = BACKEND_ROOT / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
+RESULTS_PATH = BACKEND_ROOT / "data" / "eval_results.json"
 
 
 def _percentile(values: list[float], p: float) -> float:

@@ -10,16 +10,54 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.database import get_db_session
+from src.core.logging import get_logger
 from src.rag.hybrid_search import hybrid_retrieve
 from src.rag.ingestion import ingest_pdf_document
 from src.rag.reranker import rerank_chunks
 from src.rag.schemas import IngestionResponse, RetrievedChunk
 
+logger = get_logger(__name__)
+
 router = APIRouter(prefix="/api/v1/rag", tags=["rag"])
 
-# backend/src/api/rag_routes.py -> repo root is parents[3]
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEMO_POLICY_PATH = REPO_ROOT / "backend" / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
+# Dynamic path resolution (works in repo checkout and Docker image layout).
+# rag_routes.py -> api/ -> src/ -> backend/
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+DEMO_POLICY_FILENAME = "Enterprise_Refund_and_SLA_Policy.pdf"
+DEMO_POLICY_PATH = BACKEND_ROOT / "data" / "sample_docs" / DEMO_POLICY_FILENAME
+
+
+def _resolve_demo_policy_path() -> Path:
+    """Return demo PDF path, generating it on-demand if missing."""
+    if DEMO_POLICY_PATH.exists():
+        return DEMO_POLICY_PATH
+
+    try:
+        from scripts.generate_sample_policy import generate_pdf
+
+        generated = generate_pdf(DEMO_POLICY_PATH)
+        logger.info("rag.demo_policy.generated", path=str(generated))
+        return generated
+    except Exception:
+        # Fallback for environments where `scripts` is not importable as a package.
+        try:
+            import subprocess
+            import sys
+
+            script = BACKEND_ROOT / "scripts" / "generate_sample_policy.py"
+            result = subprocess.run(
+                [sys.executable, str(script)],
+                check=True,
+                cwd=str(BACKEND_ROOT),
+                capture_output=True,
+                text=True,
+            )
+            if DEMO_POLICY_PATH.exists():
+                logger.info("rag.demo_policy.generated_subprocess", path=str(DEMO_POLICY_PATH), stdout=(result.stdout or "").strip())
+                return DEMO_POLICY_PATH
+        except Exception as exc:
+            logger.warning("rag.demo_policy.generate_failed", error=str(exc), path=str(DEMO_POLICY_PATH))
+    return DEMO_POLICY_PATH
 
 
 class SearchRequest(BaseModel):
@@ -62,21 +100,22 @@ async def load_demo_policy(
     session: AsyncSession = Depends(get_db_session),
 ) -> IngestionResponse:
     """Load and ingest the bundled Enterprise Refund & SLA Policy PDF."""
-    if not DEMO_POLICY_PATH.exists():
+    demo_path = _resolve_demo_policy_path()
+    if not demo_path.exists():
         raise HTTPException(
             status_code=404,
             detail=(
-                f"Demo policy PDF not found at {DEMO_POLICY_PATH}. "
+                f"Demo policy PDF not found at {demo_path}. "
                 "Run backend/scripts/generate_sample_policy.py first."
             ),
         )
 
-    payload = DEMO_POLICY_PATH.read_bytes()
+    payload = demo_path.read_bytes()
     try:
         return await ingest_pdf_document(
             session=session,
             file_bytes=payload,
-            filename=DEMO_POLICY_PATH.name,
+            filename=demo_path.name,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Demo ingestion failed: {exc}") from exc

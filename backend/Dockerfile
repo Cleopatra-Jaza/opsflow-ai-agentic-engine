@@ -29,8 +29,13 @@ COPY --from=builder /app/src ./src
 COPY backend/scripts ./scripts
 COPY backend/data ./data
 
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app/src:/app
+# Generate bundled demo policy PDF during build so fresh-clone builds work even
+# if sample_docs PDFs are not present in the build context.
+RUN python scripts/generate_sample_policy.py \
+    && chown -R appuser:appuser /app
+
 USER appuser
 
 EXPOSE 8000
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "test -f /app/data/sample_docs/Enterprise_Refund_and_SLA_Policy.pdf || python scripts/generate_sample_policy.py; exec uvicorn src.main:app --host 0.0.0.0 --port 8000"]

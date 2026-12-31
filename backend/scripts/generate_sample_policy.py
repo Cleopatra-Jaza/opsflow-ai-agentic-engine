@@ -177,8 +177,15 @@ def generate_pdf(output_path: Path) -> Path:
 
 
 def main() -> None:
-    repo_root = Path(__file__).resolve().parents[2]
-    output = repo_root / "backend" / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
+    script_dir = Path(__file__).resolve().parent
+    backend_root = script_dir.parent
+    # Support both layouts:
+    # - repo:    <repo>/backend/scripts/generate_sample_policy.py
+    # - docker:  /app/scripts/generate_sample_policy.py (+ /app/data)
+    if (backend_root / "data").exists() or backend_root.name == "backend":
+        output = backend_root / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
+    else:
+        output = script_dir / "data" / "sample_docs" / "Enterprise_Refund_and_SLA_Policy.pdf"
     path = generate_pdf(output)
     print(f"Generated: {path}")
 
