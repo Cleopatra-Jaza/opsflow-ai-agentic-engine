@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { CheckCircle2, ChevronDown, ChevronRight, Database, FileText, Play, RefreshCw, Search, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, CrmOverview } from "@/lib/api";
+import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, getDocumentStatuses, CrmOverview, DocumentIngestionStatus, TENANT_EVENT } from "@/lib/api";
 
 type StatusVariant = "active" | "completed" | "refunded" | "pending" | "processing" | "delivered" | "churn_risk" | "suspended" | "shipped" | "cancelled";
 
@@ -66,6 +66,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const [crm, setCrm] = useState<CrmOverview | null>(null);
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ filename: string; pages: number; chunks: number; status: string } | null>(null);
+  const [documents, setDocuments] = useState<DocumentIngestionStatus[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [refreshingCrm, setRefreshingCrm] = useState(false);
   const [expandedCustomers, setExpandedCustomers] = useState<Set<number>>(new Set());
@@ -85,11 +86,35 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     }
   }, []);
 
+  const fetchDocs = useCallback(async () => {
+    try {
+      const rows = await getDocumentStatuses();
+      setDocuments(rows);
+      const latest = rows[0];
+      if (latest) {
+        setUploadProgress({
+          filename: latest.filename,
+          pages: latest.total_pages,
+          chunks: latest.total_chunks,
+          status: latest.status === "failed" ? `error: ${latest.error_message || "ingestion failed"}` : latest.status,
+        });
+      }
+    } catch {
+      // silent
+    }
+  }, []);
+
   useEffect(() => {
     void fetchCrm(false);
-    const interval = setInterval(() => { void fetchCrm(false); }, 8000);
-    return () => clearInterval(interval);
-  }, [fetchCrm]);
+    void fetchDocs();
+    const interval = setInterval(() => { void fetchCrm(false); void fetchDocs(); }, 8000);
+    const onTenant = () => { void fetchCrm(false); void fetchDocs(); };
+    window.addEventListener(TENANT_EVENT, onTenant as EventListener);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener(TENANT_EVENT, onTenant as EventListener);
+    };
+  }, [fetchCrm, fetchDocs]);
 
   const handleLoadDemo = async () => {
     setLoading(true);
@@ -127,10 +152,10 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         chunks: res.total_chunks,
         status: res.status,
       });
-      if (res.status === "offline" || res.status.startsWith("error_")) {
+      if (res.status === "offline" || res.status.startsWith("error")) {
         alert("Upload unavailable. Check that the backend is running.");
       } else {
-        await fetchCrm(true);
+        await fetchDocs();
       }
     } finally {
       setLoading(false);
@@ -262,8 +287,12 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                     </div>
                     {policyLoaded && <span className="text-xs text-emerald-300/90">{showPolicyPreview ? "Hide sections" : "View sections"}</span>}
                   </div>
-                  <div className="text-slate-300 mt-1">
-                    {uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}
+                  <div className="text-slate-300 mt-1 flex items-center justify-between gap-2">
+                    <span>{uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}</span>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${uploadProgress.status === "processing" ? "border-amber-400/30 bg-amber-500/10 text-amber-200" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "border-rose-400/30 bg-rose-500/10 text-rose-200" : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${uploadProgress.status === "processing" ? "bg-amber-300 animate-pulse" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "bg-rose-300" : "bg-emerald-300"}`} />
+                      {uploadProgress.status.startsWith("error") ? "failed" : uploadProgress.status}
+                    </span>
                   </div>
                 </button>
                 {policyLoaded && showPolicyPreview && (
@@ -362,7 +391,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <div className="space-y-2">
               {filteredCustomers.map((c) => {
                 const customerOrders = crm.orders.filter((o) => o.customer_id === c.id);
-                const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "—";
+                const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "â€”";
                 const expanded = expandedCustomers.has(c.id);
                 return (
                   <div key={c.id} className="rounded-lg border border-slate-700/80 bg-slate-900/90 overflow-hidden shadow-sm">
@@ -376,7 +405,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                           <span className="text-sm font-medium text-slate-100 truncate">{c.name}</span>
                           <StatusBadge status={c.tier} />
                         </div>
-                        <div className="text-xs text-slate-400 mt-1">{customerOrders.length} orders · latest: {latestStatus.replace("_", " ")}</div>
+                        <div className="text-xs text-slate-400 mt-1">{customerOrders.length} orders Â· latest: {latestStatus.replace("_", " ")}</div>
                       </div>
                       <StatusBadge status={c.account_status} />
                     </button>
@@ -429,3 +458,9 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     </aside>
   );
 }
+
+
+
+
+
+

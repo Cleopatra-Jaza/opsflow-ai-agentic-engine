@@ -159,7 +159,7 @@ async def _embed_chunks(
     for i in range(0, len(texts), _EMBED_BATCH_SIZE):
         batch = texts[i : i + _EMBED_BATCH_SIZE]
         # langchain-google-genai embed_documents is synchronous; run off the event loop.
-        batch_vectors = await asyncio.to_thread(embeddings.embed_documents, batch)
+        batch_vectors = await asyncio.to_thread(call_with_retry, embeddings.embed_documents, batch)
         # Enforce 768-dim storage contract (gemini-embedding-001 is Matryoshka/truncatable).
         vectors.extend([list(vec[:768]) for vec in batch_vectors])
 
@@ -208,6 +208,7 @@ async def _record_audit(
         )
     )
     await session.flush()
+
 
 
 

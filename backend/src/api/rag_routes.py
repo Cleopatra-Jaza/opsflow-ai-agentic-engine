@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agent.guardrails import ensure_safe_text
-from src.core.database import get_db_session
+from src.core.database import AsyncSessionLocal, DocumentIngestion, get_db_session
 from src.core.logging import get_logger
-from src.core.security import get_user_role
+from src.core.security import get_tenant_id, get_user_role
 from src.rag.hybrid_search import hybrid_retrieve
 from src.rag.ingestion import ingest_pdf_document
 from src.rag.reranker import rerank_chunks
-from src.rag.schemas import IngestionResponse, RetrievedChunk
+from src.rag.schemas import DocumentIngestionStatus, IngestionResponse, RetrievedChunk
 
 logger = get_logger(__name__)
 
@@ -75,13 +77,42 @@ class SearchResponse(BaseModel):
     results: list[RetrievedChunk]
 
 
+async def _process_document_ingestion(document_id: int, payload: bytes, filename: str, tenant_id: str) -> None:
+    """Background worker: parse/chunk/embed/index a PDF and update status."""
+    async with AsyncSessionLocal() as session:
+        doc = await session.get(DocumentIngestion, document_id)
+        if doc is None:
+            return
+        try:
+            result = await ingest_pdf_document(session=session, file_bytes=payload, filename=filename, tenant_id=tenant_id)
+            doc.status = "ready"
+            doc.total_pages = int(result.total_pages)
+            doc.total_chunks = int(result.total_chunks)
+            doc.error_message = None
+            await session.commit()
+        except Exception as exc:
+            logger.exception("rag.upload.background_failed", document_id=document_id, filename=filename, tenant_id=tenant_id)
+            # fresh session-safe update best effort
+            try:
+                await session.rollback()
+                doc = await session.get(DocumentIngestion, document_id)
+                if doc is not None:
+                    doc.status = "failed"
+                    doc.error_message = str(exc)[:1000]
+                    await session.commit()
+            except Exception:
+                logger.exception("rag.upload.background_status_update_failed", document_id=document_id)
+
+
 @router.post("/upload", response_model=IngestionResponse)
 async def upload_pdf(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     session: AsyncSession = Depends(get_db_session),
+    tenant_id: str = Depends(get_tenant_id),
     _role: str = Depends(get_user_role),
 ) -> IngestionResponse:
-    """Upload and ingest a PDF document into the RAG index."""
+    """Upload a PDF and process ingestion asynchronously (status: processing -> ready|failed)."""
     filename = (file.filename or "").strip()
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
@@ -90,17 +121,84 @@ async def upload_pdf(
     if not payload:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
-    try:
-        return await ingest_pdf_document(session=session, file_bytes=payload, filename=filename)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Ingestion failed: {exc}") from exc
+    doc = DocumentIngestion(
+        tenant_id=tenant_id,
+        filename=filename,
+        status="processing",
+        total_pages=0,
+        total_chunks=0,
+        error_message=None,
+    )
+    session.add(doc)
+    await session.commit()
+    await session.refresh(doc)
+
+    background_tasks.add_task(_process_document_ingestion, doc.id, payload, filename, tenant_id)
+    return IngestionResponse(
+        filename=filename,
+        total_pages=0,
+        total_chunks=0,
+        latency_ms=0.0,
+        status="processing",
+        document_id=doc.id,
+    )
+
+
+@router.get("/documents", response_model=list[DocumentIngestionStatus])
+async def list_documents(
+    session: AsyncSession = Depends(get_db_session),
+    tenant_id: str = Depends(get_tenant_id),
+    _role: str = Depends(get_user_role),
+) -> list[DocumentIngestionStatus]:
+    rows = (
+        await session.execute(
+            select(DocumentIngestion)
+            .where(DocumentIngestion.tenant_id == tenant_id)
+            .order_by(desc(DocumentIngestion.updated_at), desc(DocumentIngestion.id))
+            .limit(20)
+        )
+    ).scalars().all()
+    return [
+        DocumentIngestionStatus(
+            id=r.id,
+            filename=r.filename,
+            status=r.status,
+            total_pages=r.total_pages,
+            total_chunks=r.total_chunks,
+            error_message=r.error_message,
+            created_at=r.created_at.isoformat() if r.created_at else None,
+            updated_at=r.updated_at.isoformat() if r.updated_at else None,
+        )
+        for r in rows
+    ]
+
+
+@router.get("/documents/{document_id}", response_model=DocumentIngestionStatus)
+async def get_document_status(
+    document_id: int,
+    session: AsyncSession = Depends(get_db_session),
+    tenant_id: str = Depends(get_tenant_id),
+    _role: str = Depends(get_user_role),
+) -> DocumentIngestionStatus:
+    row = await session.get(DocumentIngestion, document_id)
+    if row is None or row.tenant_id != tenant_id:
+        raise HTTPException(status_code=404, detail="Document ingestion record not found.")
+    return DocumentIngestionStatus(
+        id=row.id,
+        filename=row.filename,
+        status=row.status,
+        total_pages=row.total_pages,
+        total_chunks=row.total_chunks,
+        error_message=row.error_message,
+        created_at=row.created_at.isoformat() if row.created_at else None,
+        updated_at=row.updated_at.isoformat() if row.updated_at else None,
+    )
 
 
 @router.post("/load-demo-policy", response_model=IngestionResponse)
 async def load_demo_policy(
     session: AsyncSession = Depends(get_db_session),
+    tenant_id: str = Depends(get_tenant_id),
     _role: str = Depends(get_user_role),
 ) -> IngestionResponse:
     """Load and ingest the bundled Enterprise Refund & SLA Policy PDF."""
@@ -120,6 +218,7 @@ async def load_demo_policy(
             session=session,
             file_bytes=payload,
             filename=demo_path.name,
+            tenant_id=tenant_id,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Demo ingestion failed: {exc}") from exc
@@ -129,13 +228,14 @@ async def load_demo_policy(
 async def search_rag(
     request: SearchRequest,
     session: AsyncSession = Depends(get_db_session),
+    tenant_id: str = Depends(get_tenant_id),
     _role: str = Depends(get_user_role),
 ) -> SearchResponse:
     """Run hybrid retrieval + FlashRank reranking and return cited chunks."""
     started = time.perf_counter()
     try:
         ensure_safe_text(request.query, source="search_query")
-        candidates = await hybrid_retrieve(session=session, query=request.query, top_k=request.top_k)
+        candidates = await hybrid_retrieve(session=session, query=request.query, top_k=request.top_k, tenant_id=tenant_id)
         ranked = rerank_chunks(query=request.query, chunks=candidates, top_n=request.top_n)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

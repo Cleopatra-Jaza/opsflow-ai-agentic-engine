@@ -13,6 +13,7 @@ from src.agent.state import AgentState
 from src.agent.tools import ALL_TOOLS, SAFE_TOOLS, SENSITIVE_TOOLS, SENSITIVE_TOOL_NAMES
 from src.core.config import get_settings
 from src.core.logging import get_logger
+from src.core.retry import async_call_with_retry
 
 logger = get_logger(__name__)
 
@@ -50,7 +51,7 @@ async def agent_node(state: AgentState) -> dict[str, Any]:
     """Call the LLM with bound tools."""
     model = _get_model()
     messages = [SystemMessage(content=SYSTEM_PROMPT), *state.get("messages", [])]
-    response: AIMessage = await model.ainvoke(messages)
+    response: AIMessage = await async_call_with_retry(model.ainvoke, messages)
     return {"messages": [response]}
 
 
@@ -109,3 +110,4 @@ def get_graph():
     if _graph is None:
         raise RuntimeError("Agent graph is not initialized. Initialize it during app startup.")
     return _graph
+

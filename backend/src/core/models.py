@@ -122,4 +122,21 @@ class AuditLog(Base):
     )
 
 
-__all__ = ["Base", "Customer", "Order", "DocumentChunk", "AuditLog"]
+class DocumentIngestion(Base):
+    """Tracks async PDF ingestion status for the UI."""
+
+    __tablename__ = "document_ingestions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, default="default-org", index=True)
+    filename: Mapped[str] = mapped_column(String(512), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="processing", index=True)  # processing|ready|failed
+    total_pages: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_chunks: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+__all__ = ["Base", "Customer", "Order", "DocumentChunk", "AuditLog", "DocumentIngestion"]
+

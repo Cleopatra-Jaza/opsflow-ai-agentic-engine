@@ -7,6 +7,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 
 from src.core.config import get_settings
+from src.core.retry import async_call_with_retry
 from src.core.logging import get_logger
 from src.evals.dataset import GoldenEvalCase
 
@@ -63,7 +64,7 @@ async def judge_answer(
     )
     structured = llm.with_structured_output(JudgeScores)
     chain = JUDGE_PROMPT | structured
-    result: JudgeScores = await chain.ainvoke(
+    result: JudgeScores = await async_call_with_retry(chain.ainvoke,
         {
             "question": case.question,
             "expected_answer": case.expected_answer,
@@ -81,3 +82,4 @@ async def judge_answer(
         context_recall=result.context_recall,
     )
     return result
+

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import get_settings
 from src.core.logging import get_logger
+from src.core.retry import call_with_retry
 from src.rag.schemas import RetrievedChunk
 
 logger = get_logger(__name__)
@@ -88,7 +89,7 @@ async def hybrid_retrieve(
     if settings.embedding_dimensions and "gemini-embedding-001" in settings.embedding_model:
         embed_kwargs["output_dimensionality"] = int(settings.embedding_dimensions)
     embeddings = GoogleGenerativeAIEmbeddings(**embed_kwargs)
-    query_embedding = list((await asyncio.to_thread(embeddings.embed_query, query))[:768])
+    query_embedding = list((await asyncio.to_thread(call_with_retry, embeddings.embed_query, query))[:768])
 
     # FULL OUTER JOIN: vector hits are preserved even when keyword CTE is empty.
     stmt = text(
@@ -180,5 +181,6 @@ async def hybrid_retrieve(
         tenant_id=resolved_tenant_id,
     )
     return results
+
 
 

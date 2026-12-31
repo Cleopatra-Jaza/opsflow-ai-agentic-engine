@@ -44,3 +44,15 @@ class IngestionResponse(BaseModel):
     total_chunks: int
     latency_ms: float
     status: str
+    document_id: int | None = None
+
+
+class DocumentIngestionStatus(BaseModel):
+    id: int
+    filename: str
+    status: str
+    total_pages: int = 0
+    total_chunks: int = 0
+    error_message: str | None = None
+    created_at: str | None = None
+    updated_at: str | None = None

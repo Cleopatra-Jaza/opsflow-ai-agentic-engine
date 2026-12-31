@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from src.core.config import get_settings
-from src.core.models import AuditLog, Base, Customer, DocumentChunk, Order
+from src.core.models import AuditLog, Base, Customer, DocumentChunk, DocumentIngestion, Order
 
 settings = get_settings()
 
@@ -117,6 +117,11 @@ async def init_models() -> None:
                         ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'default-org';
                         CREATE INDEX IF NOT EXISTS ix_audit_logs_tenant_id ON audit_logs (tenant_id);
                     END IF;
+                    -- document_ingestions is created by create_all; ensure tenant index exists when precreated
+                    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'document_ingestions') THEN
+                        ALTER TABLE document_ingestions ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(64) NOT NULL DEFAULT 'default-org';
+                        CREATE INDEX IF NOT EXISTS ix_document_ingestions_tenant_id ON document_ingestions (tenant_id);
+                    END IF;
                 END $$;
                 """
             )
@@ -136,8 +141,10 @@ __all__ = [
     "Customer",
     "Order",
     "DocumentChunk",
+    "DocumentIngestion",
     "AuditLog",
     "get_db_session",
     "init_models",
     "dispose_engine",
 ]
+
