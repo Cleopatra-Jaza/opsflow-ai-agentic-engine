@@ -235,7 +235,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 p-4 shadow-md">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2.5 gap-2">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">2-Step Demo Guide</span></h2>
               <span className="text-xs text-emerald-200/60">~60 sec</span>
             </div>

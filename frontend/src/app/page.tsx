@@ -67,17 +67,23 @@ export default function Page() {
     <div className="flex flex-col h-full bg-transparent">
       <Header />
 
-      <main className="flex-1 overflow-hidden flex gap-3 p-3 pt-0 perspective-1000">
-        <LeftPanel onSendMessage={handleSendMessage} onLoadDemo={() => {}} />
-        <CenterPanel
-          onApprovalRequired={handleApprovalRequired}
-          externalPrompt={demoPrompt}
-          onExternalPromptConsumed={() => setDemoPrompt(null)}
-          onCitationClick={handleViewCitation}
-          approvalTrigger={approvalTrigger}
-          onApprovalTriggerConsumed={() => setApprovalTrigger(null)}
-        />
-        <RightPanel onApprovalAction={queueApproval} />
+      <main className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)_320px] xl:grid-cols-[310px_minmax(0,1.4fr)_340px] gap-3 p-3 pt-0 perspective-1000">
+        <div className="min-w-0 min-h-0 overflow-hidden">
+          <LeftPanel onSendMessage={handleSendMessage} onLoadDemo={() => {}} />
+        </div>
+        <div className="min-w-0 min-h-0 overflow-hidden">
+          <CenterPanel
+            onApprovalRequired={handleApprovalRequired}
+            externalPrompt={demoPrompt}
+            onExternalPromptConsumed={() => setDemoPrompt(null)}
+            onCitationClick={handleViewCitation}
+            approvalTrigger={approvalTrigger}
+            onApprovalTriggerConsumed={() => setApprovalTrigger(null)}
+          />
+        </div>
+        <div className="min-w-0 min-h-0 overflow-hidden">
+          <RightPanel onApprovalAction={queueApproval} />
+        </div>
       </main>
 
       {pendingApproval && (

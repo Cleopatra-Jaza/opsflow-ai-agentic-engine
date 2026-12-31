@@ -235,12 +235,12 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const costSeries = (latestRuns.length ? [...latestRuns].reverse().map((t) => Number((t.estimated_cost_usd || 0) * 1000)) : [0, 0, 0, 0, 0, 0]).slice(-8); // milli-USD for visible shape
 
   return (
-    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full rounded-2xl border border-yellow-400/20 bg-yellow-400/[0.04] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(250,204,21,0.06)]">
+    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full min-w-0 rounded-2xl border border-yellow-400/20 bg-yellow-400/[0.04] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(250,204,21,0.06)]">
       <div className="glow-layer" />
-      <div className="flex-1 overflow-y-auto p-5 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 space-y-4">
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-pink-400">
+            <h2 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-pink-400 min-w-0">
               <span className="inline-block h-3.5 w-1 rounded-full bg-pink-500 mr-0.5"></span><ShieldAlert className="w-3.5 h-3.5 text-pink-400" />
               <span className="tracking-tight">HITL Approval Queue</span>
             </h2>
@@ -257,7 +257,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
           )}
 
           {approvals.length === 0 ? (
-            <div className="glass-card flex flex-col items-center justify-center py-8 text-emerald-100/75 text-sm border border-dashed border-white/20 rounded-xl">
+            <div className="glass-card flex flex-col items-center justify-center py-6 text-emerald-100/75 text-xs border border-dashed border-white/20 rounded-xl text-center px-3">
               <Bot className="w-8 h-8 mb-2 text-slate-600" />
               No paused actions awaiting approval
             </div>
@@ -286,7 +286,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       ) : Object.entries(args).map(([k, v]) => (
                         <div key={k} className="flex items-start gap-2 text-xs">
                           <span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/20 text-emerald-100/75 font-mono shrink-0">{k}</span>
-                          <span className="text-emerald-50/90 break-all leading-5">{typeof v === "string" ? v : JSON.stringify(v)}</span>
+                          <span className="text-emerald-50/90 break-words [overflow-wrap:anywhere] leading-5 min-w-0">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                         </div>
                       ))}
                     </div>
@@ -357,9 +357,9 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         </section>
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-start justify-between gap-2 flex-wrap">
             <div className="space-y-1">
-              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-100/75">
+              <h2 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-100/75">
                 <ClipboardList className="w-3.5 h-3.5 text-yellow-300" />
                 Execution Trace & Cost
               </h2>
@@ -371,7 +371,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
             <div className="flex items-center gap-2">
               <button
                 onClick={() => { void handleExportComplianceCsv(); }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-xs font-medium transition-colors shadow-lg shadow-pink-500/25"
+                className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-[10px] font-medium transition-colors shadow-lg shadow-pink-500/25 whitespace-nowrap"
                 title="Download tenant compliance audit logs as CSV"
               >
                 <Download className="w-3.5 h-3.5 text-pink-100" />
@@ -379,7 +379,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
               </button>
               <button
                 onClick={handleExportAudit}
-                className="btn-sheen inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-yellow-400/40 bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-100 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_0_16px_rgba(250,204,21,0.08)]"
+                className="btn-sheen inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-yellow-400/40 bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-100 text-[10px] font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_0_16px_rgba(250,204,21,0.08)] whitespace-nowrap"
                 title="Download audit log as JSON"
               >
                 <Download className="w-3.5 h-3.5 text-yellow-300" />
@@ -388,38 +388,38 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(16,185,129,0.10)]" style={{ animationDelay: "0ms" }}>
-              <div className="flex items-center gap-1.5 text-[11px] text-emerald-100/75 uppercase tracking-[0.08em] mb-1.5">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-2.5 min-w-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(16,185,129,0.10)]" style={{ animationDelay: "0ms" }}>
+              <div className="flex items-center gap-1.5 text-[10px] text-emerald-100/75 uppercase tracking-[0.08em] mb-1.5 leading-tight">
                 <Clock3 className="w-3.5 h-3.5 text-emerald-300" />
                 Latency
               </div>
-              <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-emerald-50">{formatLatency(latestRunLatency)}</div>
+              <div className="text-lg font-mono tabular-nums font-semibold tracking-tight text-emerald-50 truncate">{formatLatency(latestRunLatency)}</div>
               <AreaSpark values={latencySeries} tone="emerald" id="latency" />
-              <div className="text-[11px] text-emerald-200/55 mt-1 tracking-tight">most recent trace</div>
+              <div className="text-[10px] text-emerald-200/55 mt-1 tracking-tight truncate">most recent trace</div>
             </div>
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-pink-400/20 bg-pink-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(236,72,153,0.10)]" style={{ animationDelay: "60ms" }}>
-              <div className="flex items-center gap-1.5 text-[11px] text-pink-100/75 uppercase tracking-[0.08em] mb-1.5">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-pink-400/20 bg-pink-500/[0.06] backdrop-blur-xl backdrop-saturate-150 p-2.5 min-w-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(236,72,153,0.10)]" style={{ animationDelay: "60ms" }}>
+              <div className="flex items-center gap-1.5 text-[10px] text-pink-100/75 uppercase tracking-[0.08em] mb-1.5 leading-tight">
                 <Zap className="w-3.5 h-3.5 text-pink-300" />
                 Tokens
               </div>
               <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-emerald-50">{sessionTokens.toLocaleString()}</div>
               <AreaSpark values={tokenSeries} tone="pink" id="tokens" />
-              <div className="text-[11px] text-pink-100/55 mt-1 tracking-tight">prompt + completion</div>
+              <div className="text-[10px] text-pink-100/55 mt-1 tracking-tight truncate">prompt + completion</div>
             </div>
-            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-yellow-400/30 bg-yellow-400/[0.08] backdrop-blur-xl backdrop-saturate-150 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_10px_24px_rgba(250,204,21,0.12)]" style={{ animationDelay: "120ms" }}>
-              <div className="flex items-center gap-1.5 text-[11px] text-yellow-100/80 uppercase tracking-[0.08em] mb-1.5">
+            <div className="tilt-3d animate-fade-slide-up rounded-xl border border-yellow-400/30 bg-yellow-400/[0.08] backdrop-blur-xl backdrop-saturate-150 p-2.5 min-w-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_10px_24px_rgba(250,204,21,0.12)]" style={{ animationDelay: "120ms" }}>
+              <div className="flex items-center gap-1.5 text-[10px] text-yellow-100/80 uppercase tracking-[0.08em] mb-1.5 leading-tight">
                 <DollarSign className="w-3.5 h-3.5 text-yellow-300" />
                 Session Cost
               </div>
-              <div className="text-xl font-mono tabular-nums font-semibold tracking-tight text-yellow-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.35)]">${sessionCost.toFixed(4)}</div>
+              <div className="text-lg font-mono tabular-nums font-semibold tracking-tight text-yellow-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.35)] truncate">${sessionCost.toFixed(4)}</div>
               <AreaSpark values={costSeries} tone="yellow" id="cost" />
-              <div className="text-[11px] text-yellow-100/55 mt-1 tracking-tight">estimated USD</div>
+              <div className="text-[10px] text-yellow-100/55 mt-1 tracking-tight truncate">estimated USD</div>
             </div>
           </div>
 
           <div className="glass-card tilt-3d rounded-xl border border-white/15 overflow-hidden">
-            <div className="px-3 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.03]">
+            <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between bg-white/[0.03] gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75 tracking-tight">Audit Log</span>
               <span className="text-xs text-emerald-200/60">latest 8 runs</span>
             </div>
@@ -468,7 +468,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         </section>
       </div>
 
-      <div className="p-4 border-t border-white/10 bg-black/10 backdrop-blur-xl text-xs text-emerald-200/60 leading-relaxed">
+      <div className="p-3 border-t border-white/10 bg-black/10 backdrop-blur-xl text-[11px] text-emerald-200/60 leading-relaxed">
         <span className="tracking-tight">Human-in-the-Loop gate active.</span> Sensitive actions (refunds &gt; $500, outbound email) pause for operator approval.
       </div>
     </div>
