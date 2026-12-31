@@ -6,7 +6,7 @@ import { exportAuditCsv, getApprovals, getTraces, getUserRole, ROLE_EVENT, type 
 
 function RiskBadge() {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-amber-400/30 bg-amber-500/10 text-amber-300">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border border-pink-400/30 bg-pink-500/10 text-pink-300">
       <TriangleAlert className="w-3 h-3" />
       HIGH RISK (&gt; $500 Threshold)
     </span>
@@ -36,13 +36,13 @@ function formatStepName(step: string): string {
 
 function stepBadgeClass(label: string): string {
   switch (label) {
-    case "HITL Pause": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
-    case "PDF Ingest": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
-    case "RAG Search": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
+    case "HITL Pause": return "bg-pink-500/10 text-pink-300 border-pink-500/25";
+    case "PDF Ingest": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
+    case "RAG Search": return "bg-pink-500/10 text-pink-300 border-pink-500/25";
     case "CRM Lookup": return "bg-sky-500/10 text-sky-300 border-sky-500/25";
-    case "Refund Action": return "bg-rose-500/10 text-rose-300 border-rose-500/25";
+    case "Refund Action": return "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/25";
     case "Email Action": return "bg-violet-500/10 text-violet-300 border-violet-500/25";
-    default: return "bg-slate-800/80 text-slate-300 border-slate-700";
+    default: return "bg-emerald-950/50 text-emerald-100/75 border-emerald-500/20";
   }
 }
 
@@ -152,28 +152,28 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   }, []);
 
   return (
-    <div className="flex flex-col h-full border-l border-slate-800 bg-slate-950/60 backdrop-blur-sm overflow-hidden">
+    <div className="flex flex-col h-full border-l border-emerald-500/15 bg-[#06140f]/70 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-100/75">
+              <ShieldAlert className="w-3.5 h-3.5 text-pink-400" />
               HITL Approval Queue
             </h2>
-            <span className={`text-xs font-medium border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
+            <span className={`text-xs font-medium border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-amber-500/30 bg-pink-500/10 text-pink-300" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
               {approvals.length} paused
             </span>
           </div>
 
           {!canApprove && (
-            <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 flex items-center gap-2">
-              <Lock className="w-3.5 h-3.5 text-amber-300" />
+            <div className="rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 px-3 py-2 text-xs text-emerald-100/75 flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-pink-300" />
               <span>Support Agent role is view-only for approvals. Switch to Finance Admin to approve/reject.</span>
             </div>
           )}
 
           {approvals.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-slate-300 text-sm border border-dashed border-slate-800 rounded-xl bg-slate-900/50 shadow-sm">
+            <div className="flex flex-col items-center justify-center py-8 text-emerald-100/75 text-sm border border-dashed border-emerald-500/15 rounded-xl bg-[#0b221a]/60 shadow-sm">
               <Bot className="w-8 h-8 mb-2 text-slate-600" />
               No paused actions awaiting approval
             </div>
@@ -183,26 +183,26 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 const pending = a.pending_actions[0];
                 const args = pending?.tool_args || {};
                 return (
-                  <div key={a.thread_id} className="rounded-xl border border-amber-500/40 bg-slate-900/90 p-4 shadow-md shadow-amber-950/10 ring-1 ring-amber-500/10">
+                  <div key={a.thread_id} className="rounded-xl border border-pink-500/40 bg-[#0b221a]/90 p-4 shadow-md shadow-amber-950/10 ring-1 ring-amber-500/10">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">Approval Required</span>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-pink-300">Approval Required</span>
                         </div>
-                        <div className="font-semibold text-slate-100 text-sm truncate">{pending?.tool_name || "Unknown tool"}</div>
-                        <div className="text-xs text-slate-400 truncate mt-1">thread: {a.thread_id.slice(0, 8)}…</div>
+                        <div className="font-semibold text-emerald-50 text-sm truncate">{pending?.tool_name || "Unknown tool"}</div>
+                        <div className="text-xs text-emerald-200/60 truncate mt-1">thread: {a.thread_id.slice(0, 8)}…</div>
                       </div>
                       <RiskBadge />
                     </div>
 
-                    <div className="mb-3 rounded-lg border border-slate-700/80 bg-slate-950/70 p-3 space-y-2">
+                    <div className="mb-3 rounded-lg border border-emerald-500/20 bg-[#06140f]/75 p-3 space-y-2">
                       {Object.keys(args).length === 0 ? (
-                        <div className="text-xs text-slate-400">No parameters.</div>
+                        <div className="text-xs text-emerald-200/60">No parameters.</div>
                       ) : Object.entries(args).map(([k, v]) => (
                         <div key={k} className="flex items-start gap-2 text-xs">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono shrink-0">{k}</span>
-                          <span className="text-slate-200 break-all leading-5">{typeof v === "string" ? v : JSON.stringify(v)}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/20 text-emerald-100/75 font-mono shrink-0">{k}</span>
+                          <span className="text-emerald-50/90 break-all leading-5">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                         </div>
                       ))}
                     </div>
@@ -223,22 +223,22 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                         <div className="flex items-center gap-2 min-w-0">
                           <BellRing className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                           <span className="text-xs font-medium text-sky-200 truncate">View Slack Manager Alert Payload</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${a.slack_alert?.status === "sent" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : a.slack_alert?.status === "failed" ? "border-rose-500/30 text-rose-300 bg-rose-500/10" : "border-amber-500/30 text-amber-300 bg-amber-500/10"}`}>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${a.slack_alert?.status === "sent" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : a.slack_alert?.status === "failed" ? "border-rose-500/30 text-rose-300 bg-rose-500/10" : "border-amber-500/30 text-pink-300 bg-pink-500/10"}`}>
                             {a.slack_alert?.status || "simulated"}
                           </span>
                         </div>
-                        {expandedSlack.has(a.thread_id) ? <ChevronDown className="w-3.5 h-3.5 text-slate-400" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+                        {expandedSlack.has(a.thread_id) ? <ChevronDown className="w-3.5 h-3.5 text-emerald-200/60" /> : <ChevronRight className="w-3.5 h-3.5 text-emerald-200/60" />}
                       </button>
                       {expandedSlack.has(a.thread_id) && (
                         <div className="px-3 pb-3 border-t border-sky-500/10">
-                          <p className="mt-2 text-[11px] text-slate-400">
+                          <p className="mt-2 text-[11px] text-emerald-200/60">
                             {a.slack_alert?.status === "sent"
                               ? "Sent to Slack webhook for Finance Manager approval."
                               : a.slack_alert?.status === "failed"
                               ? `Webhook delivery failed${a.slack_alert?.error ? `: ${a.slack_alert.error}` : ""}. Payload preview below.`
                               : "SLACK_WEBHOOK_URL not configured; simulated payload preview (UI-only)."}
                           </p>
-                          <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-slate-800 bg-slate-950/80 p-2 text-[10px] leading-relaxed text-slate-300 whitespace-pre-wrap break-words">
+                          <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-emerald-500/15 bg-[#06140f]/85 p-2 text-[10px] leading-relaxed text-emerald-100/75 whitespace-pre-wrap break-words">
 {JSON.stringify(a.slack_alert?.payload ?? { note: "No Slack payload captured for this approval yet." }, null, 2)}
                           </pre>
                         </div>
@@ -275,7 +275,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-100/75">
                 <ClipboardList className="w-3.5 h-3.5" />
                 Execution Trace & Cost
               </h2>
@@ -295,50 +295,50 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
               </button>
               <button
                 onClick={handleExportAudit}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-emerald-500/20 bg-[#0b221a]/90 hover:bg-emerald-950/60 text-emerald-50/90 text-xs font-medium transition-colors shadow-sm"
                 title="Download audit log as JSON"
               >
-                <Download className="w-3.5 h-3.5 text-indigo-300" />
+                <Download className="w-3.5 h-3.5 text-pink-300" />
                 Export Audit JSON
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
-              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
-                <Clock3 className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-emerald-100/75 uppercase tracking-tight mb-2">
+                <Clock3 className="w-3.5 h-3.5 text-emerald-400" />
                 Latest Run Latency
               </div>
-              <div className="text-xl font-mono font-bold text-slate-100">{formatLatency(latestRunLatency)}</div>
-              <div className="text-xs text-slate-400 mt-1">most recent trace</div>
+              <div className="text-xl font-mono font-bold text-emerald-50">{formatLatency(latestRunLatency)}</div>
+              <div className="text-xs text-emerald-200/60 mt-1">most recent trace</div>
             </div>
-            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
-              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
-                <Zap className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-emerald-100/75 uppercase tracking-tight mb-2">
+                <Zap className="w-3.5 h-3.5 text-pink-400" />
                 Session Tokens
               </div>
-              <div className="text-xl font-mono font-bold text-slate-100">{sessionTokens.toLocaleString()}</div>
-              <div className="text-xs text-slate-400 mt-1">prompt + completion</div>
+              <div className="text-xl font-mono font-bold text-emerald-50">{sessionTokens.toLocaleString()}</div>
+              <div className="text-xs text-emerald-200/60 mt-1">prompt + completion</div>
             </div>
-            <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 backdrop-blur-md p-3.5 shadow-md">
-              <div className="flex items-center gap-1.5 text-xs text-slate-300 uppercase tracking-tight mb-2">
-                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 backdrop-blur-md p-3.5 shadow-md">
+              <div className="flex items-center gap-1.5 text-xs text-emerald-100/75 uppercase tracking-tight mb-2">
+                <DollarSign className="w-3.5 h-3.5 text-pink-400" />
                 Session Cost ($USD)
               </div>
               <div className="text-xl font-mono font-bold text-emerald-300">${sessionCost.toFixed(4)}</div>
-              <div className="text-xs text-slate-400 mt-1">estimated</div>
+              <div className="text-xs text-emerald-200/60 mt-1">estimated</div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 overflow-hidden shadow-md">
-            <div className="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Audit Log</span>
-              <span className="text-xs text-slate-400">latest 8 runs</span>
+          <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 overflow-hidden shadow-md">
+            <div className="px-3 py-2.5 border-b border-emerald-500/15 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">Audit Log</span>
+              <span className="text-xs text-emerald-200/60">latest 8 runs</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="text-slate-400 uppercase tracking-tight bg-slate-950/50">
+                <thead className="text-emerald-200/60 uppercase tracking-tight bg-emerald-950/40">
                   <tr>
                     <th className="px-3 py-2.5 font-medium">Step</th>
                     <th className="px-3 py-2.5 font-medium">Latency</th>
@@ -349,23 +349,23 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 </thead>
                 <tbody>
                   {latestRuns.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-300">No traces yet</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-emerald-100/75">No traces yet</td></tr>
                   ) : (
                     latestRuns.map((t) => {
                       const label = formatStepName(t.step_name);
                       const totalTokens = (t.prompt_tokens || 0) + (t.completion_tokens || 0);
                       return (
-                        <tr key={t.id} className="border-t border-slate-800/80 hover:bg-slate-800/30 transition-colors">
+                        <tr key={t.id} className="border-t border-emerald-500/15 hover:bg-emerald-950/25 transition-colors">
                           <td className="px-3 py-2.5">
                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold ${stepBadgeClass(label)}`}>
                               {label}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-slate-200 font-mono">{formatLatency(t.latency_ms)}</td>
-                          <td className="px-3 py-2.5 text-slate-300 font-mono">{totalTokens.toLocaleString()}</td>
-                          <td className="px-3 py-2.5 text-slate-300 font-mono">${(t.estimated_cost_usd || 0).toFixed(4)}</td>
+                          <td className="px-3 py-2.5 text-emerald-50/90 font-mono">{formatLatency(t.latency_ms)}</td>
+                          <td className="px-3 py-2.5 text-emerald-100/75 font-mono">{totalTokens.toLocaleString()}</td>
+                          <td className="px-3 py-2.5 text-emerald-100/75 font-mono">${(t.estimated_cost_usd || 0).toFixed(4)}</td>
                           <td className="px-3 py-2.5">
-                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${t.status === "ok" ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" : "bg-slate-800 text-slate-300 border-slate-700"}`}>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${t.status === "ok" ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" : "bg-emerald-950/60 text-emerald-100/75 border-emerald-500/20"}`}>
                               <span className={`w-1.5 h-1.5 rounded-full ${t.status === "ok" ? "bg-emerald-400" : "bg-slate-500"}`} />
                               {t.status || "ok"}
                             </span>
@@ -381,11 +381,15 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         </section>
       </div>
 
-      <div className="p-4 border-t border-slate-800 bg-slate-950/90 text-xs text-slate-400 leading-relaxed">
+      <div className="p-4 border-t border-emerald-500/15 bg-[#06140f]/90 text-xs text-emerald-200/60 leading-relaxed">
         Human-in-the-Loop: sensitive actions (refunds &gt; $500, outbound emails) pause before execution. Approve or reject from this queue.
       </div>
     </div>
   );
 }
+
+
+
+
 
 

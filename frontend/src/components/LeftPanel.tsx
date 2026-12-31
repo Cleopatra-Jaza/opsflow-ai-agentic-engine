@@ -17,10 +17,10 @@ function StatusBadge({ status }: { status: string }) {
       case "processing": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
       case "shipped": return "bg-indigo-500/10 text-indigo-300 border-indigo-500/25";
       case "delivered": return "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
-      case "cancelled": return "bg-slate-700/40 text-slate-300 border-slate-600/40";
+      case "cancelled": return "bg-emerald-900/30 text-emerald-100/75 border-emerald-500/20";
       case "churn_risk": return "bg-amber-500/10 text-amber-300 border-amber-500/25";
       case "suspended": return "bg-rose-500/10 text-rose-300 border-rose-500/30";
-      default: return "bg-slate-800 text-slate-300 border-slate-700";
+      default: return "bg-emerald-950/60 text-emerald-100/75 border-emerald-500/20";
     }
   };
 
@@ -35,14 +35,14 @@ function CrmSkeleton() {
   return (
     <div className="space-y-2 animate-pulse">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-3">
+        <div key={i} className="rounded-lg border border-emerald-500/15 bg-[#0b221a]/65 px-3 py-3">
           <div className="flex items-center gap-3">
-            <div className="w-3.5 h-3.5 rounded bg-slate-800" />
+            <div className="w-3.5 h-3.5 rounded bg-emerald-950/60" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-36 rounded bg-slate-800" />
-              <div className="h-2.5 w-24 rounded bg-slate-800/80" />
+              <div className="h-3 w-36 rounded bg-emerald-950/60" />
+              <div className="h-2.5 w-24 rounded bg-emerald-950/50" />
             </div>
-            <div className="h-5 w-16 rounded bg-slate-800" />
+            <div className="h-5 w-16 rounded bg-emerald-950/60" />
           </div>
         </div>
       ))}
@@ -193,14 +193,14 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       title: "Policy Lookup (RAG + Citations)",
       description: "Ask about SLA credit tiers, refund windows, and HITL rules.",
       message: "What are the SLA uptime credit tiers and refund rules for Enterprise customers? Cite the policy.",
-      icon: <FileText className="w-4 h-4 text-indigo-400" />,
+      icon: <FileText className="w-4 h-4 text-pink-400" />,
     },
     {
       id: "crm-check",
       title: "Low-Risk CRM Check",
       description: "Read-only customer and order lookup.",
       message: "Look up customer Acme Logistics GmbH (lena.fischer@acmelogistics.example) and list their orders, including Order #2001 (Enterprise Annual Renewal (FY2026), $25000.00).",
-      icon: <Search className="w-4 h-4 text-indigo-400" />,
+      icon: <Search className="w-4 h-4 text-emerald-400" />,
     },
     {
       id: "high-risk-refund",
@@ -221,28 +221,28 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   }, [crm, statusFilter]);
 
   return (
-    <aside className="flex flex-col h-full border-r border-slate-800 bg-slate-950/60 backdrop-blur-sm overflow-hidden">
+    <aside className="flex flex-col h-full border-r border-emerald-500/15 bg-[#06140f]/70 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 p-4 shadow-md">
+          <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 p-4 shadow-md">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">2-Step Demo Guide</h2>
-              <span className="text-xs text-slate-400">~60 sec</span>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">2-Step Demo Guide</h2>
+              <span className="text-xs text-emerald-200/60">~60 sec</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className={`rounded-lg border px-3 py-2.5 ${!policyLoaded ? "border-indigo-500/40 bg-indigo-500/10 ring-1 ring-indigo-500/25" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+              <div className={`rounded-lg border px-3 py-2.5 ${!policyLoaded ? "border-emerald-500/40 bg-emerald-500/10 ring-1 ring-emerald-500/25 shadow-[0_0_0_1px_rgba(16,185,129,0.08)]" : "border-emerald-500/30 bg-emerald-500/5"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                  {policyLoaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />}
-                  <span className={policyLoaded ? "text-emerald-300" : "text-indigo-300"}>Step 1</span>
+                  {policyLoaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
+                  <span className={policyLoaded ? "text-emerald-300" : "text-emerald-300"}>Step 1</span>
                 </div>
-                <div className="text-xs text-slate-200 mt-1.5">{policyLoaded ? "Policy Ready" : "Load Policy PDF"}</div>
+                <div className="text-xs text-emerald-50/90 mt-1.5">{policyLoaded ? "Policy Ready" : "Load Policy PDF"}</div>
               </div>
-              <div className={`rounded-lg border px-3 py-2.5 ${policyLoaded ? "border-indigo-500/40 bg-indigo-500/10 ring-1 ring-indigo-500/20" : "border-slate-800 bg-slate-950/50"}`}>
+              <div className={`rounded-lg border px-3 py-2.5 ${policyLoaded ? "border-pink-500/35 bg-pink-500/10 ring-1 ring-pink-500/20" : "border-emerald-500/15 bg-emerald-950/40"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                  <span className={`w-1.5 h-1.5 rounded-full ${policyLoaded ? "bg-indigo-400 animate-pulse" : "bg-slate-600"}`} />
-                  <span className={policyLoaded ? "text-indigo-300" : "text-slate-400"}>Step 2</span>
+                  <span className={`w-1.5 h-1.5 rounded-full ${policyLoaded ? "bg-pink-400 animate-pulse" : "bg-emerald-900"}`} />
+                  <span className={policyLoaded ? "text-pink-300" : "text-emerald-200/60"}>Step 2</span>
                 </div>
-                <div className={`text-xs mt-1.5 ${policyLoaded ? "text-slate-200" : "text-slate-400"}`}>Run Agent Scenario</div>
+                <div className={`text-xs mt-1.5 ${policyLoaded ? "text-emerald-50/90" : "text-emerald-200/60"}`}>Run Agent Scenario</div>
               </div>
             </div>
           </div>
@@ -251,25 +251,25 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <button
               onClick={handleLoadDemo}
               disabled={loading}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 shadow-sm ${!policyLoaded ? "border-indigo-500/45 bg-indigo-500/10 hover:bg-indigo-500/15 text-slate-100 ring-1 ring-indigo-500/30" : "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 text-slate-200"}`}
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 shadow-sm ${!policyLoaded ? "border-emerald-400/45 bg-emerald-500/12 hover:bg-emerald-500/18 text-emerald-50 ring-1 ring-emerald-400/25 shadow-[0_8px_24px_rgba(16,185,129,0.10)]" : "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-50/90"}`}
             >
               <span className="flex items-center gap-2.5">
-                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-indigo-400" />}
+                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-emerald-400" />}
                 <span className="font-medium">{policyLoaded ? "Policy Loaded" : "1-Click Load Policy PDF"}</span>
               </span>
               {loading ? (
-                <span className="text-xs text-slate-300 animate-pulse">Loading...</span>
+                <span className="text-xs text-emerald-100/75 animate-pulse">Loading...</span>
               ) : (
-                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-indigo-300"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
+                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-emerald-300"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
               )}
             </button>
 
-            <label className="flex items-center justify-between px-3.5 py-3 rounded-lg border border-slate-700/80 bg-slate-900/70 hover:bg-slate-800/80 text-sm text-slate-200 cursor-pointer transition-colors shadow-sm">
+            <label className="flex items-center justify-between px-3.5 py-3 rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 hover:bg-emerald-950/50 text-sm text-emerald-50/90 cursor-pointer transition-colors shadow-sm">
               <span className="flex items-center gap-2.5">
-                <Upload className="w-4 h-4 text-slate-400" />
+                <Upload className="w-4 h-4 text-emerald-200/60" />
                 <span>Drag &amp; Drop PDF</span>
               </span>
-              <span className="text-xs text-slate-400">.pdf</span>
+              <span className="text-xs text-emerald-200/60">.pdf</span>
               <input type="file" accept=".pdf" className="sr-only" onChange={handleFileUpload} />
             </label>
 
@@ -288,7 +288,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                     </div>
                     {policyLoaded && <span className="text-xs text-emerald-300/90">{showPolicyPreview ? "Hide sections" : "View sections"}</span>}
                   </div>
-                  <div className="text-slate-300 mt-1 flex items-center justify-between gap-2">
+                  <div className="text-emerald-100/75 mt-1 flex items-center justify-between gap-2">
                     <span>{uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}</span>
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${uploadProgress.status === "processing" ? "border-amber-400/30 bg-amber-500/10 text-amber-200" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "border-rose-400/30 bg-rose-500/10 text-rose-200" : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${uploadProgress.status === "processing" ? "bg-amber-300 animate-pulse" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "bg-rose-300" : "bg-emerald-300"}`} />
@@ -298,13 +298,13 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 </button>
                 {policyLoaded && showPolicyPreview && (
                   <div className="px-3 pb-3 pt-1 border-t border-emerald-500/15 space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-300">Indexed policy sections</div>
+                    <div className="text-xs font-semibold uppercase tracking-wide text-emerald-100/75">Indexed policy sections</div>
                     {POLICY_SECTIONS.map((s) => (
                       <div key={s.title} className="flex items-start gap-2 text-xs">
                         <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-400 shrink-0" />
                         <div>
-                          <span className="text-slate-100 font-medium">{s.title}:</span>{" "}
-                          <span className="text-slate-300">{s.detail}</span>
+                          <span className="text-emerald-50 font-medium">{s.title}:</span>{" "}
+                          <span className="text-emerald-100/75">{s.detail}</span>
                         </div>
                       </div>
                     ))}
@@ -314,9 +314,9 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-800">
+          <div className="pt-4 border-t border-emerald-500/15">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">1-Click Demo Scenarios</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-100/75">1-Click Demo Scenarios</h3>
               {policyLoaded && <span className="text-xs font-medium text-emerald-300">Step 2 ready</span>}
             </div>
             <div className="space-y-2">
@@ -324,16 +324,16 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 <button
                   key={s.id}
                   onClick={() => onSendMessage(s.message)}
-                  className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-lg border bg-slate-900/90 hover:bg-slate-800 text-sm text-slate-200 transition-all text-left shadow-sm ${policyLoaded ? "border-slate-700/80 hover:border-indigo-500/35" : "border-slate-800"}`}
+                  className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-lg border bg-[#0b221a]/90 hover:bg-emerald-950/60 text-sm text-emerald-50/90 transition-all text-left shadow-sm ${policyLoaded ? "border-emerald-500/20 hover:border-pink-500/35 hover:shadow-[0_0_0_1px_rgba(236,72,153,0.12)]" : "border-emerald-500/15"}`}
                 >
-                  <span className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 bg-slate-950 border border-slate-800">
+                  <span className="w-9 h-9 rounded-md flex items-center justify-center shrink-0 bg-[#06140f] border border-emerald-500/15">
                     {s.icon}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate text-slate-100">{s.title}</div>
-                    <div className="text-xs text-slate-300 truncate mt-1">{s.description}</div>
+                    <div className="font-medium truncate text-emerald-50">{s.title}</div>
+                    <div className="text-xs text-emerald-100/75 truncate mt-1">{s.description}</div>
                   </div>
-                  <Play className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 shrink-0" />
+                  <Play className="w-3.5 h-3.5 text-emerald-200/45 group-hover:text-pink-300 shrink-0" />
                 </button>
               ))}
             </div>
@@ -342,7 +342,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-100/75">
               <Database className="w-3.5 h-3.5" />
               Live CRM
             </h2>
@@ -350,25 +350,25 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-700 bg-slate-900 text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-emerald-500/20 bg-[#0b221a] text-emerald-50/90 focus:outline-none focus:ring-1 focus:ring-pink-500/40"
                 aria-label="Filter CRM by status"
               >
-                <option value="all" className="bg-slate-900 text-slate-200">All statuses</option>
-                <option value="active" className="bg-slate-900 text-slate-200">active</option>
-                <option value="churn_risk" className="bg-slate-900 text-slate-200">churn_risk</option>
-                <option value="suspended" className="bg-slate-900 text-slate-200">suspended</option>
-                <option value="completed" className="bg-slate-900 text-slate-200">completed</option>
-                <option value="pending" className="bg-slate-900 text-slate-200">pending</option>
-                <option value="processing" className="bg-slate-900 text-slate-200">processing</option>
-                <option value="shipped" className="bg-slate-900 text-slate-200">shipped</option>
-                <option value="delivered" className="bg-slate-900 text-slate-200">delivered</option>
-                <option value="cancelled" className="bg-slate-900 text-slate-200">cancelled</option>
-                <option value="refunded" className="bg-slate-900 text-slate-200">refunded</option>
+                <option value="all" className="bg-[#0b221a] text-emerald-50/90">All statuses</option>
+                <option value="active" className="bg-[#0b221a] text-emerald-50/90">active</option>
+                <option value="churn_risk" className="bg-[#0b221a] text-emerald-50/90">churn_risk</option>
+                <option value="suspended" className="bg-[#0b221a] text-emerald-50/90">suspended</option>
+                <option value="completed" className="bg-[#0b221a] text-emerald-50/90">completed</option>
+                <option value="pending" className="bg-[#0b221a] text-emerald-50/90">pending</option>
+                <option value="processing" className="bg-[#0b221a] text-emerald-50/90">processing</option>
+                <option value="shipped" className="bg-[#0b221a] text-emerald-50/90">shipped</option>
+                <option value="delivered" className="bg-[#0b221a] text-emerald-50/90">delivered</option>
+                <option value="cancelled" className="bg-[#0b221a] text-emerald-50/90">cancelled</option>
+                <option value="refunded" className="bg-[#0b221a] text-emerald-50/90">refunded</option>
               </select>
               <button
                 onClick={() => { void fetchCrm(true); }}
                 disabled={refreshingCrm}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-emerald-500/20 bg-[#0b221a] text-emerald-50/90 hover:bg-emerald-950/60 disabled:opacity-50 transition-colors"
                 title="Refresh CRM data"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshingCrm ? "animate-spin" : ""}`} />
@@ -395,35 +395,35 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "â€”";
                 const expanded = expandedCustomers.has(c.id);
                 return (
-                  <div key={c.id} className="rounded-lg border border-slate-700/80 bg-slate-900/90 overflow-hidden shadow-sm">
+                  <div key={c.id} className="rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 overflow-hidden shadow-sm">
                     <button
                       onClick={() => toggleCustomer(c.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-slate-800/60 transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-emerald-950/40 transition-colors text-left"
                     >
-                      {expanded ? <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />}
+                      {expanded ? <ChevronDown className="w-4 h-4 text-emerald-200/60 shrink-0" /> : <ChevronRight className="w-4 h-4 text-emerald-200/60 shrink-0" />}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-slate-100 truncate">{c.name}</span>
+                          <span className="text-sm font-medium text-emerald-50 truncate">{c.name}</span>
                           <StatusBadge status={c.tier} />
                         </div>
-                        <div className="text-xs text-slate-400 mt-1">{customerOrders.length} orders Â· latest: {latestStatus.replace("_", " ")}</div>
+                        <div className="text-xs text-emerald-200/60 mt-1">{customerOrders.length} orders Â· latest: {latestStatus.replace("_", " ")}</div>
                       </div>
                       <StatusBadge status={c.account_status} />
                     </button>
                     {expanded && (
-                      <div className="border-t border-slate-800 bg-slate-950/50 px-3 py-2.5 space-y-2">
+                      <div className="border-t border-emerald-500/15 bg-emerald-950/40 px-3 py-2.5 space-y-2">
                         {customerOrders.length === 0 ? (
-                          <div className="text-xs text-slate-400 py-1">No orders.</div>
+                          <div className="text-xs text-emerald-200/60 py-1">No orders.</div>
                         ) : customerOrders.map((o) => (
-                          <div key={o.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-800 bg-slate-900/70 px-3 py-2.5">
+                          <div key={o.id} className="flex items-center justify-between gap-3 rounded-md border border-emerald-500/15 bg-[#0b221a]/75 px-3 py-2.5">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-mono text-slate-400">#{o.id}</span>
-                                <span className="text-xs text-slate-200 truncate">{o.product_name}</span>
+                                <span className="text-xs font-mono text-emerald-200/60">#{o.id}</span>
+                                <span className="text-xs text-emerald-50/90 truncate">{o.product_name}</span>
                               </div>
-                              <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-400">
-                                <span className="font-mono text-slate-200">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                <span className={o.refund_eligible ? "text-emerald-300" : "text-slate-400"}>
+                              <div className="mt-1.5 flex items-center gap-2 text-xs text-emerald-200/60">
+                                <span className="font-mono text-emerald-50/90">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className={o.refund_eligible ? "text-emerald-300" : "text-emerald-200/60"}>
                                   {o.refund_eligible ? "refund eligible" : "not eligible"}
                                 </span>
                               </div>
@@ -437,13 +437,13 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 );
               })}
               {filteredCustomers.length === 0 && (
-                <div className="py-8 text-center text-slate-300 text-sm border border-dashed border-slate-800 rounded-lg bg-slate-900/40">No customers match this filter.</div>
+                <div className="py-8 text-center text-emerald-100/75 text-sm border border-dashed border-emerald-500/15 rounded-lg bg-[#0b221a]/50">No customers match this filter.</div>
               )}
             </div>
           )}
 
           {crm && (
-            <div className="p-3 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs text-slate-300 shadow-sm">
+            <div className="p-3 rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 text-xs text-emerald-100/75 shadow-sm">
               <div className="flex justify-between">
                 <span>{crm.customers.length} customers</span>
                 <span>{crm.orders.length} orders</span>
@@ -453,12 +453,14 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
         </section>
       </div>
 
-      <div className="p-4 border-t border-slate-800 bg-slate-950/90 text-xs text-slate-400 leading-relaxed">
+      <div className="p-4 border-t border-emerald-500/15 bg-[#06140f]/90 text-xs text-emerald-200/60 leading-relaxed">
         Demo CRM seeded with 5 enterprise B2B customers and 8 orders. Expand a customer row to watch order status changes (e.g. <span className="text-rose-300 font-medium">REFUNDED</span>) after approval.
       </div>
     </aside>
   );
 }
+
+
 
 
 

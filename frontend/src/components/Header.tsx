@@ -13,7 +13,7 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const label = allOk ? "System Healthy" : allOffline ? "System Offline" : "System Degraded";
   const dot = allOk ? "bg-emerald-400" : allOffline ? "bg-rose-400" : "bg-amber-400";
   const cls = allOk
-    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
     : allOffline
     ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
     : "border-amber-500/25 bg-amber-500/10 text-amber-300";
@@ -33,15 +33,15 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/90 p-1 shadow-sm">
-      <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-slate-400">
+    <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 p-1 shadow-sm">
+      <div className="hidden md:flex items-center gap-1.5 px-2 text-xs text-emerald-200/60">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
       </div>
       <button
         type="button"
         onClick={() => onChange("agent")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "agent" ? "bg-slate-700 text-slate-100 border border-slate-600" : "text-slate-400 hover:text-slate-200"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "agent" ? "bg-slate-700 text-emerald-50 border border-emerald-500/25" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
         aria-pressed={role === "agent"}
         title="Can chat and trigger workflows; cannot approve sensitive actions"
       >
@@ -50,7 +50,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("admin")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-indigo-500/20 text-indigo-200 border border-indigo-500/30" : "text-slate-400 hover:text-slate-200"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${role === "admin" ? "bg-gradient-to-r from-pink-500/25 to-fuchsia-500/20 text-pink-100 border border-pink-400/40 shadow-[0_0_0_1px_rgba(236,72,153,0.15)]" : "text-emerald-200/60 hover:text-emerald-50/90"}`}
         aria-pressed={role === "admin"}
         title="Can approve/reject HITL sensitive actions"
       >
@@ -157,64 +157,64 @@ export default function Header() {
 
   if (loading && !health) {
     return (
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#06140f]/90 backdrop-blur-md">
         <div className="flex items-center justify-between px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <Activity className="w-5 h-5 text-indigo-400" />
+            <div className="w-9 h-9 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shadow-[0_0_20px_rgba(236,72,153,0.12)]">
+              <Activity className="w-5 h-5 text-pink-400 drop-shadow-[0_0_10px_rgba(236,72,153,0.45)]" />
             </div>
             <div>
-              <span className="font-semibold text-slate-100 tracking-tight">OpsFlow AI</span>
-              <div className="text-xs text-slate-400">Enterprise Agentic Operations</div>
+              <span className="font-semibold text-emerald-50 tracking-tight">OpsFlow AI</span>
+              <div className="text-xs text-emerald-200/60">Enterprise Agentic Operations</div>
             </div>
           </div>
-          <span className="text-xs text-slate-400 animate-pulse">Connecting to services&hellip;</span>
+          <span className="text-xs text-emerald-200/60 animate-pulse">Connecting to services&hellip;</span>
         </div>
       </header>
     );
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#06140f]/90 backdrop-blur-md">
       <div className="flex items-center justify-between px-6 py-3.5 gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shadow-sm shrink-0">
-            <Activity className="w-5 h-5 text-indigo-400" />
+          <div className="w-9 h-9 rounded-lg bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shadow-[0_0_24px_rgba(236,72,153,0.16)] shrink-0">
+            <Activity className="w-5 h-5 text-pink-400 drop-shadow-[0_0_10px_rgba(236,72,153,0.45)]" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="font-bold text-lg text-slate-100 tracking-tight">OpsFlow AI</span>
-              <span className="text-xs font-semibold bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-500/20">Agentic Engine</span>
+              <span className="font-bold text-lg text-emerald-50 tracking-tight">OpsFlow AI</span>
+              <span className="text-xs font-semibold bg-pink-500/10 text-pink-300 px-2 py-0.5 rounded-md border border-pink-500/30 shadow-[0_0_18px_rgba(236,72,153,0.12)]">Agentic Engine</span>
             </div>
-            <div className="text-xs text-slate-400 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
+            <div className="text-xs text-emerald-200/60 mt-0.5 truncate">Policy-grounded operations with human approval controls</div>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap justify-end">
           <SystemHealthBadge health={health} />
 
-          <div className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            <span className="hidden md:inline text-xs text-slate-400">Tenant</span>
+          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 px-2.5 py-1.5 shadow-sm">
+            <Building2 className="w-3.5 h-3.5 text-emerald-200/60" />
+            <span className="hidden md:inline text-xs text-emerald-200/60">Tenant</span>
             <select
               value={tenantId}
               onChange={(e) => handleTenantChange(e.target.value as TenantId)}
-              className="bg-transparent text-xs text-slate-200 outline-none cursor-pointer"
+              className="bg-transparent text-xs text-emerald-50/90 outline-none cursor-pointer"
               aria-label="Tenant selector"
               title="Select tenant context (sends X-Tenant-ID)"
             >
               {TENANT_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">{t.label}</option>
+                <option key={t.id} value={t.id} className="bg-[#0b221a] text-emerald-50/90">{t.label}</option>
               ))}
             </select>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm">
-            <span className="text-[11px] text-slate-400 whitespace-nowrap">AI Spend</span>
+          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 px-2.5 py-1.5 shadow-sm">
+            <span className="text-[11px] text-emerald-200/60 whitespace-nowrap">AI Spend</span>
             <span className={`font-mono text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
               ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
             </span>
-            <div className="h-1.5 w-14 rounded-full bg-slate-800 overflow-hidden" title="Monthly tenant AI spend">
+            <div className="h-1.5 w-14 rounded-full bg-emerald-950/60 overflow-hidden" title="Monthly tenant AI spend">
               <div
                 className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
                 style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
@@ -226,7 +226,7 @@ export default function Header() {
               step="0.5"
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
-              className="w-14 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-200 outline-none"
+              className="w-14 rounded border border-emerald-500/20 bg-[#06140f] px-1.5 py-1 text-[11px] text-emerald-50/90 outline-none"
               title="Monthly budget cap (USD)"
               aria-label="Monthly budget cap USD"
             />
@@ -234,7 +234,7 @@ export default function Header() {
               type="button"
               onClick={() => { void handleBudgetSave(); }}
               disabled={budgetSaving}
-              className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/20 disabled:opacity-50"
+              className="rounded border border-pink-500/30 bg-pink-500/10 px-2 py-1 text-[11px] text-pink-200 hover:bg-pink-500/20 disabled:opacity-50"
               title="Update tenant budget cap"
             >
               {budgetSaving ? "..." : "Set"}
@@ -243,7 +243,7 @@ export default function Header() {
 
           <RoleSwitcher role={role} onChange={handleRoleChange} />
 
-          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
+          <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-emerald-500/20 bg-[#0b221a] text-emerald-100/75"}`}>
             <Shield className="w-3.5 h-3.5" />
             <span>{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
           </div>
@@ -251,7 +251,7 @@ export default function Header() {
           <button
             onClick={handleReset}
             disabled={resetLoading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-emerald-500/20 bg-[#0b221a]/90 hover:bg-emerald-950/60 text-emerald-50/90 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />
             {resetLoading ? "Resetting..." : "Reset Demo State"}
@@ -261,3 +261,5 @@ export default function Header() {
     </header>
   );
 }
+
+

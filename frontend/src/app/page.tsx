@@ -64,7 +64,7 @@ export default function Page() {
   const canApprove = role === "admin";
 
   return (
-    <div className="flex flex-col h-full bg-slate-950">
+    <div className="flex flex-col h-full bg-[#06140f]">
       <Header />
 
       <main className="flex-1 overflow-hidden flex">
@@ -83,34 +83,34 @@ export default function Page() {
       {pendingApproval && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setPendingApproval(null)} />
-          <div className="relative w-full max-w-md bg-slate-900 border border-amber-500/30 rounded-xl shadow-2xl ring-1 ring-amber-500/20">
-            <div className="p-4 border-b border-slate-800">
+          <div className="relative w-full max-w-md bg-[#0b221a] border border-pink-500/25 rounded-xl shadow-2xl ring-1 ring-pink-500/15">
+            <div className="p-4 border-b border-emerald-500/15">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-semibold text-amber-300">Human Approval Required</h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-300">HIGH RISK</span>
+                <h3 className="font-semibold text-pink-300">Human Approval Required</h3>
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-pink-300">HIGH RISK</span>
               </div>
-              <p className="text-xs text-slate-400 mt-1 font-mono">{pendingApproval.toolName}</p>
+              <p className="text-xs text-emerald-200/60 mt-1 font-mono">{pendingApproval.toolName}</p>
             </div>
             <div className="p-4 space-y-3">
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-emerald-100/75">
                 Sensitive action paused by HITL safety gate. Review parameters before execution.
               </div>
               {!canApprove && (
-                <div className="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-300">
+                <div className="rounded-md border border-emerald-500/20 bg-[#06140f]/75 px-3 py-2 text-xs text-emerald-100/75">
                   Support Agent role cannot approve or reject sensitive actions. Switch to Finance Admin in the top navbar.
                 </div>
               )}
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5">
+              <div className="rounded-lg border border-emerald-500/15 bg-[#06140f]/75 p-3 space-y-1.5">
                 {Object.entries(pendingApproval.toolArgs).map(([k, v]) => (
                   <div key={k} className="flex items-start gap-2 text-xs">
-                    <span className="text-slate-400 min-w-[90px] shrink-0">{k}</span>
-                    <span className="text-slate-200 font-mono break-all">{typeof v === "string" ? v : JSON.stringify(v)}</span>
+                    <span className="text-emerald-200/60 min-w-[90px] shrink-0">{k}</span>
+                    <span className="text-emerald-50/90 font-mono break-all">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                   </div>
                 ))}
-                {Object.keys(pendingApproval.toolArgs).length === 0 && <div className="text-xs text-slate-400">No parameters.</div>}
+                {Object.keys(pendingApproval.toolArgs).length === 0 && <div className="text-xs text-emerald-200/60">No parameters.</div>}
               </div>
             </div>
-            <div className="px-4 py-3 border-t border-slate-800 flex gap-2">
+            <div className="px-4 py-3 border-t border-emerald-500/15 flex gap-2">
               <button
                 onClick={() => { queueApproval(pendingApproval.threadId, false, "Rejected via dashboard modal"); }}
                 disabled={!canApprove}
@@ -123,7 +123,7 @@ export default function Page() {
                 onClick={() => { queueApproval(pendingApproval.threadId, true, "Approved via dashboard modal"); }}
                 disabled={!canApprove}
                 title={!canApprove ? "Finance Admin role required to approve" : "Approve and execute this action"}
-                className="flex-1 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-3 py-2 rounded-lg border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_20px_rgba(236,72,153,0.2)]"
               >
                 Approve &amp; Execute
               </button>
@@ -145,3 +145,5 @@ export default function Page() {
     </div>
   );
 }
+
+

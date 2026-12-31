@@ -1,51 +1,51 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 15 23 42;
-    --foreground: 241 245 249;
-    --card: 30 41 59;
-    --card-foreground: 241 245 249;
-    --popover: 15 23 42;
-    --popover-foreground: 241 245 249;
-    --primary: 99 102 241;
-    --primary-foreground: 255 255 255;
-    --secondary: 51 65 85;
-    --secondary-foreground: 241 245 249;
-    --muted: 51 65 85;
-    --muted-foreground: 203 213 225;
-    --accent: 51 65 85;
-    --accent-foreground: 241 245 249;
+    --background: 6 20 15;
+    --foreground: 236 253 245;
+    --card: 11 34 26;
+    --card-foreground: 236 253 245;
+    --popover: 6 20 15;
+    --popover-foreground: 236 253 245;
+    --primary: 16 185 129;
+    --primary-foreground: 2 44 34;
+    --secondary: 19 52 40;
+    --secondary-foreground: 236 253 245;
+    --muted: 19 52 40;
+    --muted-foreground: 167 243 208;
+    --accent: 236 72 153;
+    --accent-foreground: 255 255 255;
     --destructive: 251 113 133;
     --destructive-foreground: 255 255 255;
-    --border: 51 65 85;
-    --input: 51 65 85;
-    --ring: 99 102 241;
-    --radius: 0.5rem;
+    --border: 16 185 129;
+    --input: 19 52 40;
+    --ring: 236 72 153;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 15 23 42;
-    --foreground: 241 245 249;
-    --card: 30 41 59;
-    --card-foreground: 241 245 249;
-    --popover: 15 23 42;
-    --popover-foreground: 241 245 249;
-    --primary: 99 102 241;
-    --primary-foreground: 255 255 255;
-    --secondary: 51 65 85;
-    --secondary-foreground: 241 245 249;
-    --muted: 51 65 85;
-    --muted-foreground: 203 213 225;
-    --accent: 51 65 85;
-    --accent-foreground: 241 245 249;
+    --background: 6 20 15;
+    --foreground: 236 253 245;
+    --card: 11 34 26;
+    --card-foreground: 236 253 245;
+    --popover: 6 20 15;
+    --popover-foreground: 236 253 245;
+    --primary: 16 185 129;
+    --primary-foreground: 2 44 34;
+    --secondary: 19 52 40;
+    --secondary-foreground: 236 253 245;
+    --muted: 19 52 40;
+    --muted-foreground: 167 243 208;
+    --accent: 236 72 153;
+    --accent-foreground: 255 255 255;
     --destructive: 251 113 133;
     --destructive-foreground: 255 255 255;
-    --border: 51 65 85;
-    --input: 51 65 85;
-    --ring: 99 102 241;
+    --border: 16 185 129;
+    --input: 19 52 40;
+    --ring: 236 72 153;
   }
 }
 
@@ -56,11 +56,29 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 0;
+    background-color: #06140f;
+    background-image:
+      radial-gradient(1200px 500px at 15% -10%, rgba(16, 185, 129, 0.16), transparent 60%),
+      radial-gradient(900px 420px at 90% 0%, rgba(236, 72, 153, 0.12), transparent 55%),
+      linear-gradient(180deg, #06140f 0%, #071a14 100%);
   }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  ::selection {
+    background: rgba(236, 72, 153, 0.28);
+    color: #ecfdf5;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(6, 20, 15, 0.8);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(16, 185, 129, 0.25);
+    border-radius: 999px;
+    border: 2px solid rgba(6, 20, 15, 0.8);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(236, 72, 153, 0.35);
   }
 }
