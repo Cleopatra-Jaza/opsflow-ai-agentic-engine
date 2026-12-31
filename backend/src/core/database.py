@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from src.core.config import get_settings
-from src.core.models import AuditLog, Base, Customer, DocumentChunk, DocumentIngestion, Order
+from src.core.models import AuditLog, Base, Customer, DocumentChunk, DocumentIngestion, Order, TenantBudget
 
 settings = get_settings()
 
@@ -142,9 +142,12 @@ __all__ = [
     "DocumentChunk",
     "DocumentIngestion",
     "AuditLog",
+    "TenantBudget",
     "get_db_session",
     "init_models",
     "dispose_engine",
 ]
+
+
 
 

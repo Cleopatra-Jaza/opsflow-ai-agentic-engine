@@ -20,11 +20,12 @@ from src.agent.graph import get_graph
 from src.agent.guardrails import ensure_safe_text
 from src.agent.pii_guard import redact_pii
 from src.agent.tools import SENSITIVE_TOOL_NAMES
+from src.core.budget import get_tenant_budget_status
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
 from src.core.observability import calculate_token_cost_usd
 from src.core.redis_client import get_redis
-from src.core.security import get_user_role, require_admin
+from src.core.security import get_current_tenant_id, get_tenant_id, get_user_role, require_admin
 
 logger = get_logger(__name__)
 
@@ -247,9 +248,11 @@ async def _record_trace(
     metadata: dict[str, Any] | None,
 ) -> None:
     try:
+        tenant_id = get_current_tenant_id()
         async with AsyncSessionLocal() as session:
             session.add(
                 AuditLog(
+                    tenant_id=tenant_id,
                     thread_id=thread_id,
                     step_name=step_name,
                     latency_ms=latency_ms,
@@ -266,7 +269,11 @@ async def _record_trace(
 
 
 @router.post("/stream")
-async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_role)) -> StreamingResponse:
+async def stream_agent(
+    request: StreamRequest,
+    _role: str = Depends(get_user_role),
+    tenant_id: str = Depends(get_tenant_id),
+) -> StreamingResponse:
     """Stream agent execution as SSE events."""
     thread_id = request.thread_id or str(uuid.uuid4())
     _register_thread(thread_id)
@@ -274,8 +281,21 @@ async def stream_agent(request: StreamRequest, _role: str = Depends(get_user_rol
     message = request.message.strip()
     try:
         ensure_safe_text(message, source="user_message")
+
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    async with AsyncSessionLocal() as session:
+        budget = await get_tenant_budget_status(session, tenant_id)
+    if budget.exceeded:
+        raise HTTPException(
+            status_code=402,
+            detail="Tenant monthly AI budget exceeded",
+            headers={
+                "X-Budget-Limit-USD": f"{budget.monthly_budget_usd:.4f}",
+                "X-Budget-Spend-USD": f"{budget.month_to_date_spend_usd:.4f}",
+            },
+        )
 
     pii = redact_pii(message)
     safe_message = pii.text
@@ -438,7 +458,11 @@ async def list_approvals() -> dict[str, Any]:
 
 
 @router.post("/approve")
-async def approve_action(request: ApproveRequest, _role: str = Depends(require_admin)) -> StreamingResponse:
+async def approve_action(
+    request: ApproveRequest,
+    _role: str = Depends(require_admin),
+    tenant_id: str = Depends(get_tenant_id),
+) -> StreamingResponse:
     """Approve or reject a paused sensitive action and resume the graph (SSE)."""
     graph = get_graph()
     thread_id = request.thread_id
@@ -448,6 +472,19 @@ async def approve_action(request: ApproveRequest, _role: str = Depends(require_a
         raise HTTPException(status_code=404, detail="No paused agent run found for this thread_id.")
     if "sensitive_tools" not in list(state.next):
         raise HTTPException(status_code=409, detail="Thread is not paused for sensitive tool approval.")
+
+    if request.approved:
+        async with AsyncSessionLocal() as session:
+            budget = await get_tenant_budget_status(session, tenant_id)
+        if budget.exceeded:
+            raise HTTPException(
+                status_code=402,
+                detail="Tenant monthly AI budget exceeded",
+                headers={
+                    "X-Budget-Limit-USD": f"{budget.monthly_budget_usd:.4f}",
+                    "X-Budget-Spend-USD": f"{budget.month_to_date_spend_usd:.4f}",
+                },
+            )
 
     async def event_generator() -> AsyncIterator[str]:
         try:
@@ -534,5 +571,7 @@ async def get_traces(limit: int = 50) -> dict[str, Any]:
             for row in rows
         ],
     }
+
+
 
 

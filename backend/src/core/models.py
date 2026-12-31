@@ -138,5 +138,16 @@ class DocumentIngestion(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
-__all__ = ["Base", "Customer", "Order", "DocumentChunk", "AuditLog", "DocumentIngestion"]
+class TenantBudget(Base):
+    """Per-tenant monthly AI spend budget (FinOps circuit breaker)."""
+
+    __tablename__ = "tenant_budgets"
+
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    monthly_budget_usd: Mapped[float] = mapped_column(Float, nullable=False, default=10.0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+__all__ = ["Base", "Customer", "Order", "DocumentChunk", "AuditLog", "DocumentIngestion", "TenantBudget"]
+
 

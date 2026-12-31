@@ -2,7 +2,7 @@
 
 import { Activity, Building2, CheckCircle2, Clock, Database, RotateCcw, Shield, UserCircle2, Wifi } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getHealth, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantId, type UserRole } from "@/lib/api";
+import { getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
 type HealthStatusVariant = "ok" | "error" | "degraded" | "unknown";
 
@@ -63,6 +63,9 @@ export default function Header() {
   const [resetLoading, setResetLoading] = useState(false);
   const [role, setRole] = useState<UserRole>("admin");
   const [tenantId, setTenantIdState] = useState<TenantId>("default-org");
+  const [budget, setBudget] = useState<TenantBudgetStatus | null>(null);
+  const [budgetInput, setBudgetInput] = useState("10");
+  const [budgetSaving, setBudgetSaving] = useState(false);
 
   useEffect(() => {
     setRole(getUserRole());
@@ -102,6 +105,19 @@ export default function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadBudget = async () => {
+      const b = await getTenantBudget();
+      if (cancelled) return;
+      setBudget(b);
+      if (b) setBudgetInput(String(b.monthly_budget_usd));
+    };
+    void loadBudget();
+    const interval = setInterval(loadBudget, 5000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [tenantId]);
+
   const handleReset = async () => {
     setResetLoading(true);
     try {
@@ -122,6 +138,18 @@ export default function Header() {
   const handleTenantChange = (next: TenantId) => {
     setTenantId(next);
     setTenantIdState(next);
+  };
+
+  const handleBudgetSave = async () => {
+    const value = Number(budgetInput);
+    if (!Number.isFinite(value) || value < 0) return;
+    setBudgetSaving(true);
+    try {
+      const updated = await setTenantBudget(value);
+      if (updated) setBudget(updated);
+    } finally {
+      setBudgetSaving(false);
+    }
   };
 
   if (loading && !health) {
@@ -185,6 +213,41 @@ export default function Header() {
               ))}
             </select>
           </div>
+
+          <div className="hidden lg:flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm min-w-[260px]">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                <span className="truncate">Tenant AI Spend</span>
+                <span className={`font-mono ${budget?.exceeded ? "text-rose-300" : "text-emerald-300"}`}>
+                  ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(4)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(2)}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-emerald-400"}`}
+                  style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
+                />
+              </div>
+            </div>
+            <input
+              type="number"
+              min="0"
+              step="0.5"
+              value={budgetInput}
+              onChange={(e) => setBudgetInput(e.target.value)}
+              className="w-16 rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-200 outline-none"
+              title="Monthly budget cap (USD)"
+            />
+            <button
+              type="button"
+              onClick={() => { void handleBudgetSave(); }}
+              disabled={budgetSaving}
+              className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/20 disabled:opacity-50"
+              title="Update tenant budget cap"
+            >
+              {budgetSaving ? "..." : "Set"}
+            </button>
+          </div>
           <RoleSwitcher role={role} onChange={handleRoleChange} />
           <div className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
             <Shield className="w-3.5 h-3.5" />
@@ -203,4 +266,9 @@ export default function Header() {
     </header>
   );
 }
+
+
+
+
+
 
