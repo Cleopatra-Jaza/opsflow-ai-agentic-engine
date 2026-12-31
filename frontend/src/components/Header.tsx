@@ -1,8 +1,8 @@
 ﻿"use client";
 
-import { Activity, CheckCircle2, Clock, Database, RotateCcw, Shield, UserCircle2, Wifi } from "lucide-react";
+import { Activity, Building2, CheckCircle2, Clock, Database, RotateCcw, Shield, UserCircle2, Wifi } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getHealth, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setUserRole, type UserRole } from "@/lib/api";
+import { getHealth, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantId, type UserRole } from "@/lib/api";
 
 type HealthStatusVariant = "ok" | "error" | "degraded" | "unknown";
 
@@ -62,16 +62,27 @@ export default function Header() {
   const [loading, setLoading] = useState(true);
   const [resetLoading, setResetLoading] = useState(false);
   const [role, setRole] = useState<UserRole>("admin");
+  const [tenantId, setTenantIdState] = useState<TenantId>("default-org");
 
   useEffect(() => {
     setRole(getUserRole());
+    setTenantIdState(getTenantId());
     const onRole = (e: Event) => {
       const detail = (e as CustomEvent<UserRole>).detail;
       if (detail === "agent" || detail === "admin") setRole(detail);
       else setRole(getUserRole());
     };
+    const onTenant = (e: Event) => {
+      const detail = (e as CustomEvent<TenantId>).detail;
+      if (detail === "default-org" || detail === "acme-corp" || detail === "globex-inc") setTenantIdState(detail);
+      else setTenantIdState(getTenantId());
+    };
     window.addEventListener(ROLE_EVENT, onRole as EventListener);
-    return () => window.removeEventListener(ROLE_EVENT, onRole as EventListener);
+    window.addEventListener(TENANT_EVENT, onTenant as EventListener);
+    return () => {
+      window.removeEventListener(ROLE_EVENT, onRole as EventListener);
+      window.removeEventListener(TENANT_EVENT, onTenant as EventListener);
+    };
   }, []);
 
   useEffect(() => {
@@ -106,6 +117,11 @@ export default function Header() {
   const handleRoleChange = (next: UserRole) => {
     setUserRole(next);
     setRole(next);
+  };
+
+  const handleTenantChange = (next: TenantId) => {
+    setTenantId(next);
+    setTenantIdState(next);
   };
 
   if (loading && !health) {
@@ -154,6 +170,21 @@ export default function Header() {
             <HealthBadge service="Redis" status={health?.redis ?? "unknown"} />
           </div>
           <div className="hidden xl:block w-px h-6 bg-slate-800 mx-1" />
+          <div className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 shadow-sm">
+            <Building2 className="w-3.5 h-3.5 text-slate-400" />
+            <span className="hidden md:inline text-xs text-slate-400">Tenant</span>
+            <select
+              value={tenantId}
+              onChange={(e) => handleTenantChange(e.target.value as TenantId)}
+              className="bg-transparent text-xs text-slate-200 outline-none cursor-pointer"
+              aria-label="Tenant selector"
+              title="Select tenant context (sends X-Tenant-ID)"
+            >
+              {TENANT_OPTIONS.map((t) => (
+                <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">{t.label}</option>
+              ))}
+            </select>
+          </div>
           <RoleSwitcher role={role} onChange={handleRoleChange} />
           <div className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs ${role === "admin" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
             <Shield className="w-3.5 h-3.5" />
@@ -172,3 +203,4 @@ export default function Header() {
     </header>
   );
 }
+

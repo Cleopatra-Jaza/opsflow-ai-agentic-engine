@@ -71,6 +71,7 @@ async def hybrid_retrieve(
     session: AsyncSession,
     query: str,
     top_k: int = 12,
+    tenant_id: str | None = None,
 ) -> list[RetrievedChunk]:
     """Retrieve top candidates using vector + lexical search fused by RRF.
 
@@ -78,6 +79,8 @@ async def hybrid_retrieve(
     lexical tsquery stemming does not match (and vice versa).
     """
     settings = get_settings()
+    from src.core.security import DEFAULT_TENANT_ID, get_current_tenant_id
+    resolved_tenant_id = (tenant_id or get_current_tenant_id() or DEFAULT_TENANT_ID).strip() or DEFAULT_TENANT_ID
     embed_kwargs: dict[str, object] = {
         "model": settings.embedding_model,
         "google_api_key": settings.google_api_key,
@@ -100,7 +103,8 @@ async def hybrid_retrieve(
                 1 - (embedding <=> CAST(:query_embedding AS vector)) AS vector_score,
                 ROW_NUMBER() OVER (ORDER BY embedding <=> CAST(:query_embedding AS vector)) AS vrank
             FROM document_chunks
-            WHERE embedding IS NOT NULL
+            WHERE tenant_id = :tenant_id
+              AND embedding IS NOT NULL
             ORDER BY embedding <=> CAST(:query_embedding AS vector)
             LIMIT :limit
         ),
@@ -116,7 +120,8 @@ async def hybrid_retrieve(
                     ORDER BY ts_rank_cd(search_vector, websearch_to_tsquery('english', :query)) DESC NULLS LAST
                 ) AS krank
             FROM document_chunks
-            WHERE search_vector @@ websearch_to_tsquery('english', :query)
+            WHERE tenant_id = :tenant_id
+              AND search_vector @@ websearch_to_tsquery('english', :query)
             ORDER BY bm25_score DESC NULLS LAST
             LIMIT :limit
         )
@@ -143,6 +148,7 @@ async def hybrid_retrieve(
             "query": query,
             "limit": top_k,
             "rrf_k": RRF_K,
+            "tenant_id": resolved_tenant_id,
         },
     )
     rows = [dict(row) for row in result.mappings().all()]
@@ -171,5 +177,8 @@ async def hybrid_retrieve(
         query_length=len(query),
         fused_results=len(results),
         top_k=top_k,
+        tenant_id=resolved_tenant_id,
     )
     return results
+
+

@@ -26,6 +26,7 @@ async def ingest_pdf_document(
     session: AsyncSession,
     file_bytes: bytes,
     filename: str,
+    tenant_id: str | None = None,
 ) -> IngestionResponse:
     """Ingest a PDF into the vector store (idempotent per filename).
 
@@ -37,6 +38,8 @@ async def ingest_pdf_document(
     5. Record latency/usage in AuditLog.
     """
     settings = get_settings()
+    from src.core.security import DEFAULT_TENANT_ID, get_current_tenant_id
+    resolved_tenant_id = (tenant_id or get_current_tenant_id() or DEFAULT_TENANT_ID).strip() or DEFAULT_TENANT_ID
     timer = Timer().start()
 
     chunks = extract_and_chunk_pdf(file_bytes=file_bytes, filename=filename)
@@ -49,8 +52,13 @@ async def ingest_pdf_document(
             source=f"uploaded_pdf:{filename}:page_{chunk.metadata.page_number}:chunk_{chunk.metadata.chunk_index}",
         )
 
-    # Idempotent re-upload: replace previous rows for this filename.
-    await session.execute(delete(DocumentChunk).where(DocumentChunk.filename == filename))
+    # Idempotent re-upload: replace previous rows for this filename within tenant.
+    await session.execute(
+        delete(DocumentChunk).where(
+            DocumentChunk.filename == filename,
+            DocumentChunk.tenant_id == resolved_tenant_id,
+        )
+    )
 
     if not chunks:
         timer.stop()
@@ -79,6 +87,7 @@ async def ingest_pdf_document(
     for chunk, vector in zip(chunks, vectors, strict=True):
         rows.append(
             DocumentChunk(
+                tenant_id=resolved_tenant_id,
                 filename=chunk.metadata.filename,
                 page_number=chunk.metadata.page_number,
                 section_header=chunk.metadata.section_header,
@@ -101,6 +110,7 @@ async def ingest_pdf_document(
         model=settings.embedding_model,
         status="ok",
         note=None,
+        tenant_id=resolved_tenant_id,
     )
 
     logger.info(
@@ -110,6 +120,7 @@ async def ingest_pdf_document(
         total_chunks=len(rows),
         latency_ms=timer.elapsed_ms,
         prompt_tokens=prompt_tokens,
+        tenant_id=resolved_tenant_id,
     )
     return IngestionResponse(
         filename=filename,
@@ -175,10 +186,12 @@ async def _record_audit(
     model: str,
     status: str,
     note: str | None,
+    tenant_id: str,
 ) -> None:
     cost = calculate_token_cost_usd(model, prompt_tokens=prompt_tokens, completion_tokens=0)
     session.add(
         AuditLog(
+            tenant_id=tenant_id,
             thread_id=None,
             step_name="rag.ingest_pdf_document",
             latency_ms=latency_ms,
@@ -195,3 +208,6 @@ async def _record_audit(
         )
     )
     await session.flush()
+
+
+
