@@ -62,6 +62,10 @@ class Settings(BaseSettings):
         default="",
         description="Optional API key. When set, requests must include matching X-API-Key header.",
     )
+    slack_webhook_url: str = Field(
+        default="",
+        description="Optional Slack incoming webhook URL for HITL approval alerts. If empty, alerts are simulated in approval state/UI.",
+    )
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"],
         description="Allowed CORS origins for the frontend.",
@@ -81,3 +85,4 @@ def get_settings() -> Settings:
     if settings.google_api_key:
         os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key)
     return settings
+

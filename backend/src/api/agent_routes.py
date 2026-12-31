@@ -187,6 +187,9 @@ async def _stream_graph(
                 for call in (last_ai.tool_calls or []):
                     if call.get("name") in SENSITIVE_TOOL_NAMES:
                         pending_calls.append(call)
+
+            tenant_id = get_current_tenant_id()
+            slack_alert = await notify_hitl_slack(tenant_id=tenant_id, thread_id=thread_id, state_values=state.values or {})
             for call in pending_calls or [{"name": "sensitive_tool", "args": {}, "id": ""}]:
                 yield _sse(
                     {
@@ -195,6 +198,7 @@ async def _stream_graph(
                         "tool_name": call.get("name"),
                         "tool_args": call.get("args", {}),
                         "reason": "High-stakes action paused by HITL safety gate",
+                        "slack_alert": slack_alert,
                     }
                 )
             # also persist a trace marker
@@ -205,7 +209,11 @@ async def _stream_graph(
                 tokens=total_tokens,
                 cost=total_cost,
                 status="paused",
-                metadata={"next_nodes": next_nodes, "pending_tools": [c.get("name") for c in pending_calls]},
+                metadata={
+                    "next_nodes": next_nodes,
+                    "pending_tools": [c.get("name") for c in pending_calls],
+                    "slack_alert": slack_alert,
+                },
             )
         else:
             answer = _last_ai_content(state_messages)
@@ -415,8 +423,33 @@ def _merge_thread_ids(*groups: list[str]) -> list[str]:
     return merged
 
 
+async def _latest_slack_alerts(thread_ids: list[str]) -> dict[str, dict[str, Any]]:
+    if not thread_ids:
+        return {}
+    try:
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(
+                select(AuditLog)
+                .where(AuditLog.thread_id.in_(thread_ids), AuditLog.step_name == "agent.approval_required")
+                .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+            )
+            rows = result.scalars().all()
+        out: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            tid = row.thread_id or ""
+            if tid and tid not in out:
+                meta = row.metadata_json or {}
+                alert = meta.get("slack_alert")
+                if isinstance(alert, dict):
+                    out[tid] = alert
+        return out
+    except Exception:
+        return {}
+
+
 async def _collect_pending_approvals(graph: Any, thread_ids: list[str]) -> list[dict[str, Any]]:
     approvals: list[dict[str, Any]] = []
+    slack_by_thread = await _latest_slack_alerts(thread_ids)
     for thread_id in thread_ids:
         try:
             config = {"configurable": {"thread_id": thread_id}}
@@ -439,7 +472,14 @@ async def _collect_pending_approvals(graph: Any, thread_ids: list[str]) -> list[
                                 }
                             )
                     break
-            approvals.append({"thread_id": thread_id, "next": list(state.next), "pending_actions": pending})
+            approvals.append(
+                {
+                    "thread_id": thread_id,
+                    "next": list(state.next),
+                    "pending_actions": pending,
+                    "slack_alert": slack_by_thread.get(thread_id),
+                }
+            )
         except Exception:
             # Ignore per-thread inspection failures; keep listing best-effort.
             continue
@@ -571,6 +611,8 @@ async def get_traces(limit: int = 50) -> dict[str, Any]:
             for row in rows
         ],
     }
+
+
 
 
 

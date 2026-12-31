@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { Bot, CheckCircle2, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
+import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { exportAuditCsv, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
@@ -50,6 +50,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
   const [traces, setTraces] = useState<TraceEntry[]>([]);
   const [approving, setApproving] = useState<Set<string>>(new Set());
+  const [expandedSlack, setExpandedSlack] = useState<Set<string>>(new Set());
   const [role, setRole] = useState<UserRole>("admin");
   const canApprove = role === "admin";
 
@@ -206,6 +207,44 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       ))}
                     </div>
 
+                    <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/5">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedSlack((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(a.thread_id)) next.delete(a.thread_id);
+                          else next.add(a.thread_id);
+                          return next;
+                        })}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left"
+                        aria-expanded={expandedSlack.has(a.thread_id)}
+                        title="Preview the Slack manager alert payload for this HITL approval"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <BellRing className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                          <span className="text-xs font-medium text-sky-200 truncate">View Slack Manager Alert Payload</span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${a.slack_alert?.status === "sent" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : a.slack_alert?.status === "failed" ? "border-rose-500/30 text-rose-300 bg-rose-500/10" : "border-amber-500/30 text-amber-300 bg-amber-500/10"}`}>
+                            {a.slack_alert?.status || "simulated"}
+                          </span>
+                        </div>
+                        {expandedSlack.has(a.thread_id) ? <ChevronDown className="w-3.5 h-3.5 text-slate-400" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+                      </button>
+                      {expandedSlack.has(a.thread_id) && (
+                        <div className="px-3 pb-3 border-t border-sky-500/10">
+                          <p className="mt-2 text-[11px] text-slate-400">
+                            {a.slack_alert?.status === "sent"
+                              ? "Sent to Slack webhook for Finance Manager approval."
+                              : a.slack_alert?.status === "failed"
+                              ? `Webhook delivery failed${a.slack_alert?.error ? `: ${a.slack_alert.error}` : ""}. Payload preview below.`
+                              : "SLACK_WEBHOOK_URL not configured; simulated payload preview (UI-only)."}
+                          </p>
+                          <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-slate-800 bg-slate-950/80 p-2 text-[10px] leading-relaxed text-slate-300 whitespace-pre-wrap break-words">
+{JSON.stringify(a.slack_alert?.payload ?? { note: "No Slack payload captured for this approval yet." }, null, 2)}
+                          </pre>
+                        </div>
+                      )}
+                    </div>
+
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleApprove(a.thread_id, true, "Approved via dashboard")}
@@ -348,3 +387,5 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     </div>
   );
 }
+
+
