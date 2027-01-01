@@ -19,13 +19,15 @@ from src.agent.checkpointer import get_checkpointer_pool
 from src.agent.graph import get_graph
 from src.agent.guardrails import ensure_safe_text
 from src.agent.pii_guard import redact_pii
+from src.agent.slack_notify import notify_hitl_slack
 from src.agent.tools import SENSITIVE_TOOL_NAMES
+from src.core.auth import CurrentUser, get_current_user, require_finance_admin
 from src.core.budget import get_tenant_budget_status
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
 from src.core.observability import calculate_token_cost_usd
 from src.core.redis_client import get_redis
-from src.core.security import get_current_tenant_id, get_tenant_id, get_user_role, require_admin
+from src.core.security import get_current_tenant_id
 
 logger = get_logger(__name__)
 
@@ -279,10 +281,10 @@ async def _record_trace(
 @router.post("/stream")
 async def stream_agent(
     request: StreamRequest,
-    _role: str = Depends(get_user_role),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> StreamingResponse:
     """Stream agent execution as SSE events."""
+    tenant_id = current_user.tenant_id
     thread_id = request.thread_id or str(uuid.uuid4())
     _register_thread(thread_id)
     config = {"configurable": {"thread_id": thread_id}}
@@ -487,7 +489,7 @@ async def _collect_pending_approvals(graph: Any, thread_ids: list[str]) -> list[
 
 
 @router.get("/approvals")
-async def list_approvals() -> dict[str, Any]:
+async def list_approvals(current_user: CurrentUser = Depends(get_current_user)) -> dict[str, Any]:
     """List paused threads awaiting Human-in-the-Loop approval."""
     graph = get_graph()
     registry_ids = list(reversed(list(_known_thread_ids.keys())))
@@ -500,10 +502,10 @@ async def list_approvals() -> dict[str, Any]:
 @router.post("/approve")
 async def approve_action(
     request: ApproveRequest,
-    _role: str = Depends(require_admin),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(require_finance_admin),
 ) -> StreamingResponse:
     """Approve or reject a paused sensitive action and resume the graph (SSE)."""
+    tenant_id = current_user.tenant_id
     graph = get_graph()
     thread_id = request.thread_id
     config = {"configurable": {"thread_id": thread_id}}
@@ -585,12 +587,15 @@ async def approve_action(
 
 
 @router.get("/traces")
-async def get_traces(limit: int = 50) -> dict[str, Any]:
+async def get_traces(limit: int = 50, current_user: CurrentUser = Depends(get_current_user)) -> dict[str, Any]:
     """Return recent audit log entries for the Live Execution Trace panel."""
     safe_limit = max(1, min(limit, 200))
     async with AsyncSessionLocal() as session:
         result = await session.execute(
-            select(AuditLog).order_by(AuditLog.created_at.desc()).limit(safe_limit)
+            select(AuditLog)
+            .where(AuditLog.tenant_id == current_user.tenant_id)
+            .order_by(AuditLog.created_at.desc())
+            .limit(safe_limit)
         )
         rows = result.scalars().all()
     return {

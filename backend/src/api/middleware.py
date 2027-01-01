@@ -26,7 +26,7 @@ def register_middleware(app: FastAPI, settings: Settings) -> None:
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"],
+        allow_headers=["*", "Authorization", "Content-Type"],
     )
 
     @app.middleware("http")

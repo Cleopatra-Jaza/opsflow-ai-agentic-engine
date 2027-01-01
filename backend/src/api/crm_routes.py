@@ -8,8 +8,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.auth import CurrentUser, get_current_user
 from src.core.database import Customer, Order, get_db_session
-from src.core.security import get_tenant_id
 
 router = APIRouter(prefix="/api/v1/crm", tags=["crm"])
 
@@ -66,9 +66,10 @@ def _seed_orders(tenant_id: str) -> list[dict[str, Any]]:
 @router.get("/overview")
 async def crm_overview(
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> dict[str, Any]:
     """Return customers and orders for the CRM database viewer (tenant-scoped)."""
+    tenant_id = current_user.tenant_id
     customers = (
         await session.execute(
             select(Customer).where(Customer.tenant_id == tenant_id).order_by(Customer.id.asc())
@@ -112,9 +113,10 @@ async def crm_overview(
 @router.post("/reset")
 async def crm_reset(
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> dict[str, Any]:
     """Reset demo CRM data to a clean seeded state for the current tenant only."""
+    tenant_id = current_user.tenant_id
     await session.execute(delete(Order).where(Order.tenant_id == tenant_id))
     await session.execute(delete(Customer).where(Customer.tenant_id == tenant_id))
     customers = _seed_customers(tenant_id)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import time
 from pathlib import Path
 
@@ -11,9 +13,10 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agent.guardrails import ensure_safe_text
+from src.core.auth import CurrentUser, get_current_user
+from src.core.config import get_settings
 from src.core.database import AsyncSessionLocal, DocumentIngestion, get_db_session
 from src.core.logging import get_logger
-from src.core.security import get_tenant_id, get_user_role
 from src.rag.hybrid_search import hybrid_retrieve
 from src.rag.ingestion import ingest_pdf_document
 from src.rag.reranker import rerank_chunks
@@ -103,15 +106,32 @@ async def _process_document_ingestion(document_id: int, payload: bytes, filename
                 logger.exception("rag.upload.background_status_update_failed", document_id=document_id)
 
 
+def _get_upload_dir() -> Path:
+    """Resolve the shared uploads directory (Docker volume /app/uploads, with a local fallback)."""
+    configured = os.environ.get("UPLOAD_DIR") or get_settings().upload_dir
+    candidate = Path(configured)
+    try:
+        candidate.mkdir(parents=True, exist_ok=True)
+        probe = candidate / ".write_test"
+        probe.write_bytes(b"")
+        probe.unlink(missing_ok=True)
+        return candidate
+    except OSError:
+        fallback = Path(tempfile.gettempdir()) / "opsflow_uploads"
+        fallback.mkdir(parents=True, exist_ok=True)
+        logger.warning("rag.upload_dir.fallback", configured=configured, fallback=str(fallback))
+        return fallback
+
+
 @router.post("/upload", response_model=IngestionResponse)
 async def upload_pdf(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
-    _role: str = Depends(get_user_role),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> IngestionResponse:
-    """Upload a PDF and process ingestion asynchronously (status: processing -> ready|failed)."""
+    """Upload a PDF, persist it to the shared volume, and enqueue async Celery ingestion."""
+    tenant_id = current_user.tenant_id
     filename = (file.filename or "").strip()
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
@@ -132,7 +152,25 @@ async def upload_pdf(
     await session.commit()
     await session.refresh(doc)
 
-    background_tasks.add_task(_process_document_ingestion, doc.id, payload, filename, tenant_id)
+    upload_dir = _get_upload_dir()
+    safe_name = Path(filename).name
+    file_path = upload_dir / f"{doc.id}_{safe_name}"
+    file_path.write_bytes(payload)
+
+    try:
+        from src.worker.tasks import ingest_pdf_document_task
+
+        ingest_pdf_document_task.delay(str(doc.id), str(file_path), tenant_id)
+    except Exception as exc:  # noqa: BLE001
+        # Fallback keeps local/dev environments usable when Celery/Redis is unavailable.
+        logger.warning(
+            "rag.upload.celery_enqueue_failed",
+            document_id=doc.id,
+            tenant_id=tenant_id,
+            error=str(exc),
+        )
+        background_tasks.add_task(_process_document_ingestion, doc.id, payload, filename, tenant_id)
+
     return IngestionResponse(
         filename=filename,
         total_pages=0,
@@ -146,9 +184,9 @@ async def upload_pdf(
 @router.get("/documents", response_model=list[DocumentIngestionStatus])
 async def list_documents(
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
-    _role: str = Depends(get_user_role),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> list[DocumentIngestionStatus]:
+    tenant_id = current_user.tenant_id
     rows = (
         await session.execute(
             select(DocumentIngestion)
@@ -176,9 +214,9 @@ async def list_documents(
 async def get_document_status(
     document_id: int,
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
-    _role: str = Depends(get_user_role),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> DocumentIngestionStatus:
+    tenant_id = current_user.tenant_id
     row = await session.get(DocumentIngestion, document_id)
     if row is None or row.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Document ingestion record not found.")
@@ -197,10 +235,10 @@ async def get_document_status(
 @router.post("/load-demo-policy", response_model=IngestionResponse)
 async def load_demo_policy(
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
-    _role: str = Depends(get_user_role),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> IngestionResponse:
     """Load and ingest the bundled Enterprise Refund & SLA Policy PDF."""
+    tenant_id = current_user.tenant_id
     demo_path = _resolve_demo_policy_path()
     if not demo_path.exists():
         raise HTTPException(
@@ -227,10 +265,10 @@ async def load_demo_policy(
 async def search_rag(
     request: SearchRequest,
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
-    _role: str = Depends(get_user_role),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> SearchResponse:
     """Run hybrid retrieval + FlashRank reranking and return cited chunks."""
+    tenant_id = current_user.tenant_id
     started = time.perf_counter()
     try:
         ensure_safe_text(request.query, source="search_query")

@@ -9,7 +9,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from pypdf import PageObject, PdfWriter
-from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+from pypdf.generic import (
+    ArrayObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+    NumberObject,
+)
 
 PAGE_WIDTH = 612  # US Letter
 PAGE_HEIGHT = 792

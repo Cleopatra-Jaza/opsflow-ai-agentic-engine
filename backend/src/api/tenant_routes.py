@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.auth import CurrentUser, get_current_user
 from src.core.budget import get_tenant_budget_status, set_tenant_budget_limit
 from src.core.database import get_db_session
-from src.core.security import get_tenant_id
 
 router = APIRouter(prefix="/api/v1/tenants", tags=["tenants"])
 
@@ -28,9 +28,9 @@ class BudgetStatusResponse(BaseModel):
 @router.get("/budget", response_model=BudgetStatusResponse)
 async def get_budget(
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> BudgetStatusResponse:
-    status = await get_tenant_budget_status(session, tenant_id)
+    status = await get_tenant_budget_status(session, current_user.tenant_id)
     return BudgetStatusResponse(**status.__dict__)
 
 
@@ -38,7 +38,7 @@ async def get_budget(
 async def update_budget(
     request: BudgetUpdateRequest,
     session: AsyncSession = Depends(get_db_session),
-    tenant_id: str = Depends(get_tenant_id),
+    current_user: CurrentUser = Depends(get_current_user),
 ) -> BudgetStatusResponse:
-    status = await set_tenant_budget_limit(session, tenant_id, request.monthly_budget_usd)
+    status = await set_tenant_budget_limit(session, current_user.tenant_id, request.monthly_budget_usd)
     return BudgetStatusResponse(**status.__dict__)

@@ -24,6 +24,7 @@ from src.agent.checkpointer import close_checkpointer, init_checkpointer
 from src.agent.graph import build_graph, set_graph
 from src.api.agent_routes import router as agent_router
 from src.api.audit_routes import router as audit_router
+from src.api.auth import router as auth_router
 from src.api.crm_routes import router as crm_router
 from src.api.rag_routes import router as rag_router
 from src.api.tenant_routes import router as tenant_router
@@ -93,7 +94,7 @@ def create_app() -> FastAPI:
         allow_origins=["*"],
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"],
+        allow_headers=["*", "Authorization", "Content-Type"],
     )
 
     @app.get("/api/v1/health", tags=["system"])
@@ -121,6 +122,7 @@ def create_app() -> FastAPI:
             "redis": "ok" if redis_ok else "error",
         }
 
+    app.include_router(auth_router)
     app.include_router(rag_router)
     app.include_router(agent_router)
     app.include_router(crm_router)

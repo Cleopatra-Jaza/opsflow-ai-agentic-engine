@@ -10,13 +10,6 @@
 
 OpsFlow AI is an enterprise-grade agentic operations engine built for US & UK organizations that need AI automation with financial controls, compliance evidence, and human accountability. It combines policy-grounded RAG, stateful LangGraph workflows, and zero-trust approval gates to automate support and operations workflows without sacrificing governance.
 
-## Live Demo & Walkthrough
-
-- **Live Demo URL:** `[Live Demo URL]`
-- **2-Minute Loom Walkthrough Video:** `[2-Minute Loom Walkthrough Video]`
-
----
-
 ## Executive Summary (Business ROI)
 
 OpsFlow is designed to move AI from demo to controlled production deployment by targeting the highest-cost operational bottlenecks and the highest-risk compliance gaps.
@@ -35,7 +28,8 @@ OpsFlow is designed to move AI from demo to controlled production deployment by 
 
 ```mermaid
 flowchart LR
-    A["Client UI<br/>(Next.js Ops Console)<br/>RBAC + Tenant Switcher"] --> B["PII Redaction & Prompt Injection Guardrails<br/>[EMAIL/PHONE/CARD/SSN] + jailbreak/prompt-override detection"]
+    A["Client UI<br/>(Next.js Ops Console)<br/>JWT Auth (demo-login) + RBAC + Tenant Switcher"] --> AUTH["JWT Bearer Gate<br/>Verified claims: tenant_id + role<br/>support_agent / finance_admin"]
+    AUTH --> B["PII Redaction & Prompt Injection Guardrails<br/>[EMAIL/PHONE/CARD/SSN] + jailbreak/prompt-override detection"]
     B --> C["FinOps Budget Gate<br/>Per-tenant monthly spend check<br/>Block on exceed (HTTP 402)"]
     C --> D["Hybrid RAG Retrieval<br/>pgvector semantic + PostgreSQL BM25/FTS<br/>RRF fusion + Cross-Encoder rerank (FlashRank)<br/>[Page X] citations"]
     D --> E["LangGraph HITL State Machine<br/>Gemini tool-calling agent + Postgres checkpointing<br/>interrupt_before sensitive tools"]
@@ -43,25 +37,27 @@ flowchart LR
 
     C -. budget exceeded .-> X["Execution blocked<br/>Tenant monthly AI budget exceeded"]
     B -. malicious input .-> Y["Request blocked / sanitized<br/>Guardrail + redaction trace"]
-    E -. approval required .-> H["HITL Approval Queue<br/>Approve / Reject (Admin only)"]
+    E -. approval required .-> H["HITL Approval Queue<br/>Approve / Reject (Finance Admin only)"]
     H --> E
 ```
 
 ### Runtime flow (production control path)
-1. **Client UI (RBAC + Tenant Switcher):** User selects tenant and role (`Support Agent` / `Finance Admin`); requests include tenant/role headers.
+1. **JWT Auth + RBAC (demo-login):** The UI calls `POST /api/v1/auth/demo-login` with the selected tenant and role (`support_agent` / `finance_admin`), stores the signed JWT, and sends `Authorization: Bearer <token>` on every backend request. Tenant and role are resolved exclusively from verified JWT claims.
 2. **PII Redaction & Prompt Injection Guardrails:** Incoming message is scanned for PII and prompt-injection patterns before model execution; redaction counts are logged to audit traces.
 3. **FinOps Budget Gate:** Tenant month-to-date LLM spend is calculated from audit logs and compared to the configured budget cap; over-budget requests are blocked before agent execution.
 4. **Hybrid RAG (pgvector + BM25 + Cross-Encoder):** Policy evidence is retrieved via dense + lexical search, fused with RRF, reranked by FlashRank, and returned with page-level citations.
 5. **LangGraph HITL State Machine:** Stateful agent executes safe tools automatically but pauses before sensitive actions (refund/email) for human approval.
 6. **Slack Webhook + Audit CSV Export:** HITL pause emits a Slack manager alert payload (or simulated preview when webhook is unset), and audit records can be exported as tenant-scoped CSV for compliance review.
 
+> **PDF ingestion path:** PDF uploads are persisted to the shared `/app/uploads` volume and processed by a persistent Celery worker (Redis broker/result backend) rather than in-memory FastAPI background tasks. The worker runs the async chunk/embed/index pipeline and transitions the ingestion record from `processing` to `ready` or `failed`.
+
 ---
 
 ## Enterprise Features
 
 ### Security, Compliance & Governance (US/UK)
-- **RBAC enforcement:** Role-based controls (`Support Agent` vs `Finance Admin`) for sensitive approval actions.
-- **Multi-tenant isolation controls:** Tenant context propagated via `X-Tenant-ID`; tenant-scoped data paths for CRM, RAG retrieval/ingestion, audit traces, and exports.
+- **JWT Bearer authentication + RBAC:** Signed JWT access tokens (PyJWT) issued by `POST /api/v1/auth/demo-login` for a chosen tenant/role; roles normalize to `support_agent` and `finance_admin`. All protected APIs read tenant and role only from verified token claims, and `POST /api/v1/agent/approve` requires `finance_admin` (HTTP 403 otherwise). The frontend stores the JWT and sends `Authorization: Bearer <token>` on every request.
+- **Multi-tenant isolation controls:** Tenant context is derived exclusively from JWT `tenant_id` claims (legacy `X-Tenant-ID` headers are no longer trusted); tenant-scoped data paths for CRM, RAG retrieval/ingestion, audit traces, and exports.
 - **PII redaction guardrail (pre-LLM):** Regex-based detection/redaction for emails, phone numbers, credit card numbers, and SSNs with `[REDACTED]` tokens and trace logging.
 - **Prompt-injection guardrails:** Blocks jailbreak/system-override/prompt-exfiltration patterns in user input and retrieved/ingested content paths.
 - **Auditability & compliance export:** Execution traces (latency/tokens/cost/status/metadata) plus `GET /api/v1/audit/export` CSV download (`compliance_audit_logs.csv`).
@@ -71,7 +67,7 @@ flowchart LR
 - **Per-tenant budget circuit breaker:** Configurable monthly USD cap (`/api/v1/tenants/budget`, default $10.00/tenant) with pre-run enforcement (HTTP 402 on exceed).
 - **Token/cost observability:** Per-step estimated USD cost and token metrics captured in audit logs and surfaced in the dashboard.
 - **Resilient LLM operations:** Tenacity retries (exponential backoff) for Gemini LLM/embedding calls on transient/rate-limit failures.
-- **Async ingestion pipeline:** PDF upload returns immediately (`processing`) and completes in background (`ready`/`failed`) with status polling endpoints.
+- **Persistent Celery + Redis ingestion worker:** `POST /api/v1/rag/upload` stores the PDF in the shared `/app/uploads` volume (Docker named volume `rag_uploads`), creates a `processing` ingestion record, and enqueues `ingest_pdf_document_task` on Celery (Redis broker/result backend, JSON serialization, `task_acks_late=True`, retries). The worker updates PostgreSQL to `ready`/`failed`; status is exposed via `/api/v1/rag/documents`.
 
 ### Agentic RAG & Operations Automation
 - **Hybrid RAG retrieval:** pgvector semantic search + PostgreSQL BM25/FTS lexical search + RRF fusion.
@@ -91,9 +87,9 @@ flowchart LR
 | Agent Orchestration | LangGraph (stateful graph, `interrupt_before` HITL), LangChain tool calling |
 | LLM / Embeddings | Google Gemini `gemini-3.5-flash-lite` + `models/gemini-embedding-001` (768-dim) |
 | Retrieval (RAG) | PostgreSQL + pgvector (cosine), PostgreSQL FTS (`tsvector`/BM25-style), RRF fusion, FlashRank cross-encoder |
-| Data / State | PostgreSQL 16 (CRM, audit logs, ingestion status, budgets, checkpoints), Redis (cache/rate-limit support) |
-| Security / Compliance | RBAC, tenant isolation, PII redaction, prompt-injection guardrails, audit CSV export |
-| FinOps / Reliability | Per-tenant budget caps, HTTP 402 circuit breaker, tenacity retries, async background ingestion |
+| Data / State | PostgreSQL 16 (CRM, audit logs, ingestion status, budgets, checkpoints), Redis (cache/rate-limit + Celery broker/result backend) |
+| Security / Compliance | JWT Bearer auth (PyJWT) + RBAC (`support_agent` / `finance_admin`), tenant claims isolation, PII redaction, prompt-injection guardrails, audit CSV export |
+| FinOps / Reliability | Per-tenant budget caps, HTTP 402 circuit breaker, tenacity retries, Celery + Redis persistent PDF ingestion worker |
 | DevOps | Docker / Docker Compose, Alembic migrations, GitHub Actions CI, Pytest, Ruff |
 
 ---
@@ -122,15 +118,17 @@ flowchart LR
 ### What gets started
 - `frontend` (Next.js UI)
 - `backend` (FastAPI + LangGraph + RAG APIs)
+- `celery-worker` (persistent PDF ingestion: `celery -A src.worker.celery_app worker --loglevel=info --concurrency=2`)
 - `postgres` (pgvector-enabled PostgreSQL)
-- `redis` (cache)
+- `redis` (cache + Celery broker/result backend)
+- shared `rag_uploads` volume mounted at `/app/uploads` on both `backend` and `celery-worker`
 
 ---
 
 ## Demo Workflow (Recommended)
 
-1. Open the dashboard and select a **Tenant** and **Role**.
-2. Click **Load Demo Policy PDF** (or upload a PDF) and watch ingestion status (`processing` -> `ready`).
+1. Open the dashboard and select a **Tenant** and **Role** — the UI requests a JWT via `POST /api/v1/auth/demo-login` and attaches it as `Authorization: Bearer <token>` to all requests.
+2. Click **Load Demo Policy PDF** (or upload a PDF) and watch ingestion status (`processing` -> `ready`) as the Celery worker processes it from the shared `/app/uploads` volume.
 3. Run a policy question to validate grounded RAG + `[Page X]` citations.
 4. Run a high-risk refund scenario to trigger the **HITL approval gate**.
 5. As `Finance Admin`, approve/reject in the queue and inspect the **Slack Manager Alert Payload** preview.
@@ -142,9 +140,10 @@ flowchart LR
 ## Key API Endpoints
 
 - `GET /api/v1/health` - service health (Postgres/Redis)
+- `POST /api/v1/auth/demo-login` - issue a JWT for a tenant + role (`support_agent` / `finance_admin`) for demo/testing
 - `POST /api/v1/agent/stream` - SSE agent execution (trace/approval/answer/metrics)
-- `GET /api/v1/agent/approvals` / `POST /api/v1/agent/approve` - HITL queue and approval actions (admin-gated)
-- `POST /api/v1/rag/upload` - async PDF ingestion (background processing)
+- `GET /api/v1/agent/approvals` / `POST /api/v1/agent/approve` - HITL queue and approval actions (`finance_admin` required)
+- `POST /api/v1/rag/upload` - PDF upload persisted to shared volume + Celery ingestion (`processing`)
 - `GET /api/v1/rag/documents` - ingestion statuses (`processing`/`ready`/`failed`)
 - `POST /api/v1/rag/search` - hybrid RAG search + reranking
 - `GET /api/v1/tenants/budget` / `POST /api/v1/tenants/budget` - per-tenant budget status/update
@@ -161,6 +160,13 @@ python -m venv .venv
 # Windows: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 python -m src.main
+```
+
+### Celery worker (PDF ingestion, optional locally)
+Requires Redis running (`REDIS_URL` / `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND`).
+```bash
+cd backend
+celery -A src.worker.celery_app worker --loglevel=info --concurrency=2
 ```
 
 ### Frontend
@@ -182,6 +188,7 @@ python scripts/run_migrations.py
 ## Security & Compliance Notes
 
 - Use `.env` for local secrets and a managed secrets store in production (never commit real keys).
+- JWT access tokens are signed with `JWT_SECRET_KEY` (`HS256` by default, configurable via `JWT_ALGORITHM`, expiry `JWT_EXPIRE_MINUTES`, default 60 min). Rotate the secret per environment and replace `demo-login` with a real identity provider flow in production.
 - Enable `SLACK_WEBHOOK_URL` for real Slack delivery; when unset, HITL Slack alerts are simulated and visible in the UI for demos.
 - Budget enforcement is tenant-scoped and based on recorded model usage cost; tune limits/policies per environment.
 - `init_models()` supports local bootstrap; production deployments should use Alembic migrations as the source of schema truth.
@@ -196,8 +203,9 @@ opsflow-ai-agentic-engine/
 ├── backend/                 # FastAPI + LangGraph + RAG + security/FinOps APIs
 │   ├── src/agent/           # Graph, tools, guardrails, PII redaction, Slack alerts
 │   ├── src/api/             # Agent/RAG/CRM/Audit/Tenant endpoints
-│   ├── src/core/            # Config, DB models, budget, retry, logging, security
+│   ├── src/core/            # Config, DB models, budget, retry, logging, JWT auth
 │   ├── src/rag/             # Ingestion, chunking, hybrid retrieval, reranker
+│   ├── src/worker/          # Celery app + persistent PDF ingestion task
 │   ├── alembic/             # DB migrations
 │   └── scripts/             # Migration runner, seed/init utilities
 ├── frontend/                # Next.js operations console (RBAC/tenant/HITL/observability)

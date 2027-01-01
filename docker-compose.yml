@@ -54,6 +54,11 @@ services:
       SYNC_DATABASE_URL: postgresql://opsflow:opsflow_secret@postgres:5432/opsflow_db
       REDIS_URL: redis://redis:6379/0
       ENVIRONMENT: development
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - rag_uploads:/app/uploads
     ports:
       - "8000:8000"
     depends_on:
@@ -67,6 +72,31 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+
+  celery-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: opsflow-celery-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://opsflow:opsflow_secret@postgres:5432/opsflow_db
+      SYNC_DATABASE_URL: postgresql://opsflow:opsflow_secret@postgres:5432/opsflow_db
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: development
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      UPLOAD_DIR: /app/uploads
+    command: celery -A src.worker.celery_app worker --loglevel=info --concurrency=2
+    volumes:
+      - rag_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   frontend:
     build:
@@ -87,3 +117,5 @@ volumes:
     name: opsflow_postgres_data
   redis_data:
     name: opsflow_redis_data
+  rag_uploads:
+    name: opsflow_rag_uploads

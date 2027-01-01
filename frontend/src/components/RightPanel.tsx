@@ -2,7 +2,7 @@
 
 import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { exportAuditCsv, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import { exportAuditPdf, exportCompliancePdf, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
 function RiskBadge() {
   return (
@@ -216,11 +216,19 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     URL.revokeObjectURL(url);
   }, [approvals, latestRunLatency, sessionCost, sessionTokens, traces]);
 
-  const handleExportComplianceCsv = useCallback(async () => {
+  const handleExportCompliancePdf = useCallback(async () => {
     try {
-      await exportAuditCsv();
+      await exportCompliancePdf();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed to export compliance CSV");
+      alert(e instanceof Error ? e.message : "Failed to export compliance PDF");
+    }
+  }, []);
+
+  const handleExportAuditPdf = useCallback(async () => {
+    try {
+      await exportAuditPdf();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Failed to export audit PDF");
     }
   }, []);
 
@@ -238,7 +246,12 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full min-w-0 rounded-2xl border border-yellow-400/20 bg-yellow-400/[0.04] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_12px_32px_rgba(0,0,0,0.22),0_0_40px_rgba(250,204,21,0.06)]">
       <div className="glow-layer" />
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 space-y-4">
-        <section className="space-y-3">
+        <section
+          id="hitl-approval-queue"
+          tabIndex={-1}
+          aria-label="HITL Approval Queue"
+          className="space-y-3 rounded-xl scroll-mt-24 outline-none"
+        >
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-pink-400 min-w-0">
               <span className="inline-block h-3.5 w-1 rounded-full bg-pink-500 mr-0.5"></span><ShieldAlert className="w-3.5 h-3.5 text-pink-400" />
@@ -370,20 +383,20 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => { void handleExportComplianceCsv(); }}
+                onClick={() => { void handleExportCompliancePdf(); }}
                 className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-[10px] font-medium transition-colors shadow-lg shadow-pink-500/25 whitespace-nowrap"
-                title="Download tenant compliance audit logs as CSV"
+                title="Download Executive Compliance & Governance Summary PDF"
               >
                 <Download className="w-3.5 h-3.5 text-pink-100" />
-                Export Compliance CSV
+                Export Compliance PDF
               </button>
               <button
-                onClick={handleExportAudit}
-                className="btn-sheen inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-yellow-400/40 bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-100 text-[10px] font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_0_16px_rgba(250,204,21,0.08)] whitespace-nowrap"
-                title="Download audit log as JSON"
+                onClick={() => { void handleExportAuditPdf(); }}
+                className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-100 text-[10px] font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] whitespace-nowrap"
+                title="Download detailed Execution Trace & Audit Log PDF"
               >
-                <Download className="w-3.5 h-3.5 text-yellow-300" />
-                Export Audit JSON
+                <Download className="w-3.5 h-3.5 text-emerald-300" />
+                Export Audit PDF
               </button>
             </div>
           </div>

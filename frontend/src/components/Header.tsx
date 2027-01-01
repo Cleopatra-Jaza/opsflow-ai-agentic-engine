@@ -3,7 +3,7 @@
 import { Activity, Building2, Command, RotateCcw, Shield, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import CommandPalette from "@/components/CommandPalette";
-import { exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
+import { ensureAuth, exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
 function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const backend = health?.status ?? "unknown";
@@ -75,6 +75,7 @@ export default function Header() {
   useEffect(() => {
     setRole(getUserRole());
     setTenantIdState(getTenantId());
+    void ensureAuth().catch(() => { /* health/panels will surface backend errors */ });
     const onRole = (e: Event) => {
       const detail = (e as CustomEvent<UserRole>).detail;
       if (detail === "agent" || detail === "admin") setRole(detail);
@@ -125,8 +126,16 @@ export default function Header() {
     } finally { setResetLoading(false); }
   };
 
-  const handleRoleChange = (next: UserRole) => { setUserRole(next); setRole(next); };
-  const handleTenantChange = (next: TenantId) => { setTenantId(next); setTenantIdState(next); };
+  const handleRoleChange = (next: UserRole) => {
+    void (async () => {
+      try { await setUserRole(next); setRole(next); } catch (e) { alert(e instanceof Error ? e.message : "Role switch failed"); }
+    })();
+  };
+  const handleTenantChange = (next: TenantId) => {
+    void (async () => {
+      try { await setTenantId(next); setTenantIdState(next); } catch (e) { alert(e instanceof Error ? e.message : "Tenant switch failed"); }
+    })();
+  };
 
   const handleBudgetSave = async () => {
     const value = Number(budgetInput);
@@ -136,6 +145,20 @@ export default function Header() {
       const updated = await setTenantBudget(value);
       if (updated) setBudget(updated);
     } finally { setBudgetSaving(false); }
+  };
+
+  const scrollToHitlQueue = () => {
+    const el = document.getElementById("hitl-approval-queue");
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (typeof (el as HTMLElement).focus === "function") {
+      (el as HTMLElement).focus({ preventScroll: true });
+    }
+    el.classList.remove("hitl-highlight");
+    // Force a reflow so the highlight animation restarts on every click.
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add("hitl-highlight");
+    window.setTimeout(() => el.classList.remove("hitl-highlight"), 2400);
   };
 
   const fire = (name: string, detail?: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
@@ -226,10 +249,20 @@ export default function Header() {
 
             <RoleSwitcher role={role} onChange={handleRoleChange} />
 
-            <div className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
+            <button
+              type="button"
+              onClick={scrollToHitlQueue}
+              title={
+                role === "admin"
+                  ? "HITL approvals enabled — sensitive actions over $500 (refunds, outbound emails) pause for Finance Admin approval. Click to jump to the HITL Approval Queue."
+                  : "Sensitive actions over $500 pause for Finance Admin approval. Click to jump to the HITL Approval Queue."
+              }
+              aria-label="Jump to HITL Approval Queue"
+              className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}
+            >
               <Shield className="w-3.5 h-3.5" />
               <span className="tracking-tight">{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
-            </div>
+            </button>
 
             <button
               onClick={handleReset}

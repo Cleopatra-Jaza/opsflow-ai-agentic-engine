@@ -66,6 +66,27 @@ class Settings(BaseSettings):
         default="",
         description="Optional Slack incoming webhook URL for HITL approval alerts. If empty, alerts are simulated in approval state/UI.",
     )
+    jwt_secret_key: str = Field(
+        default="dev-only-change-me-opsflow-jwt-secret",
+        description="JWT signing secret for demo/auth tokens. Override in production.",
+    )
+    jwt_algorithm: str = Field(default="HS256", description="JWT signing algorithm.")
+    jwt_expire_minutes: int = Field(default=60, ge=1, le=24 * 60, description="JWT access token expiry in minutes.")
+
+    # --- Celery ---
+    celery_broker_url: str = Field(
+        default="redis://localhost:6379/0",
+        description="Celery broker URL (Redis).",
+    )
+    celery_result_backend: str = Field(
+        default="redis://localhost:6379/0",
+        description="Celery result backend URL (Redis).",
+    )
+    upload_dir: str = Field(
+        default="/app/uploads",
+        description="Shared upload directory for PDF ingestion (mounted volume in Docker).",
+    )
+
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"],
         description="Allowed CORS origins for the frontend.",
