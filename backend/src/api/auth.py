@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from src.core.auth import CurrentUser, create_access_token, normalize_role
+from src.core.config import get_settings
 from src.core.security import normalize_tenant_id
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -25,6 +26,10 @@ class DemoLoginResponse(BaseModel):
 
 @router.post("/demo-login", response_model=DemoLoginResponse)
 async def demo_login(request: DemoLoginRequest) -> DemoLoginResponse:
+    settings = get_settings()
+    if settings.environment == "production" and not settings.allow_demo_login:
+        raise HTTPException(status_code=403, detail="Demo login is disabled in production")
+
     tenant_id = normalize_tenant_id(request.tenant_id)
     role = normalize_role(request.role)
     user_id = (request.user_id or f"demo-{role}-{tenant_id}").strip()[:128]

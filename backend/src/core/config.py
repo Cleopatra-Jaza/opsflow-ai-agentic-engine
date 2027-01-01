@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     # --- Environment ---
     environment: Literal["development", "staging", "production", "test"] = "development"
     log_level: str = Field(default="INFO", description="Root log level (e.g. INFO, DEBUG).")
+    allow_demo_login: bool = Field(
+        default=True,
+        description=(
+            "Allow POST /api/v1/auth/demo-login. Must be False in production unless "
+            "explicitly enabled for local environments."
+        ),
+    )
 
     # --- Google Gemini / LLM ---
     google_api_key: str = Field(
