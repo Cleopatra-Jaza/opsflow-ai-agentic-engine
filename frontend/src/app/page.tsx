@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/Header";
+import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
 import RightPanel from "@/components/RightPanel";
@@ -31,6 +32,7 @@ export default function Page() {
   const [demoPrompt, setDemoPrompt] = useState<DemoPromptTrigger>(null);
   const [approvalTrigger, setApprovalTrigger] = useState<ApprovalTrigger>(null);
   const [role, setRole] = useState<UserRole>("admin");
+  const [view, setView] = useState<"console" | "dashboard">("console");
 
   useEffect(() => {
     setRole(getUserRole());
@@ -65,8 +67,13 @@ export default function Page() {
 
   return (
     <div className="flex flex-col h-full bg-transparent">
-      <Header />
+      <Header view={view} onViewChange={setView} />
 
+      {view === "dashboard" ? (
+        <main className="flex-1 min-h-0 overflow-hidden p-3 pt-0">
+          <AnalyticsDashboard />
+        </main>
+      ) : (
       <main className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)_320px] xl:grid-cols-[310px_minmax(0,1.4fr)_340px] gap-3 p-3 pt-0 perspective-1000">
         <div className="min-w-0 min-h-0 overflow-hidden">
           <LeftPanel onSendMessage={handleSendMessage} onLoadDemo={() => {}} />
@@ -85,6 +92,8 @@ export default function Page() {
           <RightPanel onApprovalAction={queueApproval} />
         </div>
       </main>
+      )}
+
 
       {pendingApproval && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

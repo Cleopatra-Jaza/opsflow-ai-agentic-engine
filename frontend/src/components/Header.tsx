@@ -62,7 +62,32 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
   );
 }
 
-export default function Header() {
+function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onChange: (v: "console" | "dashboard") => void }) {
+  return (
+    <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]" role="tablist" aria-label="Workspace view">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === "console"}
+        onClick={() => onChange("console")}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 ${view === "console" ? "bg-gradient-to-r from-emerald-600/90 to-teal-600/90 text-white shadow-[0_0_16px_rgba(16,185,129,0.35)]" : "text-emerald-200/60 hover:text-emerald-50 hover:bg-white/[0.06]"}`}
+      >
+        Agent Console
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === "dashboard"}
+        onClick={() => onChange("dashboard")}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 ${view === "dashboard" ? "bg-gradient-to-r from-pink-600/90 to-fuchsia-600/90 text-white shadow-[0_0_16px_rgba(236,72,153,0.35)]" : "text-emerald-200/60 hover:text-emerald-50 hover:bg-white/[0.06]"}`}
+      >
+        Executive Dashboard
+      </button>
+    </div>
+  );
+}
+
+export default function Header({ view = "console", onViewChange }: { view?: "console" | "dashboard"; onViewChange?: (v: "console" | "dashboard") => void }) {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetLoading, setResetLoading] = useState(false);
@@ -208,6 +233,8 @@ export default function Header() {
             </button>
 
             <SystemHealthBadge health={health} />
+
+            <ViewSwitcher view={view} onChange={(next) => onViewChange?.(next)} />
 
             <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
               <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
