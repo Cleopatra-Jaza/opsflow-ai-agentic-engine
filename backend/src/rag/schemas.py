@@ -53,6 +53,7 @@ class DocumentIngestionStatus(BaseModel):
     status: str
     total_pages: int = 0
     total_chunks: int = 0
+    chunk_count: int = 0
     error_message: str | None = None
     created_at: str | None = None
     updated_at: str | None = None

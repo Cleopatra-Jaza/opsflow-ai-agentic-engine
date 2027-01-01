@@ -22,6 +22,7 @@ from sqlalchemy import text
 
 from src.agent.checkpointer import close_checkpointer, init_checkpointer
 from src.agent.graph import build_graph, set_graph
+from src.api.agent_routes import integrations_router
 from src.api.agent_routes import router as agent_router
 from src.api.audit_routes import router as audit_router
 from src.api.auth import router as auth_router
@@ -125,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(rag_router)
     app.include_router(agent_router)
+    app.include_router(integrations_router)
     app.include_router(crm_router)
     app.include_router(audit_router)
     app.include_router(tenant_router)

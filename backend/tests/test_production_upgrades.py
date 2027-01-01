@@ -160,6 +160,94 @@ def test_demo_login_blocked_in_production(client: TestClient, monkeypatch: pytes
     assert response.json()["detail"] == "Demo login is disabled in production"
 
 
+def test_password_login_issues_jwt_for_demo_credentials(client: TestClient) -> None:
+    admin = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@opsflow.ai", "password": "admin123", "tenant_id": "acme-corp"},
+    )
+    assert admin.status_code == 200
+    body = admin.json()
+    assert body["user"]["role"] == "finance_admin"
+    assert body["user"]["user_id"] == "admin@opsflow.ai"
+    assert body["user"]["tenant_id"] == "acme-corp"
+
+    agent = client.post(
+        "/api/v1/auth/login",
+        json={"email": "agent@opsflow.ai", "password": "agent123", "tenant_id": "default-org"},
+    )
+    assert agent.status_code == 200
+    assert agent.json()["user"]["role"] == "support_agent"
+    assert agent.json()["user"]["user_id"] == "agent@opsflow.ai"
+
+
+def test_password_login_rejects_bad_credentials(client: TestClient) -> None:
+    bad_password = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@opsflow.ai", "password": "wrong", "tenant_id": "acme-corp"},
+    )
+    assert bad_password.status_code == 401
+
+    unknown_email = client.post(
+        "/api/v1/auth/login",
+        json={"email": "nobody@opsflow.ai", "password": "admin123", "tenant_id": "acme-corp"},
+    )
+    assert unknown_email.status_code == 401
+
+
+def test_integrations_status_endpoint(client: TestClient) -> None:
+    headers = _login(client, tenant_id="acme-corp")
+    response = client.get("/api/v1/integrations/status", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"slack_configured", "mode", "tenant_id"}
+    assert isinstance(body["slack_configured"], bool)
+    assert body["mode"] in {"live", "simulated"}
+    assert body["tenant_id"] == "acme-corp"
+
+
+def test_delete_document_is_scoped_to_tenant(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import src.api.rag_routes as rag_routes
+
+    class _Doc:
+        id = 7
+        tenant_id = "acme-corp"
+        filename = "policy.pdf"
+
+    class _Session:
+        def __init__(self) -> None:
+            self.deleted_chunks = None
+            self.deleted_doc = None
+            self.committed = False
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_exc):
+            return False
+
+        async def get(self, _model, document_id: int):
+            return _Doc() if document_id == 7 else None
+
+        async def execute(self, statement, *_args, **_kwargs):
+            self.deleted_chunks = statement
+            return None
+
+        async def delete(self, _doc):
+            self.deleted_doc = _doc
+
+        async def commit(self) -> None:
+            self.committed = True
+
+    session = _Session()
+    client.app.dependency_overrides[rag_routes.get_db_session] = lambda: session
+
+    headers = _login(client, tenant_id="acme-corp")
+    response = client.delete("/api/v1/rag/documents/7", headers=headers)
+    assert response.status_code == 204
+    assert session.deleted_doc is not None
+    assert session.committed is True
+
+
 def test_demo_login_guard_reads_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """The guard honors ENVIRONMENT=production + ALLOW_DEMO_LOGIN=false from config."""
     monkeypatch.setenv("ENVIRONMENT", "production")

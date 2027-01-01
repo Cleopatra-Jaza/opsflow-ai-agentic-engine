@@ -1,8 +1,8 @@
 ﻿"use client";
 
-import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
+import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, Radio, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { exportAuditPdf, exportCompliancePdf, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import { exportAuditPdf, exportCompliancePdf, getApprovals, getIntegrationStatus, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
 function RiskBadge() {
   return (
@@ -125,6 +125,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const [approving, setApproving] = useState<Set<string>>(new Set());
   const [expandedSlack, setExpandedSlack] = useState<Set<string>>(new Set());
   const [role, setRole] = useState<UserRole>("admin");
+  const [slackMode, setSlackMode] = useState<{ slack_configured: boolean; mode: "live" | "simulated" }>({ slack_configured: false, mode: "simulated" });
   const canApprove = role === "admin";
 
   useEffect(() => {
@@ -156,13 +157,23 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     }
   }, []);
 
+  const fetchIntegrations = useCallback(async () => {
+    try {
+      setSlackMode(await getIntegrationStatus());
+    } catch {
+      // silent
+    }
+  }, []);
+
   useEffect(() => {
     fetchApprovals();
     fetchTraces();
+    fetchIntegrations();
     const int1 = setInterval(fetchApprovals, 5000);
     const int2 = setInterval(fetchTraces, 5000);
-    return () => { clearInterval(int1); clearInterval(int2); };
-  }, [fetchApprovals, fetchTraces]);
+    const int3 = setInterval(fetchIntegrations, 10000);
+    return () => { clearInterval(int1); clearInterval(int2); clearInterval(int3); };
+  }, [fetchApprovals, fetchTraces, fetchIntegrations]);
 
   const handleApprove = async (threadId: string, approved: boolean, note?: string) => {
     if (!canApprove) return;
@@ -305,6 +316,13 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                     </div>
 
                     <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/5">
+                      <div className="flex items-center justify-between gap-2 px-3 pt-2">
+                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${slackMode.slack_configured ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200" : "border-amber-400/35 bg-amber-500/10 text-amber-200"}`}>
+                          <Radio className="w-3 h-3" />
+                          {slackMode.slack_configured ? "Slack: Live Webhook" : "Slack: Simulated"}
+                        </span>
+                        <span className="text-[10px] text-emerald-200/50">HITL notifications</span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setExpandedSlack((prev) => {

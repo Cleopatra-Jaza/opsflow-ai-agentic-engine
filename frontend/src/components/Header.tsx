@@ -1,9 +1,10 @@
 ﻿"use client";
 
-import { Activity, Building2, Command, RotateCcw, Shield, UserCircle2 } from "lucide-react";
+import { Activity, Building2, Command, Lock, RotateCcw, Shield, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import CommandPalette from "@/components/CommandPalette";
-import { ensureAuth, exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
+import LoginModal from "@/components/LoginModal";
+import { ensureAuth, exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserEmail, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, AUTH_EVENT, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
 function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const backend = health?.status ?? "unknown";
@@ -71,6 +72,15 @@ export default function Header() {
   const [budgetInput, setBudgetInput] = useState("10");
   const [budgetSaving, setBudgetSaving] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string>("");
+
+  useEffect(() => {
+    setUserEmail(getUserEmail());
+    const onAuth = () => setUserEmail(getUserEmail());
+    window.addEventListener(AUTH_EVENT, onAuth);
+    return () => window.removeEventListener(AUTH_EVENT, onAuth);
+  }, []);
 
   useEffect(() => {
     setRole(getUserRole());
@@ -247,6 +257,27 @@ export default function Header() {
               </button>
             </div>
 
+            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
+              <UserCircle2 className={`w-3.5 h-3.5 ${userEmail ? "text-emerald-300" : "text-emerald-200/50"}`} />
+              <span className="hidden md:inline text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">User</span>
+              {userEmail ? (
+                <span className="hidden md:inline text-xs font-medium text-emerald-50/90 max-w-[150px] truncate tracking-tight" title={userEmail}>
+                  {userEmail}
+                </span>
+              ) : (
+                <span className="hidden md:inline text-xs text-emerald-200/50">Guest</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
+                className="btn-sheen flex items-center gap-1.5 rounded-lg border border-pink-400/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg shadow-pink-500/25 transition-all hover:from-pink-500 hover:to-fuchsia-500"
+                title="Sign in to the OpsFlow enterprise workspace"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {userEmail ? "Switch" : "Sign In"}
+              </button>
+            </div>
+
             <RoleSwitcher role={role} onChange={handleRoleChange} />
 
             <button
@@ -291,6 +322,8 @@ export default function Header() {
           try { await exportAuditCsv(); } catch (e) { alert(e instanceof Error ? e.message : "Export failed"); }
         }}
       />
+
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </>
   );
 }

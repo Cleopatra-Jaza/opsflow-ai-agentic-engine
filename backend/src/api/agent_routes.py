@@ -23,6 +23,7 @@ from src.agent.slack_notify import notify_hitl_slack
 from src.agent.tools import SENSITIVE_TOOL_NAMES
 from src.core.auth import CurrentUser, get_current_user, require_finance_admin
 from src.core.budget import get_tenant_budget_status
+from src.core.config import get_settings
 from src.core.database import AsyncSessionLocal, AuditLog
 from src.core.logging import get_logger
 from src.core.observability import calculate_token_cost_usd
@@ -30,6 +31,20 @@ from src.core.redis_client import get_redis
 from src.core.security import get_current_tenant_id
 
 logger = get_logger(__name__)
+
+integrations_router = APIRouter(prefix="/api/v1/integrations", tags=["integrations"])
+
+
+@integrations_router.get("/status")
+async def integrations_status(current_user: CurrentUser = Depends(get_current_user)) -> dict[str, Any]:
+    """Report whether live Slack HITL notifications are configured (scoped to authenticated tenant)."""
+    configured = bool(get_settings().slack_webhook_url)
+    return {
+        "slack_configured": configured,
+        "mode": "live" if configured else "simulated",
+        "tenant_id": current_user.tenant_id,
+    }
+
 
 router = APIRouter(prefix="/api/v1/agent", tags=["agent"])
 

@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ChevronDown, ChevronRight, Database, FileText, Play, RefreshCw, Search, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, getDocumentStatuses, CrmOverview, DocumentIngestionStatus, TENANT_EVENT } from "@/lib/api";
+import { loadDemoPolicy, getCrmOverview, resetCrm, uploadPdf, getDocumentStatuses, deleteDocument, CrmOverview, DocumentIngestionStatus, TENANT_EVENT } from "@/lib/api";
 
 type StatusVariant = "active" | "completed" | "refunded" | "pending" | "processing" | "delivered" | "churn_risk" | "suspended" | "shipped" | "cancelled";
 
@@ -103,6 +103,16 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       // silent
     }
   }, []);
+
+  const handleDeleteDocument = async (id: number, filename: string) => {
+    if (!window.confirm(`Delete "${filename}" and its indexed chunks?`)) return;
+    try {
+      await deleteDocument(id);
+      await fetchDocs();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Failed to delete document");
+    }
+  };
 
   useEffect(() => {
     void fetchCrm(false);
@@ -230,6 +240,14 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     });
   }, [crm, statusFilter]);
 
+  useEffect(() => {
+    if (!documents.some((d) => d.status === "processing")) return;
+    const interval = setInterval(() => { void fetchDocs(); }, 3000);
+    return () => clearInterval(interval);
+  }, [documents, fetchDocs]);
+
+  const isProcessing = documents.some((d) => d.status === "processing");
+
   return (
     <aside className="flex flex-col h-full border-r border-emerald-500/15 bg-[#06140f]/70 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -321,6 +339,68 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                   </div>
                 )}
               </div>
+            )}
+          </div>
+
+          <div className="pt-4 border-t border-emerald-500/15">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">Active Policy Docs</span></h3>
+              <div className="flex items-center gap-2">
+                {isProcessing && <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />syncing</span>}
+                <button
+                  type="button"
+                  onClick={() => { void fetchDocs(); }}
+                  className="flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2 py-1 text-[10px] font-medium text-emerald-100/80 hover:bg-white/[0.1] transition-colors"
+                  title="Refresh document list"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  Refresh
+                </button>
+              </div>
+            </div>
+            {documents.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-emerald-500/20 bg-[#0b221a]/40 px-3 py-4 text-center text-xs text-emerald-200/50">
+                No policy documents indexed yet. Load the demo policy or upload a PDF.
+              </div>
+            ) : (
+              <ul className="space-y-1.5">
+                {documents.map((doc) => {
+                  const status = doc.status;
+                  const pill = status === "processing"
+                    ? "border-amber-400/30 bg-amber-500/10 text-amber-200"
+                    : status === "failed"
+                    ? "border-rose-400/30 bg-rose-500/10 text-rose-200"
+                    : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200";
+                  const dot = status === "processing" ? "bg-amber-300 animate-pulse" : status === "failed" ? "bg-rose-300" : "bg-emerald-300";
+                  const label = status === "processing" ? "Processing..." : status === "failed" ? "Failed" : "Ready";
+                  return (
+                    <li key={doc.id} className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 backdrop-blur-xl transition-colors hover:bg-white/[0.07]">
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-emerald-200/70" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-emerald-50/90 truncate">{doc.filename}</span>
+                          <span className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-tight ${pill}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+                            {label}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-emerald-200/60">
+                          {doc.chunk_count ?? doc.total_chunks} chunks{doc.total_pages ? ` · ${doc.total_pages} pages` : ""}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => { void handleDeleteDocument(doc.id, doc.filename); }}
+                        aria-label={`Delete ${doc.filename}`}
+                        title="Delete document and indexed chunks"
+                        className="shrink-0 rounded-md border border-rose-400/20 bg-rose-500/10 p-1 text-rose-200 opacity-0 transition-all group-hover:opacity-100 hover:bg-rose-500/25"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
 

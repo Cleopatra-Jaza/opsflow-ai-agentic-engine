@@ -9,13 +9,13 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agent.guardrails import ensure_safe_text
 from src.core.auth import CurrentUser, get_current_user
 from src.core.config import get_settings
-from src.core.database import AsyncSessionLocal, DocumentIngestion, get_db_session
+from src.core.database import AsyncSessionLocal, DocumentChunk, DocumentIngestion, get_db_session
 from src.core.logging import get_logger
 from src.rag.hybrid_search import hybrid_retrieve
 from src.rag.ingestion import ingest_pdf_document
@@ -202,6 +202,7 @@ async def list_documents(
             status=r.status,
             total_pages=r.total_pages,
             total_chunks=r.total_chunks,
+            chunk_count=r.total_chunks,
             error_message=r.error_message,
             created_at=r.created_at.isoformat() if r.created_at else None,
             updated_at=r.updated_at.isoformat() if r.updated_at else None,
@@ -226,10 +227,34 @@ async def get_document_status(
         status=row.status,
         total_pages=row.total_pages,
         total_chunks=row.total_chunks,
+        chunk_count=row.total_chunks,
         error_message=row.error_message,
         created_at=row.created_at.isoformat() if row.created_at else None,
         updated_at=row.updated_at.isoformat() if row.updated_at else None,
     )
+
+
+@router.delete("/documents/{document_id}", status_code=204)
+async def delete_document(
+    document_id: int,
+    session: AsyncSession = Depends(get_db_session),
+    current_user: CurrentUser = Depends(get_current_user),
+) -> None:
+    """Delete a tenant's document record and its indexed chunks."""
+    tenant_id = current_user.tenant_id
+    doc = await session.get(DocumentIngestion, document_id)
+    if doc is None or doc.tenant_id != tenant_id:
+        raise HTTPException(status_code=404, detail="Document ingestion record not found.")
+
+    filename = doc.filename
+    await session.execute(
+        delete(DocumentChunk).where(
+            DocumentChunk.tenant_id == tenant_id,
+            DocumentChunk.filename == filename,
+        )
+    )
+    await session.delete(doc)
+    await session.commit()
 
 
 @router.post("/load-demo-policy", response_model=IngestionResponse)
