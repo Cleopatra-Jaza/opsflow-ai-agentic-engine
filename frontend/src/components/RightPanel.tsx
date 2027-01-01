@@ -2,7 +2,7 @@
 
 import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { exportAuditCsv, exportCompliancePdf, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import { exportAuditPdf, exportCompliancePdf, getApprovals, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 
 function RiskBadge() {
   return (
@@ -216,11 +216,11 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     URL.revokeObjectURL(url);
   }, [approvals, latestRunLatency, sessionCost, sessionTokens, traces]);
 
-  const handleExportComplianceCsv = useCallback(async () => {
+  const handleExportAuditPdf = useCallback(async () => {
     try {
-      await exportAuditCsv();
+      await exportAuditPdf();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed to export compliance CSV");
+      alert(e instanceof Error ? e.message : "Failed to export audit PDF");
     }
   }, []);
 
@@ -381,14 +381,14 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 Shield: PII Redaction Active
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => { void handleExportComplianceCsv(); }}
-                className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-100 text-xs font-medium transition-colors whitespace-nowrap"
-                title="Download tenant compliance audit logs as CSV"
+                onClick={() => { void handleExportAuditPdf(); }}
+                className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-100 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] whitespace-nowrap"
+                title="Download detailed Execution Trace & Audit Log PDF"
               >
-                <Download className="w-3.5 h-3.5" />
-                Export CSV
+                <Download className="w-3.5 h-3.5 text-emerald-300" />
+                Audit PDF
               </button>
               <button
                 onClick={() => { void handleExportCompliancePdf(); }}
@@ -396,15 +396,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 title="Download Executive Compliance & Governance Summary PDF"
               >
                 <Download className="w-3.5 h-3.5 text-pink-100" />
-                Export PDF
-              </button>
-              <button
-                onClick={handleExportAudit}
-                className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-yellow-100 text-xs font-medium transition-colors whitespace-nowrap"
-                title="Download audit log as JSON"
-              >
-                <Download className="w-3.5 h-3.5 text-yellow-300" />
-                Export JSON
+                Compliance PDF
               </button>
             </div>
           </div>
