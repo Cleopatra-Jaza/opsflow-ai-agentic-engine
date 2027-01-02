@@ -10,17 +10,17 @@ function StatusBadge({ status }: { status: string }) {
   const variant: StatusVariant = status as StatusVariant;
   const getColor = (): string => {
     switch (variant) {
-      case "active": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/35 shadow-[0_0_10px_rgba(16,185,129,0.10)]";
-      case "completed": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/30";
-      case "refunded": return "bg-rose-500/10 text-rose-300 border-rose-500/30";
-      case "pending": return "bg-yellow-400/15 text-yellow-200 border-yellow-400/35";
-      case "processing": return "bg-pink-500/10 text-pink-200 border-pink-400/30";
-      case "shipped": return "bg-pink-500/10 text-pink-200 border-pink-400/30";
-      case "delivered": return "bg-emerald-500/15 text-emerald-200 border-emerald-400/30";
-      case "cancelled": return "bg-emerald-900/30 text-emerald-100/75 border-emerald-500/20";
-      case "churn_risk": return "bg-yellow-400/15 text-yellow-200 border-yellow-400/35";
-      case "suspended": return "bg-rose-500/10 text-rose-300 border-rose-500/30";
-      default: return "bg-emerald-950/60 text-emerald-100/75 border-emerald-500/20";
+      case "active": return "bg-emerald-400/10 text-emerald-300 border-emerald-400/20";
+      case "completed": return "bg-emerald-400/10 text-emerald-300 border-emerald-400/20";
+      case "refunded": return "bg-rose-400/10 text-rose-300 border-rose-400/20";
+      case "pending": return "bg-amber-400/10 text-amber-300 border-amber-400/20";
+      case "processing": return "bg-amber-400/10 text-amber-300 border-amber-400/20";
+      case "shipped": return "bg-white/[0.06] text-white/60 border-white/[0.12]";
+      case "delivered": return "bg-emerald-400/10 text-emerald-300 border-emerald-400/20";
+      case "cancelled": return "bg-white/[0.04] text-white/45 border-white/[0.10]";
+      case "churn_risk": return "bg-amber-400/10 text-amber-300 border-amber-400/20";
+      case "suspended": return "bg-rose-400/10 text-rose-300 border-rose-400/20";
+      default: return "bg-white/[0.04] text-white/55 border-white/[0.10]";
     }
   };
 
@@ -35,14 +35,14 @@ function CrmSkeleton() {
   return (
     <div className="space-y-2 animate-pulse">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="rounded-lg border border-emerald-500/15 bg-[#0b221a]/65 px-3 py-3">
+        <div key={i} className="rounded-lg border border-white/[0.08] bg-[#0C1018]/60 px-3 py-3">
           <div className="flex items-center gap-3">
-            <div className="w-3.5 h-3.5 rounded bg-emerald-950/60" />
+            <div className="w-3.5 h-3.5 rounded bg-white/[0.06]" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-36 rounded bg-emerald-950/60" />
-              <div className="h-2.5 w-24 rounded bg-emerald-950/50" />
+              <div className="h-3 w-36 rounded bg-white/[0.06]" />
+              <div className="h-2.5 w-24 rounded bg-white/[0.05]" />
             </div>
-            <div className="h-5 w-16 rounded bg-emerald-950/60" />
+            <div className="h-5 w-16 rounded bg-white/[0.06]" />
           </div>
         </div>
       ))}
@@ -215,21 +215,21 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
       title: "Policy Lookup (RAG + Citations)",
       description: "Ask about SLA credit tiers, refund windows, and HITL rules.",
       message: "What are the SLA uptime credit tiers and refund rules for Enterprise customers? Cite the policy.",
-      icon: <FileText className="w-4 h-4 text-emerald-300" />,
+      icon: <FileText className="w-4 h-4 text-white/60" />,
     },
     {
       id: "crm-check",
       title: "Low-Risk CRM Check",
       description: "Read-only customer and order lookup.",
       message: "Look up customer Acme Logistics GmbH (lena.fischer@acmelogistics.example) and list their orders, including Order #2001 (Enterprise Annual Renewal (FY2026), $25000.00).",
-      icon: <Search className="w-4 h-4 text-yellow-300" />,
+      icon: <Search className="w-4 h-4 text-white/60" />,
     },
     {
       id: "high-risk-refund",
       title: "High-Risk Refund (HITL Gate)",
       description: "Triggers approval before execution.",
       message: "For Acme Logistics GmbH (lena.fischer@acmelogistics.example, customer_id 1001), process a $750.00 USD refund for Order #2002 (Premium Support Package (Q1 Add-on), $7500.00, refund_eligible=true) due to SLA downtime. Before taking action, check the company policy and confirm approval is required. Then issue the refund for order_id 2002 and send a confirmation email to lena.fischer@acmelogistics.example.",
-      icon: <ShieldAlert className="w-4 h-4 text-pink-300" />,
+      icon: <ShieldAlert className="w-4 h-4 text-white/60" />,
     },
   ];
 
@@ -251,67 +251,67 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const isProcessing = documents.some((d) => d.status === "processing");
 
   return (
-    <aside className="flex flex-col h-full border-r border-emerald-500/15 bg-[#06140f]/70 backdrop-blur-sm overflow-hidden">
+    <aside className="flex flex-col h-full border-r border-white/[0.08] bg-[#0C1018]/70 backdrop-blur-xl overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="space-y-2">
             <button
               onClick={handleLoadDemo}
               disabled={loading}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 shadow-sm ${!policyLoaded ? "border-pink-500/50 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white ring-1 ring-pink-400/30 shadow-lg shadow-pink-500/25" : "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-50/90"}`}
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 ${!policyLoaded ? "obs-btn-primary" : "obs-btn-glass hover:border-white/[0.18]"}`}
             >
               <span className="flex items-center gap-2.5">
-                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-pink-100" />}
+                {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-white/70" />}
                 <span className="font-medium">{policyLoaded ? "Policy Loaded" : "Load Reference Policy"}</span>
               </span>
               {loading ? (
-                <span className="text-xs text-emerald-100/75 animate-pulse">Loading...</span>
+                <span className="text-xs text-white/60 animate-pulse">Loading...</span>
               ) : (
-                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-pink-100/90"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
+                <span className={`text-xs font-medium ${policyLoaded ? "text-emerald-300" : "text-white/50"}`}>{policyLoaded ? "Ready" : "Start here"}</span>
               )}
             </button>
 
-            <label className="flex items-center justify-between px-3.5 py-3 rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 hover:bg-emerald-950/50 text-sm text-emerald-50/90 cursor-pointer transition-colors shadow-sm">
+            <label className="obs-btn-glass items-center justify-between px-3.5 py-3 rounded-lg text-sm cursor-pointer">
               <span className="flex items-center gap-2.5">
-                <Upload className="w-4 h-4 text-emerald-200/60" />
+                <Upload className="w-4 h-4 text-white/60" />
                 <span>Ingest Policy Document (.PDF)</span>
               </span>
-              <span className="text-xs text-emerald-200/60">.pdf</span>
+              <span className="text-xs text-white/40">.pdf</span>
               <input type="file" accept=".pdf" className="sr-only" onChange={handleFileUpload} />
             </label>
 
             {uploadProgress && (
-              <div className={`rounded-lg border text-xs shadow-sm ${policyLoaded ? "border-emerald-500/25 bg-emerald-500/5 text-emerald-200" : "border-rose-500/25 bg-rose-500/5 text-rose-200"}`}>
+              <div className={`rounded-lg border text-xs ${policyLoaded ? "border-white/[0.10] bg-[#0C1018]/60 text-white/70" : "border-white/[0.10] bg-white/[0.04] text-white/60"}`}>
                 <button
                   type="button"
                   onClick={() => policyLoaded && setShowPolicyPreview((v) => !v)}
-                  className={`w-full px-3 py-2.5 text-left ${policyLoaded ? "cursor-pointer hover:bg-emerald-500/5" : "cursor-default"}`}
+                  className={`w-full px-3 py-2.5 text-left ${policyLoaded ? "cursor-pointer hover:bg-white/[0.03]" : "cursor-default"}`}
                   aria-expanded={showPolicyPreview}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileText className="w-3.5 h-3.5 shrink-0" />
-                      <span className="font-medium truncate">{uploadProgress.filename}</span>
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-white/60" />
+                      <span className="font-medium truncate text-white/80">{uploadProgress.filename}</span>
                     </div>
-                    {policyLoaded && <span className="text-xs text-emerald-300/90">{showPolicyPreview ? "Hide sections" : "View sections"}</span>}
+                    {policyLoaded && <span className="text-xs text-white/50">{showPolicyPreview ? "Hide sections" : "View sections"}</span>}
                   </div>
-                  <div className="text-emerald-100/75 mt-1 flex items-center justify-between gap-2">
-                    <span>{uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}</span>
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${uploadProgress.status === "processing" ? "border-amber-400/30 bg-amber-500/10 text-amber-200" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "border-rose-400/30 bg-rose-500/10 text-rose-200" : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"}`}>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="text-white/50">{uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}</span>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${uploadProgress.status === "processing" ? "border-amber-400/25 bg-amber-400/10 text-amber-300" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "border-rose-400/25 bg-rose-400/10 text-rose-300" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${uploadProgress.status === "processing" ? "bg-amber-300 animate-pulse" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "bg-rose-300" : "bg-emerald-300"}`} />
                       {uploadProgress.status.startsWith("error") ? "failed" : uploadProgress.status}
                     </span>
                   </div>
                 </button>
                 {policyLoaded && showPolicyPreview && (
-                  <div className="px-3 pb-3 pt-1 border-t border-emerald-500/15 space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-emerald-100/75">Indexed policy sections</div>
+                  <div className="px-3 pb-3 pt-1 border-t border-white/[0.08] space-y-2">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-white/50">Indexed policy sections</div>
                     {POLICY_SECTIONS.map((s) => (
                       <div key={s.title} className="flex items-start gap-2 text-xs">
-                        <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-400 shrink-0" />
+                        <span className="mt-1.5 h-1 w-1 rounded-full bg-emerald-400 shrink-0" />
                         <div>
-                          <span className="text-emerald-50 font-medium">{s.title}:</span>{" "}
-                          <span className="text-emerald-100/75">{s.detail}</span>
+                          <span className="text-white/80 font-medium">{s.title}:</span>{" "}
+                          <span className="text-white/55">{s.detail}</span>
                         </div>
                       </div>
                     ))}
@@ -321,15 +321,15 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             )}
           </div>
 
-          <div className="pt-4 border-t border-emerald-500/15">
+<div className="pt-4 obs-divider">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">Indexed Knowledge Base</span></h3>
+              <h3 className="obs-label flex items-center gap-2 text-white/50"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-white/30"></span>Indexed Knowledge Base</h3>
               <div className="flex items-center gap-2">
                 {isProcessing && <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />syncing</span>}
                 <button
                   type="button"
                   onClick={() => { void fetchDocs(); }}
-                  className="flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2 py-1 text-[10px] font-medium text-emerald-100/80 hover:bg-white/[0.1] transition-colors"
+                  className="obs-btn-glass px-2 py-1 text-[10px] font-medium"
                   title="Refresh document list"
                 >
                   <RefreshCw className="w-3 h-3" />
@@ -338,7 +338,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               </div>
             </div>
             {documents.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-emerald-500/20 bg-[#0b221a]/40 px-3 py-4 text-center text-xs text-emerald-200/50">
+              <div className="rounded-lg border border-dashed border-white/[0.10] bg-[#0C1018]/40 px-3 py-4 text-center text-xs text-white/40">
                 No policy documents indexed yet. Load the demo policy or upload a PDF.
               </div>
             ) : (
@@ -346,24 +346,24 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 {documents.map((doc) => {
                   const status = doc.status;
                   const pill = status === "processing"
-                    ? "border-amber-400/30 bg-amber-500/10 text-amber-200"
+                    ? "border-amber-400/25 bg-amber-400/10 text-amber-300"
                     : status === "failed"
-                    ? "border-rose-400/30 bg-rose-500/10 text-rose-200"
-                    : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200";
+                    ? "border-rose-400/25 bg-rose-400/10 text-rose-300"
+                    : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300";
                   const dot = status === "processing" ? "bg-amber-300 animate-pulse" : status === "failed" ? "bg-rose-300" : "bg-emerald-300";
                   const label = status === "processing" ? "Processing..." : status === "failed" ? "Failed" : "Ready";
                   return (
-                    <li key={doc.id} className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 backdrop-blur-xl transition-colors hover:bg-white/[0.07]">
-                      <FileText className="w-3.5 h-3.5 shrink-0 text-emerald-200/70" />
+                    <li key={doc.id} className="group flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 backdrop-blur-xl transition-colors hover:bg-white/[0.06] hover:border-white/[0.14]">
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-white/40" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-emerald-50/90 truncate">{doc.filename}</span>
+                          <span className="text-xs font-medium text-white/80 truncate">{doc.filename}</span>
                           <span className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-tight ${pill}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
                             {label}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[10px] text-emerald-200/60">
+                        <div className="mt-0.5 text-[10px] text-white/35">
                           {doc.chunk_count ?? doc.total_chunks} chunks{doc.total_pages ? ` · ${doc.total_pages} pages` : ""}
                         </div>
                       </div>
@@ -372,7 +372,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                         onClick={() => { void handleDeleteDocument(doc.id, doc.filename); }}
                         aria-label={`Delete ${doc.filename}`}
                         title="Delete document and indexed chunks"
-                        className="shrink-0 rounded-md border border-rose-400/20 bg-rose-500/10 p-1 text-rose-200 opacity-0 transition-all group-hover:opacity-100 hover:bg-rose-500/25"
+                        className="shrink-0 rounded-md border border-rose-400/20 bg-rose-400/10 p-1 text-rose-300 opacity-0 transition-all group-hover:opacity-100 hover:bg-rose-400/20"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -383,63 +383,57 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             )}
           </div>
 
-          <div className="pt-4 border-t border-emerald-500/15">
+          <div className="pt-4 obs-divider">
             <button
               type="button"
               onClick={() => setDemoScenariosOpen((v) => !v)}
               className="w-full flex items-center justify-between mb-3 text-left"
               aria-expanded={demoScenariosOpen}
             >
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">EXECUTIVE PLAYBOOKS</span></h3>
-              {policyLoaded && <span className="text-xs font-medium text-yellow-300">Step 2 ready</span>}
-              <span className="text-emerald-200/60 text-xs">{demoScenariosOpen ? "▾" : "▸"}</span>
+              <h3 className="obs-label flex items-center gap-2 text-white/50"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-white/30"></span>Executive Playbooks</h3>
+              {policyLoaded && <span className="text-xs font-medium text-amber-300">Step 2 ready</span>}
+              <span className="text-white/40 text-xs">{demoScenariosOpen ? "▾" : "▸"}</span>
             </button>
             {demoScenariosOpen && (
               <div className="space-y-2">
               {scenarios.map((s, idx) => {
-                    const isGreen = s.id === "policy-lookup";
-                    const isYellow = s.id === "crm-check";
-                    const isPink = s.id === "high-risk-refund";
+                    const tone = s.id === "high-risk-refund" ? "rose" : s.id === "crm-check" ? "amber" : "emerald";
+                    const toneText = tone === "rose" ? "text-rose-300" : tone === "amber" ? "text-amber-300" : "text-emerald-300";
+                    const toneBg = tone === "rose" ? "bg-rose-400/10 border-rose-400/20" : tone === "amber" ? "bg-amber-400/10 border-amber-400/20" : "bg-emerald-400/10 border-emerald-400/20";
                     return (
                     <button
                       key={s.id}
                       onClick={() => onSendMessage(s.message)}
                       style={{ animationDelay: `${idx * 70}ms` }}
-                      className={`group tilt-3d animate-fade-slide-up w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-sm transition-all duration-300 text-left backdrop-blur-xl backdrop-saturate-150 ${
-                        isPink
-                          ? "bg-pink-500/[0.10] border-pink-400/40 hover:bg-pink-500/[0.16] hover:border-pink-300/60 text-pink-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(236,72,153,0.12)]"
-                          : isYellow
-                          ? "bg-yellow-400/[0.09] border-yellow-400/35 hover:bg-yellow-400/[0.14] hover:border-yellow-300/55 text-yellow-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(250,204,21,0.10)]"
-                          : "bg-emerald-500/[0.09] border-emerald-400/35 hover:bg-emerald-500/[0.14] hover:border-emerald-300/55 text-emerald-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(16,185,129,0.10)]"
-                      }`}
+                      className="group tilt-3d animate-fade-slide-up w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03] text-sm transition-all duration-300 text-left backdrop-blur-xl hover:bg-white/[0.06] hover:border-white/[0.14]"
                     >
-                      <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] ${isPink ? "bg-pink-500/18 border-pink-400/35" : isYellow ? "bg-yellow-400/15 border-yellow-400/35" : "bg-emerald-500/18 border-emerald-400/35"}`}>
+                      <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${toneBg}`}>
                         {s.icon}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className={`font-medium truncate ${isPink ? "text-pink-50" : isYellow ? "text-yellow-50" : "text-emerald-50"}`}>{s.title}</div>
-                        <div className="text-xs text-white/65 truncate mt-1">{s.description}</div>
+                        <div className={`font-medium truncate ${tone === "rose" ? "text-rose-100" : tone === "amber" ? "text-amber-50" : "text-white/90"}`}>{s.title}</div>
+                        <div className="text-xs text-white/45 truncate mt-1">{s.description}</div>
                       </div>
-                      <Play className={`w-3.5 h-3.5 shrink-0 ${isPink ? "text-pink-300/70 group-hover:text-pink-200" : isYellow ? "text-yellow-300/70 group-hover:text-yellow-200" : "text-emerald-300/70 group-hover:text-emerald-200"}`} />
+                      <Play className={`w-3.5 h-3.5 shrink-0 ${toneText} opacity-60 group-hover:opacity-100`} />
                     </button>
-                   );})}
-             </div>
+                  );})}
+              </div>
             )}
-           </div>
+            </div>
          </section>
 
-        <section className="space-y-3">
+<section className="space-y-3">
           <button
             type="button"
             onClick={() => setLiveCrmOpen((v) => !v)}
             className="w-full flex items-center justify-between text-left"
             aria-expanded={liveCrmOpen}
           >
-            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+            <h2 className="obs-label flex items-center gap-2 text-white/50">
               <Database className="w-3.5 h-3.5" />
               <span className="tracking-tight">Connected CRM Accounts</span>
             </h2>
-            <span className="text-emerald-200/60 text-xs">{liveCrmOpen ? "▾" : "▸"}</span>
+            <span className="text-white/40 text-xs">{liveCrmOpen ? "▾" : "▸"}</span>
           </button>
           {liveCrmOpen && (
             <div className="space-y-3">
@@ -447,25 +441,25 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 <select
                   value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50/90 focus:outline-none focus:ring-1 focus:ring-yellow-400/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
+                className="obs-input flex-1 rounded-md px-2.5 py-1.5 text-xs font-medium"
                 aria-label="Filter CRM by status"
               >
-                <option value="all" className="bg-[#0b221a] text-emerald-50/90">All statuses</option>
-                <option value="active" className="bg-[#0b221a] text-emerald-50/90">active</option>
-                <option value="churn_risk" className="bg-[#0b221a] text-emerald-50/90">churn_risk</option>
-                <option value="suspended" className="bg-[#0b221a] text-emerald-50/90">suspended</option>
-                <option value="completed" className="bg-[#0b221a] text-emerald-50/90">completed</option>
-                <option value="pending" className="bg-[#0b221a] text-emerald-50/90">pending</option>
-                <option value="processing" className="bg-[#0b221a] text-emerald-50/90">processing</option>
-                <option value="shipped" className="bg-[#0b221a] text-emerald-50/90">shipped</option>
-                <option value="delivered" className="bg-[#0b221a] text-emerald-50/90">delivered</option>
-                <option value="cancelled" className="bg-[#0b221a] text-emerald-50/90">cancelled</option>
-                <option value="refunded" className="bg-[#0b221a] text-emerald-50/90">refunded</option>
+                <option value="all" className="bg-[#0C1018] text-white/80">All statuses</option>
+                <option value="active" className="bg-[#0C1018] text-white/80">active</option>
+                <option value="churn_risk" className="bg-[#0C1018] text-white/80">churn_risk</option>
+                <option value="suspended" className="bg-[#0C1018] text-white/80">suspended</option>
+                <option value="completed" className="bg-[#0C1018] text-white/80">completed</option>
+                <option value="pending" className="bg-[#0C1018] text-white/80">pending</option>
+                <option value="processing" className="bg-[#0C1018] text-white/80">processing</option>
+                <option value="shipped" className="bg-[#0C1018] text-white/80">shipped</option>
+                <option value="delivered" className="bg-[#0C1018] text-white/80">delivered</option>
+                <option value="cancelled" className="bg-[#0C1018] text-white/80">cancelled</option>
+                <option value="refunded" className="bg-[#0C1018] text-white/80">refunded</option>
               </select>
               <button
                 onClick={() => { void fetchCrm(true); }}
                 disabled={refreshingCrm}
-                className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50/90 hover:bg-white/[0.09] disabled:opacity-50 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
+                className="obs-btn-glass px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
                 title="Refresh CRM data"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshingCrm ? "animate-spin" : ""}`} />
@@ -474,7 +468,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <button
                 onClick={handleReset}
                 disabled={loading}
-                className="btn-sheen flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-400/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/15 disabled:opacity-50 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]"
+                className="obs-btn-glass px-2.5 py-1.5 text-xs font-medium text-rose-300 border-rose-400/20 hover:bg-rose-400/10 disabled:opacity-50"
                 title="Reset demo CRM data"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -488,38 +482,38 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <div className="space-y-2">
               {filteredCustomers.map((c, idx) => {
                 const customerOrders = crm.orders.filter((o) => o.customer_id === c.id);
-                const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "â€”";
+                const latestStatus = customerOrders.length > 0 ? customerOrders[0].status : "—";
                 const expanded = expandedCustomers.has(c.id);
                 return (
-                  <div key={c.id} style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }} className="tilt-3d animate-fade-slide-up rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_8px_20px_rgba(0,0,0,0.16)]">
+                  <div key={c.id} style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }} className="tilt-3d animate-fade-slide-up rounded-xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl backdrop-saturate-150 overflow-hidden transition-colors hover:border-white/[0.14]">
                     <button
                       onClick={() => toggleCustomer(c.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-white/[0.05] transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-3 hover:bg-white/[0.04] transition-colors text-left"
                     >
-                      {expanded ? <ChevronDown className="w-4 h-4 text-emerald-200/60 shrink-0" /> : <ChevronRight className="w-4 h-4 text-emerald-200/60 shrink-0" />}
+                      {expanded ? <ChevronDown className="w-4 h-4 text-white/40 shrink-0" /> : <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-emerald-50 truncate">{c.name}</span>
+                          <span className="text-sm font-medium text-white/90 truncate">{c.name}</span>
                           <StatusBadge status={c.tier} />
                         </div>
-                        <div className="text-xs text-emerald-200/60 mt-1">{customerOrders.length} orders Â· latest: {latestStatus.replace("_", " ")}</div>
+                        <div className="text-xs text-white/40 mt-1">{customerOrders.length} orders · latest: {latestStatus.replace("_", " ")}</div>
                       </div>
                       <StatusBadge status={c.account_status} />
                     </button>
                     {expanded && (
-                      <div className="border-t border-white/10 bg-emerald-500/[0.05] px-3 py-2.5 space-y-2">
+                      <div className="obs-divider bg-white/[0.02] px-3 py-2.5 space-y-2">
                         {customerOrders.length === 0 ? (
-                          <div className="text-xs text-emerald-200/60 py-1">No orders.</div>
+                          <div className="text-xs text-white/40 py-1">No orders.</div>
                         ) : customerOrders.map((o) => (
-                          <div key={o.id} className="tilt-3d flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.04] backdrop-blur-xl px-3 py-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-300">
+                          <div key={o.id} className="tilt-3d flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 transition-colors hover:border-white/[0.14]">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-mono text-emerald-200/60">#{o.id}</span>
-                                <span className="text-xs text-emerald-50/90 truncate">{o.product_name}</span>
+                                <span className="text-xs font-mono text-white/40">#{o.id}</span>
+                                <span className="text-xs text-white/80 truncate">{o.product_name}</span>
                               </div>
-                              <div className="mt-1.5 flex items-center gap-2 text-xs text-emerald-200/60">
-                                <span className="font-mono tabular-nums text-emerald-50/90">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                <span className={o.refund_eligible ? "text-emerald-300" : "text-emerald-200/60"}>
+                              <div className="mt-1.5 flex items-center gap-2 text-xs text-white/40">
+                                <span className="font-mono tabular-nums text-white/80">${Number(o.amount_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className={o.refund_eligible ? "text-emerald-300" : "text-white/40"}>
                                   {o.refund_eligible ? "refund eligible" : "not eligible"}
                                 </span>
                               </div>
@@ -533,25 +527,25 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 );
               })}
               {filteredCustomers.length === 0 && (
-                <div className="py-8 text-center text-emerald-100/75 text-sm border border-dashed border-emerald-500/15 rounded-lg bg-[#0b221a]/50">No customers match this filter.</div>
+                <div className="py-8 text-center text-white/50 text-sm border border-dashed border-white/[0.10] rounded-lg bg-[#0C1018]/40">No customers match this filter.</div>
               )}
             </div>
           )}
 
           {crm && (
-            <div className="p-3 rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 text-xs text-emerald-100/75 shadow-sm">
+            <div className="obs-surface-subtle px-3 py-2.5 text-xs text-white/50">
               <div className="flex justify-between">
                 <span>{crm.customers.length} customers</span>
                 <span>{crm.orders.length} orders</span>
               </div>
-</div>
+            </div>
           )}
         </div>
       )}
-        </section>
+      </section>
       </div>
 
-      <div className="p-4 border-t border-white/10 bg-black/10 backdrop-blur-xl text-xs text-emerald-200/60 leading-relaxed">
+      <div className="p-4 obs-divider bg-[#06080D]/60 backdrop-blur-xl text-xs text-white/40 leading-relaxed">
         Demo CRM seeded with 5 enterprise B2B customers and 8 orders. Expand a customer row to watch order status changes (e.g. <span className="text-rose-300 font-medium">REFUNDED</span>) after approval.
       </div>
     </aside>

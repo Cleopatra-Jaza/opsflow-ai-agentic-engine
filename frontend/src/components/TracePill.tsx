@@ -12,11 +12,11 @@ export function TracePill({ active, name, onClick }: TracePillProps) {
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium border transition-colors ${
         active
-          ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
-          : "bg-slate-900 text-slate-500 border-slate-700/30 hover:bg-slate-800 hover:text-slate-300"
+          ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
+          : "bg-white/[0.05] text-white/45 border-white/[0.10] hover:bg-white/[0.10] hover:text-white/80"
       }`}
     >
-      <span className={`w-2 h-2 rounded-full ${active ? "bg-cyan-400" : "bg-slate-600"}`} />
+      <span className={`w-2 h-2 rounded-full ${active ? "bg-amber-300" : "bg-white/30"}`} />
       {name}
     </button>
   );

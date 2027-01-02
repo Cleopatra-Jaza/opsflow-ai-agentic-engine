@@ -14,20 +14,15 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const allOffline = backend === "offline" && postgres === "offline" && redis === "offline";
   const label = allOk ? "System Healthy" : allOffline ? "System Offline" : "System Degraded";
   const dot = allOk ? "bg-emerald-400" : allOffline ? "bg-rose-400" : "bg-amber-400";
-  const cls = allOk
-    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-    : allOffline
-    ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
-    : "border-amber-500/25 bg-amber-500/10 text-amber-300";
   const title = `Backend: ${backend}\nPostgres: ${postgres}\nRedis: ${redis}`;
 
   return (
     <span
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border backdrop-blur-xl backdrop-saturate-150 whitespace-nowrap shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] ${allOk ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(16,185,129,0.18)]" : allOffline ? "border-rose-400/30 bg-rose-500/12 text-rose-200" : "border-amber-400/30 bg-amber-500/12 text-amber-200"}`}
+      className="obs-surface inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-white/70 whitespace-nowrap"
       title={title}
       aria-label={`System health. ${title.replace(/\n/g, ", ")}`}
     >
-      <span className={`h-2 w-2 rounded-full ${dot} ${allOk ? "shadow-[0_0_10px_rgba(16,185,129,0.9)]" : ""}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
       <span className="tracking-tight">{label}</span>
     </span>
   );
@@ -35,15 +30,15 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.18)]">
-      <div className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">
+    <div className="flex items-center gap-1 rounded-xl border border-white/[0.10] bg-white/[0.04] p-1">
+      <div className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-white/40 uppercase tracking-[0.08em]">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
       </div>
       <button
         type="button"
         onClick={() => onChange("agent")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${role === "agent" ? "bg-white/10 text-emerald-50 border border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]" : "text-emerald-200/60 hover:text-emerald-50/90 hover:bg-white/[0.04]"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 ${role === "agent" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
         aria-pressed={role === "agent"}
         title="Can chat and trigger workflows; cannot approve sensitive actions"
       >
@@ -52,7 +47,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("admin")}
-        className={`btn-sheen px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all duration-300 ${role === "admin" ? "bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white border border-pink-400/50 shadow-lg shadow-pink-500/30" : "text-emerald-200/60 hover:text-emerald-50/90 hover:bg-white/[0.04]"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors duration-200 ${role === "admin" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
         aria-pressed={role === "admin"}
         title="Can approve/reject HITL sensitive actions"
       >
@@ -64,13 +59,13 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
 
 function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onChange: (v: "console" | "dashboard") => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]" role="tablist" aria-label="Workspace view">
+    <div className="flex items-center gap-1 rounded-xl border border-white/[0.10] bg-white/[0.04] p-1" role="tablist" aria-label="Workspace view">
       <button
         type="button"
         role="tab"
         aria-selected={view === "console"}
         onClick={() => onChange("console")}
-        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 ${view === "console" ? "bg-gradient-to-r from-emerald-600/90 to-teal-600/90 text-white shadow-[0_0_16px_rgba(16,185,129,0.35)]" : "text-emerald-200/60 hover:text-emerald-50 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "console" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
       >
         Agent Console
       </button>
@@ -79,7 +74,7 @@ function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onCha
         role="tab"
         aria-selected={view === "dashboard"}
         onClick={() => onChange("dashboard")}
-        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 ${view === "dashboard" ? "bg-gradient-to-r from-pink-600/90 to-fuchsia-600/90 text-white shadow-[0_0_16px_rgba(236,72,153,0.35)]" : "text-emerald-200/60 hover:text-emerald-50 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "dashboard" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
       >
         Executive Dashboard
       </button>
@@ -206,12 +201,11 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
 
   return (
     <>
-      <header onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise sticky top-0 z-40 mx-3 mt-3 h-14 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
-        <div className="glow-layer" />
-        <div className="relative flex h-full items-center justify-between px-4 gap-3">
+      <header onMouseMove={onHoverGlow} className="sticky top-0 z-40 mx-3 mt-3">
+        <div className="obs-surface-subtle flex h-14 items-center justify-between gap-3 rounded-2xl border-b-0 px-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0">
-              <Activity className="w-4 h-4 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center shrink-0">
+              <Activity className="w-4 h-4 text-white/70" />
             </div>
             <div className="min-w-0 hidden sm:block">
               <button
@@ -220,8 +214,8 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
                 title="Back to Overview"
                 className="group flex items-center gap-2 rounded-lg transition-opacity hover:opacity-90"
               >
-                <span className="font-semibold text-[15px] text-emerald-50 tracking-tight">OpsFlow AI</span>
-                <span className="text-[10px] font-semibold bg-pink-500/15 text-pink-200 px-1.5 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl tracking-tight">Agentic Engine</span>
+                <span className="font-semibold text-[15px] text-white tracking-tight">OpsFlow AI</span>
+                <span className="text-[10px] font-semibold bg-white/[0.06] text-white/50 px-1.5 py-0.5 rounded-md border border-white/[0.10] tracking-tight">Agentic Engine</span>
               </button>
             </div>
             <ViewSwitcher view={view} onChange={(next) => onViewChange?.(next)} />
@@ -230,48 +224,48 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
           <div className="flex items-center gap-2 flex-nowrap justify-end min-w-0">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] px-3 py-1.5 text-[11px] text-white/65 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] backdrop-blur-xl"
+              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/[0.10] bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 text-[11px] text-white/60 transition-colors duration-200"
               title="Open command palette (Ctrl+K)"
             >
               <Command className="w-3.5 h-3.5" />
               <span className="tracking-tight">Command</span>
-              <kbd className="ml-1 rounded-md border border-white/10 bg-black/20 px-1.5 py-0.5 font-mono text-[10px] text-white/55">⌘K</kbd>
+              <kbd className="ml-1 rounded-md border border-white/[0.10] bg-black/20 px-1.5 py-0.5 font-mono text-[10px] text-white/40">⌘K</kbd>
             </button>
 
             <SystemHealthBadge health={health} />
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
-              <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
-              <span className="hidden md:inline text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">Tenant</span>
+            <div className="obs-surface-subtle flex items-center gap-2 rounded-xl px-2.5 py-1.5">
+              <Building2 className="w-3.5 h-3.5 text-white/40" />
+              <span className="hidden md:inline text-[11px] text-white/40 uppercase tracking-[0.08em]">Tenant</span>
               <select
                 value={tenantId}
                 onChange={(e) => handleTenantChange(e.target.value as TenantId)}
-                className="bg-transparent text-xs text-emerald-50/90 outline-none cursor-pointer"
+                className="bg-transparent text-xs text-white/80 outline-none cursor-pointer"
                 aria-label="Tenant selector"
                 title="Select tenant context (sends X-Tenant-ID)"
               >
                 {TENANT_OPTIONS.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-[#0b221a] text-emerald-50/90">{t.label}</option>
+                  <option key={t.id} value={t.id} className="bg-[#0C1018] text-white/80">{t.label}</option>
                 ))}
               </select>
             </div>
 
-            <div className="relative flex items-center gap-1.5 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2 py-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
-              <span className="text-[10px] text-yellow-100/75 whitespace-nowrap font-medium uppercase tracking-[0.1em]">Spend</span>
-              <span className={`font-mono tabular-nums text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-yellow-300"}`}>
+            <div className="obs-surface-subtle flex items-center gap-2 rounded-xl px-2.5 py-1.5">
+              <span className="text-[10px] text-white/40 whitespace-nowrap font-medium uppercase tracking-[0.1em]">Spend</span>
+              <span className={`font-mono tabular-nums text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-white/80"}`}>
                 ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)}/${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
               </span>
               <button
                 type="button"
                 onClick={() => setBudgetPopoverOpen((v) => !v)}
-                className="rounded-md border border-yellow-400/30 bg-yellow-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-yellow-100 hover:bg-yellow-400/25 transition-colors"
+                className="rounded-md border border-white/[0.10] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-semibold text-white/70 hover:bg-white/[0.10] transition-colors"
                 title="Set monthly budget cap"
               >
                 Set
               </button>
             </div>
             {budgetPopoverOpen && (
-              <div className="absolute right-12 top-14 z-50 w-64 rounded-xl border border-white/15 bg-[#06140f]/95 backdrop-blur-xl p-3 shadow-2xl">
+              <div className="absolute right-12 top-14 z-50 w-64 rounded-xl border border-white/[0.10] bg-[#0C1018]/95 p-3 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -279,7 +273,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
                     step="0.5"
                     value={budgetInput}
                     onChange={(e) => setBudgetInput(e.target.value)}
-                    className="flex-1 rounded border border-white/10 bg-black/20 px-2 py-1.5 text-[11px] text-emerald-50/90 outline-none font-mono tabular-nums"
+                    className="obs-input flex-1 rounded-md px-2 py-1.5 text-xs font-mono tabular-nums"
                     title="Monthly budget cap (USD)"
                     aria-label="Monthly budget cap USD"
                   />
@@ -287,7 +281,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
                     type="button"
                     onClick={() => { void handleBudgetSave(); setBudgetPopoverOpen(false); }}
                     disabled={budgetSaving}
-                    className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2.5 py-1.5 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
+                    className="obs-btn-glass rounded-md px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
                     title="Update tenant budget cap"
                   >
                     {budgetSaving ? "..." : "Save"}
@@ -296,20 +290,20 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
               </div>
             )}
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
-              <UserCircle2 className={`w-3.5 h-3.5 ${userEmail ? "text-emerald-300" : "text-emerald-200/50"}`} />
-              <span className="hidden md:inline text-[11px] text-emerald-200/60 uppercase tracking-[0.08em]">User</span>
+            <div className="obs-surface-subtle flex items-center gap-2 rounded-xl px-2.5 py-1.5">
+              <UserCircle2 className={`w-3.5 h-3.5 ${userEmail ? "text-white/70" : "text-white/30"}`} />
+              <span className="hidden md:inline text-[11px] text-white/40 uppercase tracking-[0.08em]">User</span>
               {userEmail ? (
-                <span className="hidden md:inline text-xs font-medium text-emerald-50/90 max-w-[150px] truncate tracking-tight" title={userEmail}>
+                <span className="hidden md:inline text-xs font-medium text-white/80 max-w-[150px] truncate tracking-tight" title={userEmail}>
                   {userEmail}
                 </span>
               ) : (
-                <span className="hidden md:inline text-xs text-emerald-200/50">Guest</span>
+                <span className="hidden md:inline text-xs text-white/40">Guest</span>
               )}
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="btn-sheen flex items-center gap-1.5 rounded-lg border border-pink-400/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg shadow-pink-500/25 transition-all hover:from-pink-500 hover:to-fuchsia-500"
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-200 ${userEmail ? "obs-btn-glass" : "obs-btn-primary"}`}
                 title="Sign in to the OpsFlow enterprise workspace"
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -328,7 +322,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
                   : "Sensitive actions over $500 pause for Finance Admin approval. Click to jump to the HITL Approval Queue."
               }
               aria-label="Jump to HITL Approval Queue"
-              className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer ${role === "admin" ? "border-pink-400/35 bg-pink-500/12 text-pink-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_16px_rgba(236,72,153,0.10)]" : "border-white/15 bg-white/[0.05] text-emerald-100/75 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}
+              className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs transition-colors duration-200 ${role === "admin" ? "border-amber-400/25 bg-amber-400/[0.06] text-amber-200/90 hover:bg-amber-400/[0.10]" : "border-white/[0.10] bg-white/[0.04] text-white/60 hover:bg-white/[0.08]"}`}
             >
               <Shield className="w-3.5 h-3.5" />
               <span className="tracking-tight">{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>
@@ -337,7 +331,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
             <button
               onClick={handleReset}
               disabled={resetLoading}
-              className="btn-sheen flex items-center justify-center w-8 h-8 rounded-lg border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl"
+              className="obs-btn-glass flex items-center justify-center w-8 h-8 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
               title={resetLoading ? "Resetting..." : "Reset Demo State"}
             >
               <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />

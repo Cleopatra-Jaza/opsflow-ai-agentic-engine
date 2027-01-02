@@ -50,7 +50,7 @@ function StepBar({ label, value, max, accent }: { label: string; value: number; 
   return (
     <div>
       <div className="flex items-center justify-between text-[11px] mb-1">
-        <span className="text-emerald-100/80 font-medium">{label}</span>
+        <span className="text-white/70 font-medium">{label}</span>
         <span className="font-mono tabular-nums text-white/70">{fmtMoney(value)}</span>
       </div>
       <div className="h-2 rounded-full bg-black/30 border border-white/10 overflow-hidden">
@@ -71,10 +71,10 @@ function StatusPill({ status }: { status: string }) {
     ? "border-amber-400/40 bg-amber-500/15 text-amber-200"
     : s.includes("failed") || s.includes("blocked") || s.includes("denied")
     ? "border-rose-400/40 bg-rose-500/15 text-rose-200"
-    : "border-sky-400/40 bg-sky-500/15 text-sky-200";
+    : "border-white/[0.14] bg-white/[0.05] text-white/70";
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-tight ${cls}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${s.includes("ready") ? "bg-emerald-300" : s.includes("processing") ? "bg-amber-300 animate-pulse" : s.includes("failed") || s.includes("blocked") ? "bg-rose-300" : "bg-sky-300"}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${s.includes("ready") ? "bg-emerald-300" : s.includes("processing") ? "bg-amber-300 animate-pulse" : s.includes("failed") || s.includes("blocked") ? "bg-rose-300" : "bg-white/30"}`} />
       {status || "unknown"}
     </span>
   );
@@ -207,7 +207,7 @@ export default function AnalyticsDashboard() {
       value: fmtInt(totalTokens),
       sub: `${fmtInt(traces.reduce((s, t) => s + Number(t.prompt_tokens || 0), 0))} prompt · ${fmtInt(traces.reduce((s, t) => s + Number(t.completion_tokens || 0), 0))} completion`,
       icon: Zap,
-      accent: "text-yellow-300",
+      accent: "text-white/70",
       bar: Math.min(100, (totalTokens / 100000) * 100),
     },
     {
@@ -215,7 +215,7 @@ export default function AnalyticsDashboard() {
       value: `${fmtInt(piiRedactions)} / ${fmtInt(guardrailBlocks)}`,
       sub: "PII redactions · guardrail blocks",
       icon: ShieldAlert,
-      accent: "text-pink-300",
+      accent: "text-rose-300",
       bar: Math.min(100, (piiRedactions + guardrailBlocks) / 50 * 100),
     },
     {
@@ -223,7 +223,7 @@ export default function AnalyticsDashboard() {
       value: fmtPct(approvalRate),
       sub: `${approvals.length} pending · ${slackLive ? "Slack live" : "Slack simulated"}`,
       icon: CheckCircle2,
-      accent: "text-sky-300",
+      accent: "text-amber-300",
       bar: approvalRate * 100,
     },
   ];
@@ -232,8 +232,8 @@ export default function AnalyticsDashboard() {
     <div className="h-full overflow-y-auto p-4 md:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-semibold text-emerald-50 tracking-tight">Executive Analytics</h1>
-          <p className="text-xs text-emerald-200/60">Tenant-scoped governance, spend, and audit intelligence</p>
+          <h1 className="text-xl md:text-2xl font-semibold text-white tracking-tight">Executive Analytics</h1>
+          <p className="text-xs text-white/50">Tenant-scoped governance, spend, and audit intelligence</p>
         </div>
         <div className="flex items-center gap-2">
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${slackLive ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200" : "border-amber-400/35 bg-amber-500/10 text-amber-200"}`}>
@@ -242,7 +242,7 @@ export default function AnalyticsDashboard() {
           </span>
           <button
             onClick={() => { void exportCompliancePdf(); }}
-            className="btn-sheen flex items-center gap-1.5 rounded-lg border border-pink-400/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-pink-500/25 transition-all hover:from-pink-500 hover:to-fuchsia-500"
+            className="obs-btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" />
             Download Compliance PDF
@@ -261,19 +261,19 @@ export default function AnalyticsDashboard() {
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
-            <div key={k.label} className="rounded-xl border border-white/15 bg-[#0B0F17] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_10px_24px_rgba(0,0,0,0.25)]">
+            <div key={k.label} className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200/60 leading-tight">{k.label}</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 leading-tight">{k.label}</div>
                   <div className={`mt-2 font-mono text-lg font-semibold tabular-nums tracking-tight ${k.accent}`}>{k.value}</div>
-                  <div className="mt-1 text-[11px] text-emerald-200/55">{k.sub}</div>
+                  <div className="mt-1 text-[11px] text-white/50">{k.sub}</div>
                 </div>
-                <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.12] flex items-center justify-center shrink-0">
                   <Icon className={`w-4 h-4 ${k.accent}`} />
                 </span>
               </div>
               <div className="mt-3 h-1.5 rounded-full bg-black/30 border border-white/10 overflow-hidden">
-                <div className={`h-full rounded-full ${k.accent === "text-rose-300" ? "bg-rose-400" : k.accent === "text-pink-300" ? "bg-pink-400" : k.accent === "text-yellow-300" ? "bg-yellow-400" : "bg-gradient-to-r from-emerald-400 to-teal-300"}`} style={{ width: `${k.bar}%` }} />
+                <div className={`h-full rounded-full ${k.accent === "text-rose-300" ? "bg-rose-400" : k.accent === "text-amber-300" ? "bg-amber-400" : "bg-white/60"}`} style={{ width: `${k.bar}%` }} />
               </div>
             </div>
           );
@@ -281,12 +281,12 @@ export default function AnalyticsDashboard() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <section className="rounded-xl border border-white/15 bg-[#0B0F17] p-4 space-y-3">
+        <section className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-300">
+            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
               <BarChart3 className="w-3.5 h-3.5" /> Cost per Workflow Step
             </h2>
-            <span className="text-[11px] text-emerald-200/55 font-mono tabular-nums">total {fmtMoney(totalSpend)}</span>
+            <span className="text-[11px] text-white/50 font-mono tabular-nums">total {fmtMoney(totalSpend)}</span>
           </div>
           <div className="space-y-3">
             {stepCosts.map((s) => (
@@ -295,23 +295,23 @@ export default function AnalyticsDashboard() {
                 label={s.step}
                 value={s.cost}
                 max={maxStepCost}
-                accent={s.step === "RAG Retrieval" ? "bg-emerald-400" : s.step === "LLM Generation" ? "bg-pink-400" : "bg-yellow-400"}
+                accent={s.step === "RAG Retrieval" ? "bg-emerald-400" : s.step === "LLM Generation" ? "bg-white/50" : "bg-amber-400"}
               />
             ))}
           </div>
           <div className="grid grid-cols-3 gap-2 pt-1">
             {stepCosts.map((s) => (
-              <div key={s.step} className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
-                <div className="text-[10px] uppercase tracking-tight text-emerald-200/50 truncate">{s.step}</div>
-                <div className="font-mono text-xs text-emerald-50/90 tabular-nums">{fmtInt(s.count)} runs</div>
+              <div key={s.step} className="rounded-lg border border-white/[0.10] bg-white/[0.03] px-2 py-2 text-center">
+                <div className="text-[10px] uppercase tracking-tight text-white/45 truncate">{s.step}</div>
+                <div className="font-mono text-xs text-white/90 tabular-nums">{fmtInt(s.count)} runs</div>
                 <div className="text-[10px] text-white/50 font-mono tabular-nums">{Math.round(s.latency / Math.max(1, s.count))}ms avg</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-xl border border-white/15 bg-[#0B0F17] p-4 space-y-3">
-          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+        <section className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 space-y-3">
+          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
             <Database className="w-3.5 h-3.5" /> Document Ingestion Health
           </h2>
           <div className="flex items-center gap-2 h-3 overflow-hidden rounded-full border border-white/10 bg-black/30">
@@ -333,39 +333,39 @@ export default function AnalyticsDashboard() {
               <div className="font-mono text-sm text-rose-200 tabular-nums">{docsHealth.failed}</div>
             </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-emerald-200/60">
+          <div className="flex items-center justify-between text-[11px] text-white/50">
             <span>{docsHealth.total} document{docsHealth.total === 1 ? "" : "s"} indexed</span>
             <span className="font-mono tabular-nums">{totalLatency > 0 ? `${Math.round(totalLatency)}ms total` : "no traces"}</span>
           </div>
         </section>
       </div>
 
-      <section className="rounded-xl border border-white/15 bg-[#0B0F17] p-4 space-y-3">
+      <section className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-yellow-300">
+          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
             <FileText className="w-3.5 h-3.5" /> Recent Governance &amp; Audit
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-2 py-1.5">
-              <Search className="w-3.5 h-3.5 text-emerald-200/60" />
+            <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.10] bg-white/[0.04] px-2 py-1.5">
+              <Search className="w-3.5 h-3.5 text-white/45" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter step, status, thread…"
-                className="w-40 bg-transparent text-xs text-emerald-50 outline-none placeholder:text-emerald-200/40"
+                className="w-40 bg-transparent text-xs text-white outline-none placeholder:text-white/40"
                 aria-label="Filter audit entries"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-white/15 bg-white/[0.04] px-2 py-1.5 text-xs text-emerald-50 outline-none"
+              className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-2 py-1.5 text-xs text-white outline-none"
               aria-label="Filter by status"
             >
-              <option value="all" className="bg-[#0B0F17] text-emerald-50/90">All statuses</option>
-              <option value="success" className="bg-[#0B0F17] text-emerald-50/90">success</option>
-              <option value="blocked" className="bg-[#0B0F17] text-emerald-50/90">blocked</option>
-              <option value="processing" className="bg-[#0B0F17] text-emerald-50/90">processing</option>
+              <option value="all" className="bg-[#0C1018] text-white/90">All statuses</option>
+              <option value="success" className="bg-[#0C1018] text-white/90">success</option>
+              <option value="blocked" className="bg-[#0C1018] text-white/90">blocked</option>
+              <option value="processing" className="bg-[#0C1018] text-white/90">processing</option>
             </select>
           </div>
         </div>
@@ -373,7 +373,7 @@ export default function AnalyticsDashboard() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.1em] text-emerald-200/60">
+              <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.1em] text-white/45">
                 <th className="px-2 py-2 font-semibold">Timestamp</th>
                 <th className="px-2 py-2 font-semibold">Action / Step</th>
                 <th className="px-2 py-2 font-semibold">Latency</th>
@@ -385,19 +385,19 @@ export default function AnalyticsDashboard() {
             <tbody>
               {filteredTraces.slice(0, 25).map((t) => (
                 <tr key={t.id} className="border-b border-white/5 hover:bg-white/[0.03] transition-colors">
-                  <td className="px-2 py-2 font-mono text-[11px] text-emerald-200/60 whitespace-nowrap">
+                  <td className="px-2 py-2 font-mono text-[11px] text-white/45 whitespace-nowrap">
                     {t.created_at ? new Date(t.created_at).toLocaleString() : "—"}
                   </td>
-                  <td className="px-2 py-2 text-emerald-50/90">{t.step_name || "—"}</td>
+                  <td className="px-2 py-2 text-white/90">{t.step_name || "—"}</td>
                   <td className="px-2 py-2 font-mono tabular-nums text-white/70">{Math.round(t.latency_ms || 0)}ms</td>
                   <td className="px-2 py-2 font-mono tabular-nums text-white/70">{fmtMoney(t.estimated_cost_usd)}</td>
                   <td className="px-2 py-2"><StatusPill status={t.status} /></td>
-                  <td className="px-2 py-2 font-mono text-[11px] text-emerald-200/50">{t.thread_id ? t.thread_id.slice(0, 10) : "—"}</td>
+                  <td className="px-2 py-2 font-mono text-[11px] text-white/45">{t.thread_id ? t.thread_id.slice(0, 10) : "—"}</td>
                 </tr>
               ))}
               {filteredTraces.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-2 py-8 text-center text-emerald-200/50">
+                  <td colSpan={6} className="px-2 py-8 text-center text-white/50">
                     No audit entries match the current filters.
                   </td>
                 </tr>
@@ -405,13 +405,13 @@ export default function AnalyticsDashboard() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between text-[11px] text-emerald-200/50">
+        <div className="flex items-center justify-between text-[11px] text-white/45">
           <span>Showing {Math.min(25, filteredTraces.length)} of {traces.length} traces</span>
           <span className="flex items-center gap-1.5"><Lock className="w-3 h-3" /> Tenant-isolated</span>
         </div>
       </section>
 
-      {loading && <div className="flex items-center justify-center gap-2 text-xs text-emerald-200/50"><Sparkles className="w-3.5 h-3.5 animate-pulse" /> Refreshing analytics…</div>}
+      {loading && <div className="flex items-center justify-center gap-2 text-xs text-white/40"><Sparkles className="w-3.5 h-3.5 animate-pulse" /> Refreshing analytics…</div>}
     </div>
   );
 }
