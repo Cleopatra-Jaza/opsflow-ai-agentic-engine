@@ -1,15 +1,22 @@
 const API_URL = process.env["NEXT_PUBLIC_API_URL"] || "http://127.0.0.1:8000";
 
 const DEMO_MODE = process.env["NEXT_PUBLIC_DEMO_MODE"] === "true";
+const DEMO_RETRY_MS = 4000;
 let demoFallback = DEMO_MODE;
+let demoFallbackAt = 0;
 
 export const DEMO_FALLBACK_EVENT = "opsflow:demo-fallback";
 
 export function isDemoFallback(): boolean {
-  return DEMO_MODE || demoFallback;
+  return demoActive();
+}
+
+function demoActive(): boolean {
+  return DEMO_MODE || (demoFallback && Date.now() - demoFallbackAt < DEMO_RETRY_MS);
 }
 
 function setDemoFallback(value: boolean): void {
+  if (value) demoFallbackAt = Date.now();
   if (demoFallback === value) return;
   demoFallback = value;
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(DEMO_FALLBACK_EVENT));
@@ -130,7 +137,7 @@ function mockAuthFor(tenantId: TenantId, role: UserRole): AuthState {
 }
 
 export async function demoLogin(tenantId: TenantId = getTenantId(), role: UserRole = getUserRole()): Promise<AuthState> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     const state = mockAuthFor(tenantId, role);
     setLocalAuth(state);
     dispatchAuthState();
@@ -150,6 +157,7 @@ export async function demoLogin(tenantId: TenantId = getTenantId(), role: UserRo
     const data = (await res.json()) as AuthState;
     setLocalAuth(data);
     dispatchAuthState();
+    if (!DEMO_MODE) setDemoFallback(false);
     return data;
   } catch (err) {
     if (isNetworkError(err)) {
@@ -164,7 +172,7 @@ export async function demoLogin(tenantId: TenantId = getTenantId(), role: UserRo
 }
 
 export async function login(email: string, password: string, tenantId: TenantId = getTenantId()): Promise<AuthState> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     const state = mockAuthState({ user_id: email, tenant_id: normalizeTenantId(tenantId), role: roleForEmail(email) });
     setLocalAuth(state);
     dispatchAuthState();
@@ -187,6 +195,7 @@ export async function login(email: string, password: string, tenantId: TenantId 
     const data = (await res.json()) as AuthState;
     setLocalAuth(data);
     dispatchAuthState();
+    if (!DEMO_MODE) setDemoFallback(false);
     return data;
   } catch (err) {
     if (isNetworkError(err)) {
@@ -274,6 +283,7 @@ async function apiFetch<T>(path: string, options?: RequestInit, fallback?: T): P
       } catch {}
       throw new Error(detail);
     }
+    if (!DEMO_MODE) setDemoFallback(false);
     return (await res.json()) as T;
   } catch (err) {
     if (isNetworkError(err)) {
@@ -288,7 +298,7 @@ async function apiFetch<T>(path: string, options?: RequestInit, fallback?: T): P
 }
 
 async function demoOrFetch<T>(path: string, options: RequestInit | undefined, mock: T): Promise<T> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     setDemoFallback(true);
     return mock;
   }
@@ -379,11 +389,11 @@ const MOCK_TRACES: TracesResponse = {
 };
 
 export async function getHealth(): Promise<HealthStatus> {
-  if (DEMO_MODE || demoFallback) return { status: "ok", postgres: "ok", redis: "ok" };
+  if (demoActive()) return { status: "ok", postgres: "ok", redis: "ok" };
   return apiFetch<HealthStatus>("/api/v1/health", undefined, OFFLINE_HEALTH);
 }
 export async function resetCrm(): Promise<{ status: string; customers: number; orders: number }> {
-  if (DEMO_MODE || demoFallback) return { status: "reset", customers: MOCK_CRM.customers.length, orders: MOCK_CRM.orders.length };
+  if (demoActive()) return { status: "reset", customers: MOCK_CRM.customers.length, orders: MOCK_CRM.orders.length };
   return apiFetch<{ status: string; customers: number; orders: number }>("/api/v1/crm/reset", { method: "POST" }, { status: "offline", customers: 0, orders: 0 });
 }
 export async function getCrmOverview(): Promise<CrmOverview> {
@@ -391,7 +401,7 @@ export async function getCrmOverview(): Promise<CrmOverview> {
 }
 
 export async function loadDemoPolicy(): Promise<IngestionResponse> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     return { filename: "Acme_Enterprise_Policy_v4.pdf", total_pages: 42, total_chunks: 18, latency_ms: 640, status: "ready", document_id: 1 };
   }
   try {
@@ -408,7 +418,7 @@ export async function loadDemoPolicy(): Promise<IngestionResponse> {
 }
 
 export async function uploadPdf(file: File): Promise<IngestionResponse> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     const id = 9000 + MOCK_DOCUMENTS.length;
     const now = new Date().toISOString();
     MOCK_DOCUMENTS.unshift({ id, filename: file.name, status: "ready", total_pages: 12, total_chunks: 18, chunk_count: 18, created_at: now, updated_at: now });
@@ -426,12 +436,12 @@ export async function uploadPdf(file: File): Promise<IngestionResponse> {
 }
 
 export async function getDocumentStatuses(): Promise<DocumentIngestionStatus[]> {
-  if (DEMO_MODE || demoFallback) return MOCK_DOCUMENTS;
+  if (demoActive()) return MOCK_DOCUMENTS;
   return demoOrFetch<DocumentIngestionStatus[]>("/api/v1/rag/documents", undefined, MOCK_DOCUMENTS);
 }
 export async function getDocumentStatus(documentId: number): Promise<DocumentIngestionStatus | null> {
   const mock = MOCK_DOCUMENTS.find((doc) => doc.id === documentId) ?? null;
-  if (DEMO_MODE || demoFallback) return mock;
+  if (demoActive()) return mock;
   return demoOrFetch<DocumentIngestionStatus | null>(`/api/v1/rag/documents/${documentId}`, undefined, mock);
 }
 export async function deleteDocument(documentId: number): Promise<void> {
@@ -447,7 +457,7 @@ export async function deleteDocument(documentId: number): Promise<void> {
 }
 export type IntegrationStatus = { slack_configured: boolean; mode: "live" | "simulated"; tenant_id?: string; };
 export async function getIntegrationStatus(): Promise<IntegrationStatus> {
-  if (DEMO_MODE || demoFallback) return { slack_configured: false, mode: "simulated", tenant_id: getTenantId() };
+  if (demoActive()) return { slack_configured: false, mode: "simulated", tenant_id: getTenantId() };
   return apiFetch<IntegrationStatus>("/api/v1/integrations/status", undefined, { slack_configured: false, mode: "simulated" });
 }
 export async function searchRag(query: string, topK?: number, topN?: number): Promise<SearchResponse> { return apiFetch<SearchResponse>("/api/v1/rag/search", { method: "POST", body: JSON.stringify({ query, top_k: topK, top_n: topN }) }, { query, latency_ms: 0, total_candidates: 0, results: [] }); }
@@ -507,7 +517,7 @@ async function simulateAgentStream(
 }
 
 export async function streamAgent(message: string, threadId: string | undefined, onEvent: (event: AgentEvent) => void, onDone?: () => void): Promise<void> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     await simulateAgentStream(message, threadId, onEvent, onDone);
     return;
   }
@@ -515,7 +525,12 @@ export async function streamAgent(message: string, threadId: string | undefined,
   let res: Response;
   try {
     res = await apiFetchRaw("/api/v1/agent/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body });
-  } catch {
+  } catch (err) {
+    if (isNetworkError(err)) {
+      setDemoFallback(true);
+      await simulateAgentStream(message, threadId, onEvent, onDone);
+      return;
+    }
     onEvent({ type: "error", message: `Backend unreachable (${API_URL}). Start the API to enable streaming.` }); onDone?.(); return;
   }
   if (!res.ok || !res.body) {
@@ -552,7 +567,7 @@ export async function streamAgent(message: string, threadId: string | undefined,
 }
 
 export async function getApprovals(): Promise<ApprovalListResponse> {
-  if (DEMO_MODE || demoFallback) return { count: MOCK_PENDING_APPROVALS.length, approvals: [...MOCK_PENDING_APPROVALS] };
+  if (demoActive()) return { count: MOCK_PENDING_APPROVALS.length, approvals: [...MOCK_PENDING_APPROVALS] };
   return demoOrFetch<ApprovalListResponse>("/api/v1/agent/approvals", undefined, { count: MOCK_PENDING_APPROVALS.length, approvals: [...MOCK_PENDING_APPROVALS] });
 }
 
@@ -560,27 +575,33 @@ export const getBudget = getTenantBudget;
 export const getDocuments = getDocumentStatuses;
 export const getIntegrationsStatus = getIntegrationStatus;
 
-export async function approveAction(threadId: string, approved: boolean, reviewerNote?: string, onEvent?: (event: AgentEvent) => void): Promise<{ status: string }> {
-  if (DEMO_MODE || demoFallback) {
-    const index = MOCK_PENDING_APPROVALS.findIndex((item) => item.thread_id === threadId);
-    if (index >= 0) MOCK_PENDING_APPROVALS.splice(index, 1);
-    if (!approved) {
-      onEvent?.({ type: "done" });
-      return { status: "rejected" };
-    }
-    onEvent?.({ type: "trace", node: "orchestrator", detail: "Approval accepted by finance_admin; resuming workflow", latency_ms: 96 });
-    await sleep(160);
-    let full = "";
-    for (const chunk of splitTokens(MOCK_RESUME_ANSWER)) {
-      full += chunk;
-      onEvent?.({ type: "token", content: full });
-      await sleep(26);
-    }
-    onEvent?.({ type: "metrics", latency_ms: 1980, tokens: 486, estimated_cost_usd: 0.0132 });
-    onEvent?.({ type: "answer", content: MOCK_RESUME_ANSWER, citations: mockCitation() });
+async function simulateApproval(
+  threadId: string,
+  approved: boolean,
+  onEvent?: (event: AgentEvent) => void
+): Promise<{ status: string }> {
+  const index = MOCK_PENDING_APPROVALS.findIndex((item) => item.thread_id === threadId);
+  if (index >= 0) MOCK_PENDING_APPROVALS.splice(index, 1);
+  if (!approved) {
     onEvent?.({ type: "done" });
-    return { status: "approved" };
+    return { status: "rejected" };
   }
+  onEvent?.({ type: "trace", node: "orchestrator", detail: "Approval accepted by finance_admin; resuming workflow", latency_ms: 96 });
+  await sleep(160);
+  let full = "";
+  for (const chunk of splitTokens(MOCK_RESUME_ANSWER)) {
+    full += chunk;
+    onEvent?.({ type: "token", content: full });
+    await sleep(26);
+  }
+  onEvent?.({ type: "metrics", latency_ms: 1980, tokens: 486, estimated_cost_usd: 0.0132 });
+  onEvent?.({ type: "answer", content: MOCK_RESUME_ANSWER, citations: mockCitation() });
+  onEvent?.({ type: "done" });
+  return { status: "approved" };
+}
+
+export async function approveAction(threadId: string, approved: boolean, reviewerNote?: string, onEvent?: (event: AgentEvent) => void): Promise<{ status: string }> {
+  if (demoActive()) return simulateApproval(threadId, approved, onEvent);
   try {
     const res = await apiFetchRaw("/api/v1/agent/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ thread_id: threadId, approved, reviewer_note: reviewerNote }) });
     if (!res.ok || !res.body) {
@@ -610,11 +631,17 @@ export async function approveAction(threadId: string, approved: boolean, reviewe
       }
     } finally { reader.releaseLock(); }
     return { status: sawError ? "error" : (approved ? "approved" : "rejected") };
-  } catch { return { status: "offline" }; }
+  } catch (err) {
+    if (isNetworkError(err)) {
+      setDemoFallback(true);
+      return simulateApproval(threadId, approved, onEvent);
+    }
+    return { status: "offline" };
+  }
 }
 
 export async function getTraces(limit?: number): Promise<TracesResponse> {
-  if (DEMO_MODE || demoFallback) return MOCK_TRACES;
+  if (demoActive()) return MOCK_TRACES;
   const params = limit ? `?limit=${limit}` : "";
   return demoOrFetch<TracesResponse>(`/api/v1/agent/traces${params}`, undefined, MOCK_TRACES);
 }
@@ -712,7 +739,7 @@ async function downloadPdfOrFallback(path: string, filename: string, sampleFilen
     }
     downloadBlob(await res.blob(), filename);
   } catch (err) {
-    if (isNetworkError(err) || DEMO_MODE || demoFallback) {
+    if (isNetworkError(err) || demoActive()) {
       setDemoFallback(true);
       downloadBlob(buildSamplePdf(), sampleFilename);
       return;
@@ -730,12 +757,12 @@ export async function exportCompliancePdf(): Promise<void> {
 }
 
 export async function getTenantBudget(): Promise<TenantBudgetStatus | null> {
-  if (DEMO_MODE || demoFallback) return MOCK_BUDGET;
+  if (demoActive()) return MOCK_BUDGET;
   return demoOrFetch<TenantBudgetStatus | null>("/api/v1/tenants/budget", undefined, MOCK_BUDGET);
 }
 
 export async function setTenantBudget(monthlyBudgetUsd: number): Promise<TenantBudgetStatus | null> {
-  if (DEMO_MODE || demoFallback) {
+  if (demoActive()) {
     const budget: TenantBudgetStatus = {
       ...MOCK_BUDGET,
       monthly_budget_usd: monthlyBudgetUsd,

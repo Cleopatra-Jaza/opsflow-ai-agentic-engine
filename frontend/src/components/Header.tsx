@@ -4,7 +4,7 @@ import { Activity, Building2, Command, Lock, RotateCcw, Shield, UserCircle2 } fr
 import { useEffect, useState } from "react";
 import CommandPalette from "@/components/CommandPalette";
 import LoginModal from "@/components/LoginModal";
-import { ensureAuth, exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserEmail, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, AUTH_EVENT, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
+import { ensureAuth, exportAuditCsv, getHealth, getTenantBudget, getTenantId, getUserEmail, getUserRole, HealthStatus, resetCrm, ROLE_EVENT, setTenantBudget, setTenantId, setUserRole, TENANT_EVENT, TENANT_OPTIONS, AUTH_EVENT, DEMO_FALLBACK_EVENT, isDemoFallback, type TenantBudgetStatus, type TenantId, type UserRole } from "@/lib/api";
 
 function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
   const backend = health?.status ?? "unknown";
@@ -94,6 +94,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [budgetPopoverOpen, setBudgetPopoverOpen] = useState(false);
+  const [demoFallback, setDemoFallback] = useState(false);
   const [userEmail, setUserEmail] = useState<string>("");
 
   useEffect(() => {
@@ -199,6 +200,13 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
+  useEffect(() => {
+    const sync = () => setDemoFallback(isDemoFallback());
+    sync();
+    window.addEventListener(DEMO_FALLBACK_EVENT, sync);
+    return () => window.removeEventListener(DEMO_FALLBACK_EVENT, sync);
+  }, []);
+
   return (
     <>
       <header onMouseMove={onHoverGlow} className="sticky top-0 z-40 mx-3 mt-3">
@@ -233,6 +241,16 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
             </button>
 
             <SystemHealthBadge health={health} />
+
+            {demoFallback && (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-white/60"
+                title="Interactive cloud preview running without a live backend"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Cloud Demo Mode
+              </span>
+            )}
 
             <div className="obs-surface-subtle flex items-center gap-2 rounded-xl px-2.5 py-1.5">
               <Building2 className="w-3.5 h-3.5 text-white/40" />

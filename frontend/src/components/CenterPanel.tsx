@@ -166,19 +166,66 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         setStatusText("Paused for human approval");
         onApprovalRequired?.(event.thread_id, event.tool_name, event.tool_args);
         break;
-      case "answer":
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: event.content || "(No response content returned.)",
-            citations: event.citations,
-            node: eventsRef.current[eventsRef.current.length - 1]?.node,
-            latencyMs: eventsRef.current[eventsRef.current.length - 1]?.latencyMs,
-          },
-        ]);
+      case "answer": {
+        const content = event.content || "(No response content returned.)";
+        setMessages((prev) => {
+          const next = [...prev];
+          let anchor = -1;
+          for (let i = next.length - 1; i >= 0; i--) {
+            if (next[i].role === "user" || next[i].role === "operator") {
+              anchor = i;
+              break;
+            }
+          }
+          let existing = -1;
+          for (let i = next.length - 1; i > anchor; i--) {
+            if (next[i].role === "assistant") {
+              existing = i;
+              break;
+            }
+          }
+          if (existing >= 0 && next[next.length - 1].role === "assistant") {
+            next[existing] = { ...next[existing], content, citations: event.citations };
+          } else {
+            next.push({
+              role: "assistant",
+              content,
+              citations: event.citations,
+              node: eventsRef.current[eventsRef.current.length - 1]?.node,
+              latencyMs: eventsRef.current[eventsRef.current.length - 1]?.latencyMs,
+            });
+          }
+          return next;
+        });
         setStatusText(null);
         break;
+      }
+      case "token": {
+        setMessages((prev) => {
+          const next = [...prev];
+          let anchor = -1;
+          for (let i = next.length - 1; i >= 0; i--) {
+            if (next[i].role === "user" || next[i].role === "operator") {
+              anchor = i;
+              break;
+            }
+          }
+          let existing = -1;
+          for (let i = next.length - 1; i > anchor; i--) {
+            if (next[i].role === "assistant") {
+              existing = i;
+              break;
+            }
+          }
+          if (existing >= 0 && next[next.length - 1].role === "assistant") {
+            next[existing] = { ...next[existing], content: event.content };
+          } else {
+            next.push({ role: "assistant", content: event.content, citations: [], node: "agent", latencyMs: 0 });
+          }
+          return next;
+        });
+        break;
+      }
       case "metrics":
         setMessages((prev) => {
           const next = [...prev];
