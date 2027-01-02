@@ -30,7 +30,7 @@ function SystemHealthBadge({ health }: { health: HealthStatus | null }) {
 
 function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-white/[0.10] bg-white/[0.04] p-1">
+    <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] p-1">
       <div className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-white/40 uppercase tracking-[0.08em]">
         <UserCircle2 className="w-3.5 h-3.5" />
         <span>Role</span>
@@ -38,7 +38,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("agent")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 ${role === "agent" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 ${role === "agent" ? "bg-white/[0.12] text-white border border-white/[0.15]" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
         aria-pressed={role === "agent"}
         title="Can chat and trigger workflows; cannot approve sensitive actions"
       >
@@ -47,7 +47,7 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
       <button
         type="button"
         onClick={() => onChange("admin")}
-        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors duration-200 ${role === "admin" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors duration-200 ${role === "admin" ? "bg-white/[0.12] text-white border border-white/[0.15]" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
         aria-pressed={role === "admin"}
         title="Can approve/reject HITL sensitive actions"
       >
@@ -59,13 +59,13 @@ function RoleSwitcher({ role, onChange }: { role: UserRole; onChange: (role: Use
 
 function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onChange: (v: "console" | "dashboard") => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-white/[0.10] bg-white/[0.04] p-1" role="tablist" aria-label="Workspace view">
+    <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] p-1" role="tablist" aria-label="Workspace view">
       <button
         type="button"
         role="tab"
         aria-selected={view === "console"}
         onClick={() => onChange("console")}
-        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "console" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "console" ? "bg-white/[0.12] text-white border border-white/[0.15]" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
       >
         Agent Console
       </button>
@@ -74,7 +74,7 @@ function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onCha
         role="tab"
         aria-selected={view === "dashboard"}
         onClick={() => onChange("dashboard")}
-        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "dashboard" ? "bg-white/[0.10] text-white" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 ${view === "dashboard" ? "bg-white/[0.12] text-white border border-white/[0.15]" : "text-white/50 hover:text-white/80 hover:bg-white/[0.06]"}`}
       >
         Executive Dashboard
       </button>
@@ -224,7 +224,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
           <div className="flex items-center gap-2 flex-nowrap justify-end min-w-0">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/[0.10] bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 text-[11px] text-white/60 transition-colors duration-200"
+              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/[0.10] bg-white/[0.05] hover:bg-white/[0.10] px-3 py-1.5 text-[11px] text-zinc-200 transition-colors duration-200"
               title="Open command palette (Ctrl+K)"
             >
               <Command className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-200 ${userEmail ? "obs-btn-glass" : "obs-btn-primary"}`}
+                className="bg-white text-zinc-950 hover:bg-zinc-200 font-medium border border-white/20 shadow-none flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] transition-colors duration-200"
                 title="Sign in to the OpsFlow enterprise workspace"
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -322,7 +322,7 @@ export default function Header({ view = "console", onViewChange, onBackToLanding
                   : "Sensitive actions over $500 pause for Finance Admin approval. Click to jump to the HITL Approval Queue."
               }
               aria-label="Jump to HITL Approval Queue"
-              className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs transition-colors duration-200 ${role === "admin" ? "border-amber-400/25 bg-amber-400/[0.06] text-amber-200/90 hover:bg-amber-400/[0.10]" : "border-white/[0.10] bg-white/[0.04] text-white/60 hover:bg-white/[0.08]"}`}
+              className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs transition-colors duration-200 ${role === "admin" ? "border-white/[0.14] bg-white/[0.08] text-amber-200/90 hover:bg-white/[0.12]" : "border-white/[0.10] bg-white/[0.04] text-white/60 hover:bg-white/[0.08]"}`}
             >
               <Shield className="w-3.5 h-3.5" />
               <span className="tracking-tight">{role === "admin" ? "HITL approvals enabled" : "Read/act only (no approvals)"}</span>

@@ -8,7 +8,7 @@ type CommandItem = {
   label: string;
   hint?: string;
   icon: React.ReactNode;
-  tone: "emerald" | "pink" | "yellow" | "neutral";
+  tone: "emerald" | "rose" | "amber" | "neutral";
   run: () => void;
 };
 
@@ -36,9 +36,9 @@ export default function CommandPalette({
   const items = useMemo<CommandItem[]>(
     () => [
       { id: "load-policy", label: "Load Sample Policy PDF", hint: "RAG / knowledge base", icon: <FileText className="w-4 h-4" />, tone: "emerald", run: onLoadPolicy },
-      { id: "run-refund", label: "Run High-Risk Refund Scenario ($750)", hint: "HITL approval gate", icon: <ShieldAlert className="w-4 h-4" />, tone: "pink", run: onRunRefundScenario },
+      { id: "run-refund", label: "Run High-Risk Refund Scenario ($750)", hint: "HITL approval gate", icon: <ShieldAlert className="w-4 h-4" />, tone: "rose", run: onRunRefundScenario },
       { id: "switch-role", label: "Switch Role: Finance Admin / Support Agent", hint: "RBAC control", icon: <UserCircle2 className="w-4 h-4" />, tone: "neutral", run: onSwitchRole },
-      { id: "switch-tenant", label: "Switch Tenant: Acme Corp / Globex Inc", hint: "Multi-tenant context", icon: <Building2 className="w-4 h-4" />, tone: "yellow", run: onSwitchTenant },
+      { id: "switch-tenant", label: "Switch Tenant: Acme Corp / Globex Inc", hint: "Multi-tenant context", icon: <Building2 className="w-4 h-4" />, tone: "amber", run: onSwitchTenant },
       { id: "export-csv", label: "Export Compliance Audit CSV", hint: "Audit evidence", icon: <Download className="w-4 h-4" />, tone: "neutral", run: onExportCsv },
     ],
     [onExportCsv, onLoadPolicy, onRunRefundScenario, onSwitchRole, onSwitchTenant]
@@ -86,13 +86,13 @@ export default function CommandPalette({
   const toneClass = (tone: CommandItem["tone"], isActive: boolean) => {
     const map = {
       emerald: isActive ? "border-emerald-400/40 bg-emerald-500/14 text-emerald-50 shadow-[0_0_0_1px_rgba(16,185,129,0.12)]" : "border-transparent hover:border-emerald-400/25 hover:bg-emerald-500/8",
-      pink: isActive ? "border-rose-400/40 bg-rose-400/14 text-rose-50 shadow-[0_0_0_1px_rgba(244,63,94,0.12)]" : "border-transparent hover:border-rose-400/25 hover:bg-rose-400/8",
-      yellow: isActive ? "border-amber-400/40 bg-amber-400/14 text-amber-50 shadow-[0_0_0_1px_rgba(245,158,11,0.10)]" : "border-transparent hover:border-amber-400/25 hover:bg-amber-400/8",
+      rose: isActive ? "border-rose-400/40 bg-rose-400/14 text-rose-50 shadow-[0_0_0_1px_rgba(244,63,94,0.12)]" : "border-transparent hover:border-rose-400/25 hover:bg-rose-400/8",
+      amber: isActive ? "border-amber-400/40 bg-amber-400/14 text-amber-50 shadow-[0_0_0_1px_rgba(245,158,11,0.10)]" : "border-transparent hover:border-amber-400/25 hover:bg-amber-400/8",
       neutral: isActive ? "border-white/[0.28] bg-white/[0.10] text-white" : "border-transparent hover:border-white/[0.14] hover:bg-white/[0.05]",
     } as const;
     return map[tone];
   };
-  const iconTone = (tone: CommandItem["tone"]) => tone === "emerald" ? "text-emerald-300 bg-emerald-500/12 border-emerald-400/25" : tone === "pink" ? "text-rose-300 bg-rose-400/12 border-rose-400/25" : tone === "yellow" ? "text-amber-300 bg-amber-400/12 border-amber-400/25" : "text-white/70 bg-white/[0.06] border-white/[0.12]";
+  const iconTone = (tone: CommandItem["tone"]) => tone === "emerald" ? "text-emerald-300 bg-emerald-500/12 border-emerald-400/25" : tone === "rose" ? "text-rose-300 bg-rose-400/12 border-rose-400/25" : tone === "amber" ? "text-amber-300 bg-amber-400/12 border-amber-400/25" : "text-white/70 bg-white/[0.06] border-white/[0.12]";
 
   return (
     <div className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Command palette">

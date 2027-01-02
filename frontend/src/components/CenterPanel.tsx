@@ -508,7 +508,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="obs-btn-primary px-4 py-3 min-h-[52px] rounded-xl disabled:cursor-not-allowed"
+            className="bg-white text-zinc-950 hover:bg-zinc-200 font-medium border border-white/20 shadow-none px-4 py-3 min-h-[52px] rounded-xl disabled:cursor-not-allowed"
             title={streaming ? "Agent is working" : "Send message"}
           >
             {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}

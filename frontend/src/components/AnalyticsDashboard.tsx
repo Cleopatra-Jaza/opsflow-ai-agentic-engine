@@ -65,13 +65,7 @@ function StepBar({ label, value, max, accent }: { label: string; value: number; 
 
 function StatusPill({ status }: { status: string }) {
   const s = (status || "").toLowerCase();
-  const cls = s.includes("ready")
-    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-    : s.includes("processing")
-    ? "border-amber-400/40 bg-amber-500/15 text-amber-200"
-    : s.includes("failed") || s.includes("blocked") || s.includes("denied")
-    ? "border-rose-400/40 bg-rose-500/15 text-rose-200"
-    : "border-white/[0.14] bg-white/[0.05] text-white/70";
+  const cls = "border-white/[0.12] bg-white/[0.04] text-white/70";
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-tight ${cls}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${s.includes("ready") ? "bg-emerald-300" : s.includes("processing") ? "bg-amber-300 animate-pulse" : s.includes("failed") || s.includes("blocked") ? "bg-rose-300" : "bg-white/30"}`} />
@@ -242,7 +236,7 @@ export default function AnalyticsDashboard() {
           </span>
           <button
             onClick={() => { void exportCompliancePdf(); }}
-            className="obs-btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
+            className="bg-white text-zinc-950 hover:bg-zinc-200 font-medium border border-white/20 shadow-none flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs"
           >
             <Download className="w-3.5 h-3.5" />
             Download Compliance PDF
@@ -320,17 +314,17 @@ export default function AnalyticsDashboard() {
             <div className="bg-rose-400 h-full transition-all" style={{ width: `${docsHealth.total ? (docsHealth.failed / docsHealth.total) * 100 : 0}%` }} />
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2 py-2 text-center">
-              <div className="text-[10px] uppercase text-emerald-200/60">Ready</div>
-              <div className="font-mono text-sm text-emerald-200 tabular-nums">{docsHealth.ready}</div>
+            <div className="rounded-lg border border-white/[0.10] bg-white/[0.03] px-2 py-2 text-center">
+              <div className="text-[10px] uppercase text-white/50">Ready</div>
+              <div className="font-mono text-sm text-emerald-300 tabular-nums">{docsHealth.ready}</div>
             </div>
-            <div className="rounded-lg border border-amber-400/20 bg-amber-500/10 px-2 py-2 text-center">
-              <div className="text-[10px] uppercase text-amber-200/60">Processing</div>
-              <div className="font-mono text-sm text-amber-200 tabular-nums">{docsHealth.processing}</div>
+            <div className="rounded-lg border border-white/[0.10] bg-white/[0.03] px-2 py-2 text-center">
+              <div className="text-[10px] uppercase text-white/50">Processing</div>
+              <div className="font-mono text-sm text-amber-300 tabular-nums">{docsHealth.processing}</div>
             </div>
-            <div className="rounded-lg border border-rose-400/20 bg-rose-500/10 px-2 py-2 text-center">
-              <div className="text-[10px] uppercase text-rose-200/60">Failed</div>
-              <div className="font-mono text-sm text-rose-200 tabular-nums">{docsHealth.failed}</div>
+            <div className="rounded-lg border border-white/[0.10] bg-white/[0.03] px-2 py-2 text-center">
+              <div className="text-[10px] uppercase text-white/50">Failed</div>
+              <div className="font-mono text-sm text-rose-300 tabular-nums">{docsHealth.failed}</div>
             </div>
           </div>
           <div className="flex items-center justify-between text-[11px] text-white/50">

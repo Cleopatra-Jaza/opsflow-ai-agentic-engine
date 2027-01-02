@@ -55,7 +55,7 @@ export default function LoginModal({ open, onClose, onSuccess }: LoginModalProps
         role="dialog"
         aria-modal="true"
         aria-label="Enterprise Login"
-        className="relative w-full max-w-md relative w-full max-w-md rounded-2xl border border-white/[0.10] bg-[#0C1018]/98 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.14)]"
+        className="relative w-full max-w-md rounded-2xl border border-white/[0.10] bg-[#0C1018]/98 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.14)]"
       >
         <div className="glow-layer" />
         <div className="relative space-y-5">

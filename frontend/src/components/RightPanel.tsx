@@ -269,7 +269,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
               <span className="inline-block h-3.5 w-1 rounded-full bg-amber-400/70 mr-0.5"></span><ShieldAlert className="w-3.5 h-3.5 text-amber-300/80" />
               <span className="tracking-tight">HITL Approval Queue</span>
             </h2>
-            <span className={`text-xs font-semibold border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-amber-400/25 bg-amber-400/10 text-amber-300" : "border-white/[0.10] bg-white/[0.04] text-white/50"}`}>
+            <span className={`text-xs font-semibold border px-2 py-0.5 rounded-full ${approvals.length > 0 ? "border-white/[0.12] bg-white/[0.04] text-amber-300" : "border-white/[0.10] bg-white/[0.04] text-white/50"}`}>
               {approvals.length} paused
             </span>
           </div>
@@ -292,7 +292,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 const pending = a.pending_actions[0];
                 const args = pending?.tool_args || {};
                 return (
-                  <div key={a.thread_id} className="tilt-3d animate-fade-slide-up rounded-xl border border-amber-500/25 bg-amber-500/[0.03] backdrop-blur-xl p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] ring-1 ring-white/[0.04]">
+                  <div key={a.thread_id} className="tilt-3d animate-fade-slide-up rounded-xl border border-white/[0.10] bg-white/[0.03] backdrop-blur-xl p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] ring-1 ring-white/[0.04]">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-1.5">
@@ -332,8 +332,8 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
 
                     <div className="mb-3 rounded-lg border border-white/[0.08] bg-white/[0.02]">
                       <div className="flex items-center justify-between gap-2 px-3 pt-2">
-                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${slackMode.slack_configured ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300" : "border-amber-400/25 bg-amber-400/10 text-amber-300"}`}>
-                          <Radio className="w-3 h-3" />
+                        <span className={`inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-white/70`}>
+                          <Radio className={`w-3 h-3 ${slackMode.slack_configured ? "text-emerald-300" : "text-amber-300"}`} />
                           {slackMode.slack_configured ? "Slack: Live Webhook" : "Slack: Simulated"}
                         </span>
                         <span className="text-[10px] text-white/35">HITL notifications</span>
@@ -353,7 +353,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                         <div className="flex items-center gap-2 min-w-0">
                           <BellRing className="w-3.5 h-3.5 text-white/50 shrink-0" />
                           <span className="text-xs font-medium text-white/70 truncate">View Slack Manager Alert Payload</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${a.slack_alert?.status === "sent" ? "border-emerald-400/25 text-emerald-300 bg-emerald-400/10" : a.slack_alert?.status === "failed" ? "border-rose-400/25 text-rose-300 bg-rose-400/10" : "border-white/[0.12] text-white/50 bg-white/[0.04]"}`}>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border border-white/[0.12] bg-white/[0.04] ${a.slack_alert?.status === "sent" ? "text-emerald-300" : a.slack_alert?.status === "failed" ? "text-rose-300" : "text-white/50"}`}>
                             {a.slack_alert?.status || "simulated"}
                           </span>
                         </div>
@@ -380,7 +380,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                         onClick={() => handleApprove(a.thread_id, true, "Approved via dashboard")}
                         disabled={!canApprove || approving.has(a.thread_id)}
                         title={!canApprove ? "Finance Admin role required to approve" : "Approve and execute this action"}
-                        className="obs-btn-primary flex-1 px-3 py-2.5 rounded-lg text-xs font-medium disabled:opacity-50"
+                        className="bg-white text-zinc-950 hover:bg-zinc-200 font-medium border border-white/20 shadow-none flex-1 px-3 py-2.5 rounded-lg text-xs disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {approving.has(a.thread_id) ? "Working..." : "Approve & Execute"}
@@ -389,7 +389,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                         onClick={() => handleApprove(a.thread_id, false, "Rejected via dashboard")}
                         disabled={!canApprove || approving.has(a.thread_id)}
                         title={!canApprove ? "Finance Admin role required to reject" : "Reject this action"}
-                        className="obs-btn-glass flex-1 px-3 py-2.5 rounded-lg text-xs font-medium text-rose-300 border-rose-400/20 hover:bg-rose-400/10 disabled:opacity-50"
+                        className="obs-btn-glass flex-1 px-3 py-2.5 rounded-lg text-xs font-medium disabled:opacity-50"
                       >
                         <TriangleAlert className="w-3.5 h-3.5" />
                         Reject
@@ -481,7 +481,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                           <td className="px-3 py-2.5 text-white/60 font-mono">{totalTokens.toLocaleString()}</td>
                           <td className="px-3 py-2.5 text-white/60 font-mono">${(t.estimated_cost_usd || 0).toFixed(4)}</td>
                           <td className="px-3 py-2.5">
-                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${t.status === "ok" ? "bg-emerald-400/10 text-emerald-300 border-emerald-400/20" : "bg-white/[0.04] text-white/55 border-white/[0.10]"}`}>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border border-white/[0.12] bg-white/[0.04] text-white/70`}>
                               <span className={`w-1.5 h-1.5 rounded-full ${t.status === "ok" ? "bg-emerald-400" : "bg-white/30"}`} />
                               {t.status || "ok"}
                             </span>

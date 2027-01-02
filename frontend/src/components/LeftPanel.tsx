@@ -258,7 +258,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <button
               onClick={handleLoadDemo}
               disabled={loading}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50 ${!policyLoaded ? "obs-btn-primary" : "obs-btn-glass hover:border-white/[0.18]"}`}
+              className="bg-white text-zinc-950 hover:bg-zinc-200 font-medium border border-white/20 shadow-none w-full flex items-center justify-between px-3.5 py-3 rounded-lg border text-sm transition-all disabled:opacity-50"
             >
               <span className="flex items-center gap-2.5">
                 {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-white/70" />}
@@ -297,7 +297,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
                     <span className="text-white/50">{uploadProgress.pages} page(s) &bull; {uploadProgress.chunks} chunk(s) &mdash; {uploadProgress.status}</span>
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${uploadProgress.status === "processing" ? "border-amber-400/25 bg-amber-400/10 text-amber-300" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "border-rose-400/25 bg-rose-400/10 text-rose-300" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"}`}>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.10] bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold uppercase text-white/70">
                       <span className={`h-1.5 w-1.5 rounded-full ${uploadProgress.status === "processing" ? "bg-amber-300 animate-pulse" : uploadProgress.status.startsWith("error") || uploadProgress.status === "offline" ? "bg-rose-300" : "bg-emerald-300"}`} />
                       {uploadProgress.status.startsWith("error") ? "failed" : uploadProgress.status}
                     </span>
@@ -345,11 +345,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               <ul className="space-y-1.5">
                 {documents.map((doc) => {
                   const status = doc.status;
-                  const pill = status === "processing"
-                    ? "border-amber-400/25 bg-amber-400/10 text-amber-300"
-                    : status === "failed"
-                    ? "border-rose-400/25 bg-rose-400/10 text-rose-300"
-                    : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300";
+                  const pill = "border-white/[0.10] bg-white/[0.04] text-white/70";
                   const dot = status === "processing" ? "bg-amber-300 animate-pulse" : status === "failed" ? "bg-rose-300" : "bg-emerald-300";
                   const label = status === "processing" ? "Processing..." : status === "failed" ? "Failed" : "Ready";
                   return (
@@ -411,7 +407,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                         {s.icon}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className={`font-medium truncate ${tone === "rose" ? "text-rose-100" : tone === "amber" ? "text-amber-50" : "text-white/90"}`}>{s.title}</div>
+                        <div className="font-medium truncate text-white/90">{s.title}</div>
                         <div className="text-xs text-white/45 truncate mt-1">{s.description}</div>
                       </div>
                       <Play className={`w-3.5 h-3.5 shrink-0 ${toneText} opacity-60 group-hover:opacity-100`} />
