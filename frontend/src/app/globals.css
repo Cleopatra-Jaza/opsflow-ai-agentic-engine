@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@property --conic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 @layer base {
   :root {
     --background: 8 18 16;
@@ -163,6 +169,39 @@
     background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.10), rgba(250,204,21,0.05) 18%, rgba(236,72,153,0.05) 28%, transparent 55%);
   }
   .cursor-glow:hover .glow-layer { opacity: 1; }
+  .spotlight {
+    position: relative;
+    overflow: hidden;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.16), rgba(250,204,21,0.06) 20%, transparent 60%);
+  }
+  .spotlight:hover::before { opacity: 1; }
+  .conic-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .conic-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--conic-angle, 0deg), transparent 0%, rgba(16,185,129,0.75) 18%, rgba(236,72,153,0.75) 42%, rgba(250,204,21,0.75) 66%, transparent 82%);
+    animation: conicSweep 4.5s linear infinite;
+    z-index: -1;
+    filter: blur(1px);
+    opacity: 0.85;
+  }
+  @keyframes conicSweep {
+    from { --conic-angle: 0deg; }
+    to { --conic-angle: 360deg; }
+  }
 }
 
 @layer utilities {
@@ -238,6 +277,40 @@
   50% { transform: scale(1.15); opacity: .9; }
   100% { transform: scale(0.9); opacity: .35; }
 }
+@keyframes spin3d {
+  from { transform: rotateX(0deg) rotateY(0deg); }
+  to { transform: rotateX(360deg) rotateY(360deg); }
+}
+@keyframes orbitSpin {
+  from { transform: rotateZ(0deg); }
+  to { transform: rotateZ(360deg); }
+}
+@keyframes orbitSpinReverse {
+  from { transform: rotateZ(360deg); }
+  to { transform: rotateZ(0deg); }
+}
+@keyframes shimmerSweep {
+  0% { transform: translateX(-150%) skewX(-18deg); }
+  60%,100% { transform: translateX(250%) skewX(-18deg); }
+}
+@keyframes gridScan {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 0 0, 120px 120px; }
+}
+@keyframes floatBob {
+  0%,100% { transform: translate3d(0,0,0) rotateZ(0deg); }
+  50% { transform: translate3d(0,-10px,0) rotateZ(1.5deg); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes spotlightMove {
+  0% { opacity: 0; transform: translate3d(0,0,0); }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(30px, 20px, 0); }
+}
 @keyframes hitlPulse {
   0% { box-shadow: 0 0 0 0 rgba(236,72,153,0.55), 0 0 18px rgba(236,72,153,0.35); }
   70% { box-shadow: 0 0 0 10px rgba(236,72,153,0), 0 0 28px rgba(236,72,153,0.45); }
@@ -247,6 +320,14 @@
 .animate-orb-delay { animation: orbDriftB 22s ease-in-out infinite; }
 .animate-ring { animation: ringPulse 7s ease-in-out infinite; }
 .animate-ring-delay { animation: ringPulse 9s ease-in-out infinite reverse; }
+.animate-spin-3d { animation: spin3d 14s linear infinite; transform-style: preserve-3d; }
+.animate-orbit { animation: orbitSpin 10s linear infinite; transform-style: preserve-3d; }
+.animate-orbit-reverse { animation: orbitSpinReverse 13s linear infinite; transform-style: preserve-3d; }
+.animate-shimmer { animation: shimmerSweep 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.animate-grid-scan { animation: gridScan 24s linear infinite; }
+.animate-float-bob { animation: floatBob 5.5s ease-in-out infinite; }
+.animate-fade-in-up { animation: fadeInUp 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-spotlight { animation: spotlightMove 9s linear infinite; }
 .hitl-highlight {
   animation: hitlPulse 1.2s ease-out 2;
   border-radius: 0.75rem;
