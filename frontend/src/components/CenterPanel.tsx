@@ -357,26 +357,29 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4" ref={scrollRef}>
         {messages.length === 0 && !streaming && (
-          <div className="glass-card tilt-3d rounded-2xl border border-white/15 p-5 text-sm text-emerald-100/75 animate-fade-slide-up">
-            <div className="text-emerald-50 font-medium mb-1">Ready for a live ops run</div>
-            <div className="text-xs text-emerald-100/75 leading-relaxed">Use the guided flow on the left, or start with a quick prompt below. Answers stream here with evidence citations and execution traces.</div>
-            <div className="mt-4 flex flex-wrap gap-2">
+          <div className="glass-card tilt-3d rounded-2xl border border-white/15 p-6 text-sm text-emerald-100/75 animate-fade-slide-up flex flex-col items-center justify-center text-center min-h-[50vh] gap-5">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_32px_rgba(236,72,153,0.2)]">
+              <Sparkles className="w-7 h-7 text-pink-300" />
+            </div>
+            <div>
+              <div className="text-emerald-50 font-semibold text-lg mb-1">Ready for a live ops run</div>
+              <div className="text-xs text-emerald-100/75 leading-relaxed max-w-md">Use the guided flow on the left, or start with a quick prompt below. Answers stream here with evidence citations and execution traces.</div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
               {[
-                "Check Order #2002 refund eligibility",
-                "Summarize SLA credit tiers",
-                "List enterprise VIP customers",
-              ].map((prompt) => (
+                { prompt: "Check Order #2002 refund eligibility", icon: "🔍", title: "Refund Eligibility", desc: "Check order status and policy rules" },
+                { prompt: "Summarize SLA credit tiers", icon: "📄", title: "SLA Tiers", desc: "Policy-grounded SLA credits" },
+                { prompt: "List enterprise VIP customers", icon: "👥", title: "VIP Customers", desc: "CRM lookup & order history" },
+              ].map((p) => (
                 <button
-                  key={prompt}
+                  key={p.prompt}
                   type="button"
-                  onClick={() => { setInput(prompt); void startStream(prompt); }}
-                  className={`btn-sheen tilt-3d inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] ${
-                    prompt.includes("Order") ? "border-pink-400/45 bg-pink-500/15 text-pink-100 hover:bg-pink-500/25" :
-                    prompt.includes("SLA") ? "border-yellow-400/45 bg-yellow-400/15 text-yellow-100 hover:bg-yellow-400/25" :
-                    "border-emerald-400/45 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"
-                  }`}
+                  onClick={() => { setInput(p.prompt); void startStream(p.prompt); }}
+                  className="btn-sheen tilt-3d group flex flex-col items-start gap-2 rounded-xl border border-white/15 bg-white/[0.05] p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.09] shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
                 >
-                  {prompt}
+                  <span className="text-2xl">{p.icon}</span>
+                  <span className="text-sm font-semibold text-emerald-50">{p.title}</span>
+                  <span className="text-[11px] text-emerald-200/60">{p.desc}</span>
                 </button>
               ))}
             </div>
@@ -492,22 +495,22 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
 
       <div className="px-4 py-3 border-t border-white/10 bg-white/[0.04] backdrop-blur-xl">
         <form onSubmit={handleSend} className="flex items-end gap-2 min-w-0">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={streaming}
-            placeholder={streaming ? "Agent is working..." : "Ask about policies, CRM, refunds..."}
-            className="flex-1 min-w-0 w-0 px-4 py-3 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50 placeholder:text-white/35 focus:ring-2 focus:ring-pink-500/30 focus:border-pink-400/50 outline-none text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
-          />
-          <button
-            type="submit"
-            disabled={streaming || !input.trim()}
-            className="btn-sheen tilt-3d px-4 py-3 rounded-xl border border-pink-400/45 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.99] shadow-lg shadow-pink-500/25"
-          >
-            {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-          </button>
-        </form>
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={streaming}
+              placeholder={streaming ? "Agent is working..." : "Ask about policies, CRM, refunds..."}
+              className="flex-1 min-w-0 w-0 px-4 py-3 min-h-[52px] rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50 placeholder:text-white/35 focus:ring-2 focus:ring-pink-500/30 focus:border-pink-400/50 outline-none text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
+            />
+            <button
+              type="submit"
+              disabled={streaming || !input.trim()}
+              className="btn-sheen tilt-3d px-4 py-3 min-h-[52px] rounded-xl border border-pink-400/45 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.99] shadow-lg shadow-pink-500/25"
+            >
+              {streaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+            </button>
+          </form>
         <div className="mt-2 flex items-center gap-2 text-xs text-emerald-200/60">
           <span className="font-mono">thread: {threadId ?? "new"}</span>
           {streaming && <span className="text-pink-300">streaming</span>}

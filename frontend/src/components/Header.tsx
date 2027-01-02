@@ -98,6 +98,7 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
   const [budgetSaving, setBudgetSaving] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [budgetPopoverOpen, setBudgetPopoverOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string>("");
 
   useEffect(() => {
@@ -205,23 +206,23 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
 
   return (
     <>
-      <header onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise sticky top-0 z-40 mx-3 mt-3 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
+      <header onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise sticky top-0 z-40 mx-3 mt-3 h-14 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.28)]">
         <div className="glow-layer" />
-        <div className="relative flex items-center justify-between px-6 py-3.5 gap-4">
+        <div className="relative flex h-full items-center justify-between px-4 gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0 animate-float-3d">
-              <Activity className="w-5 h-5 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/20 via-pink-500/20 to-yellow-400/20 border border-white/20 flex items-center justify-center shadow-[0_0_28px_rgba(236,72,153,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] shrink-0">
+              <Activity className="w-4 h-4 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="font-semibold text-[17px] text-emerald-50 tracking-tight">OpsFlow AI</span>
-                <span className="text-[11px] font-semibold bg-pink-500/15 text-pink-200 px-2 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl tracking-tight">Agentic Engine</span>
+            <div className="min-w-0 hidden sm:block">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-[15px] text-emerald-50 tracking-tight">OpsFlow AI</span>
+                <span className="text-[10px] font-semibold bg-pink-500/15 text-pink-200 px-1.5 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl tracking-tight">Agentic Engine</span>
               </div>
-              <div className="text-[11px] text-emerald-200/55 mt-0.5 truncate tracking-[0.01em]">Policy-grounded operations with human approval controls</div>
             </div>
+            <ViewSwitcher view={view} onChange={(next) => onViewChange?.(next)} />
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          <div className="flex items-center gap-2 flex-nowrap justify-end min-w-0">
             <button
               onClick={() => setPaletteOpen(true)}
               className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] px-3 py-1.5 text-[11px] text-white/65 transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] backdrop-blur-xl"
@@ -233,8 +234,6 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
             </button>
 
             <SystemHealthBadge health={health} />
-
-            <ViewSwitcher view={view} onChange={(next) => onViewChange?.(next)} />
 
             <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
               <Building2 className="w-3.5 h-3.5 text-emerald-300/80" />
@@ -252,37 +251,45 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
               </select>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
-              <span className="text-[10px] text-yellow-100/75 whitespace-nowrap font-medium uppercase tracking-[0.1em]">AI Spend</span>
+            <div className="relative flex items-center gap-1.5 rounded-xl border border-yellow-400/35 bg-yellow-400/10 backdrop-blur-xl backdrop-saturate-150 px-2 py-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_20px_rgba(250,204,21,0.10)]">
+              <span className="text-[10px] text-yellow-100/75 whitespace-nowrap font-medium uppercase tracking-[0.1em]">Spend</span>
               <span className={`font-mono tabular-nums text-xs whitespace-nowrap ${budget?.exceeded ? "text-rose-300" : "text-yellow-300"}`}>
-                ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)} / ${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
+                ${Number(budget?.month_to_date_spend_usd ?? 0).toFixed(2)}/${Number(budget?.monthly_budget_usd ?? 10).toFixed(0)}
               </span>
-              <div className="h-1.5 w-16 rounded-full bg-black/20 overflow-hidden border border-white/10" title="Monthly tenant AI spend">
-                <div
-                  className={`h-full rounded-full ${budget?.exceeded ? "bg-rose-400" : "bg-gradient-to-r from-yellow-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.7)]"}`}
-                  style={{ width: `${Math.min(100, ((budget?.month_to_date_spend_usd ?? 0) / Math.max(0.0001, budget?.monthly_budget_usd ?? 10)) * 100)}%` }}
-                />
-              </div>
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                value={budgetInput}
-                onChange={(e) => setBudgetInput(e.target.value)}
-                className="w-14 rounded border border-white/10 bg-black/20 px-1.5 py-1 text-[11px] text-emerald-50/90 outline-none font-mono tabular-nums"
-                title="Monthly budget cap (USD)"
-                aria-label="Monthly budget cap USD"
-              />
               <button
                 type="button"
-                onClick={() => { void handleBudgetSave(); }}
-                disabled={budgetSaving}
-                className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2 py-1 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
-                title="Update tenant budget cap"
+                onClick={() => setBudgetPopoverOpen((v) => !v)}
+                className="rounded-md border border-yellow-400/30 bg-yellow-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-yellow-100 hover:bg-yellow-400/25 transition-colors"
+                title="Set monthly budget cap"
               >
-                {budgetSaving ? "..." : "Set"}
+                Set
               </button>
             </div>
+            {budgetPopoverOpen && (
+              <div className="absolute right-12 top-14 z-50 w-64 rounded-xl border border-white/15 bg-[#06140f]/95 backdrop-blur-xl p-3 shadow-2xl">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={budgetInput}
+                    onChange={(e) => setBudgetInput(e.target.value)}
+                    className="flex-1 rounded border border-white/10 bg-black/20 px-2 py-1.5 text-[11px] text-emerald-50/90 outline-none font-mono tabular-nums"
+                    title="Monthly budget cap (USD)"
+                    aria-label="Monthly budget cap USD"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => { void handleBudgetSave(); setBudgetPopoverOpen(false); }}
+                    disabled={budgetSaving}
+                    className="btn-sheen rounded-lg border border-yellow-400/40 bg-yellow-400/15 px-2.5 py-1.5 text-[11px] font-semibold text-yellow-100 hover:bg-yellow-400/25 disabled:opacity-50 transition-all duration-300"
+                    title="Update tenant budget cap"
+                  >
+                    {budgetSaving ? "..." : "Save"}
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] backdrop-blur-xl backdrop-saturate-150 px-2.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)]">
               <UserCircle2 className={`w-3.5 h-3.5 ${userEmail ? "text-emerald-300" : "text-emerald-200/50"}`} />
@@ -325,10 +332,10 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
             <button
               onClick={handleReset}
               disabled={resetLoading}
-              className="btn-sheen flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_18px_rgba(0,0,0,0.16)] backdrop-blur-xl"
+              className="btn-sheen flex items-center justify-center w-8 h-8 rounded-lg border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-emerald-50/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl"
+              title={resetLoading ? "Resetting..." : "Reset Demo State"}
             >
               <RotateCcw className={`w-3.5 h-3.5 ${resetLoading ? "animate-spin" : ""}`} />
-              {resetLoading ? "Resetting..." : "Reset Demo State"}
             </button>
           </div>
         </div>

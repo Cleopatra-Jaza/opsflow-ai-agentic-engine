@@ -124,6 +124,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const [traces, setTraces] = useState<TraceEntry[]>([]);
   const [approving, setApproving] = useState<Set<string>>(new Set());
   const [expandedSlack, setExpandedSlack] = useState<Set<string>>(new Set());
+  const [expandedParams, setExpandedParams] = useState<Set<string>>(new Set());
   const [role, setRole] = useState<UserRole>("admin");
   const [slackMode, setSlackMode] = useState<{ slack_configured: boolean; mode: "live" | "simulated" }>({ slack_configured: false, mode: "simulated" });
   const canApprove = role === "admin";
@@ -308,11 +309,25 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       {Object.keys(args).length === 0 ? (
                         <div className="text-xs text-emerald-200/60">No parameters.</div>
                       ) : Object.entries(args).map(([k, v]) => (
-                        <div key={k} className="flex items-start gap-2 text-xs">
+                        <div key={k} className={`flex items-start gap-2 text-xs ${!expandedParams.has(a.thread_id) && (k === "body" || k === "message" || k === "content") ? "line-clamp-2" : ""}`}>
                           <span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/20 text-emerald-100/75 font-mono shrink-0">{k}</span>
                           <span className="text-emerald-50/90 break-words [overflow-wrap:anywhere] leading-5 min-w-0">{typeof v === "string" ? v : JSON.stringify(v)}</span>
                         </div>
                       ))}
+                      {Object.keys(args).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedParams((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(a.thread_id)) next.delete(a.thread_id);
+                            else next.add(a.thread_id);
+                            return next;
+                          })}
+                          className="text-[10px] font-medium text-emerald-300 hover:text-emerald-200"
+                        >
+                          {expandedParams.has(a.thread_id) ? "Show less" : "Show details"}
+                        </button>
+                      )}
                     </div>
 
                     <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/5">
@@ -399,24 +414,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 Shield: PII Redaction Active
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => { void handleExportAuditPdf(); }}
-                className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-100 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] whitespace-nowrap"
-                title="Download detailed Execution Trace & Audit Log PDF"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-300" />
-                Audit PDF
-              </button>
-              <button
-                onClick={() => { void handleExportCompliancePdf(); }}
-                className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-xs font-medium transition-colors shadow-lg shadow-pink-500/25 whitespace-nowrap"
-                title="Download Executive Compliance & Governance Summary PDF"
-              >
-                <Download className="w-3.5 h-3.5 text-pink-100" />
-                Compliance PDF
-              </button>
-            </div>
+            <div className="grid grid-cols-2 gap-2" />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
@@ -501,6 +499,27 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
 
       <div className="p-3 border-t border-white/10 bg-black/10 backdrop-blur-xl text-[11px] text-emerald-200/60 leading-relaxed">
         <span className="tracking-tight">Human-in-the-Loop gate active.</span> Sensitive actions (refunds &gt; $500, outbound email) pause for operator approval.
+      </div>
+      <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#06140f]/95 backdrop-blur-xl px-3 py-2">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-100/75 mb-1.5">Execution Trace &amp; Cost Exports</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => { void handleExportAuditPdf(); }}
+            className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-100 text-xs font-semibold transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)] whitespace-nowrap"
+            title="Download detailed Execution Trace & Audit Log PDF"
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-300" />
+            Audit PDF
+          </button>
+          <button
+            onClick={() => { void handleExportCompliancePdf(); }}
+            className="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md border border-pink-500/40 bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-xs font-medium transition-colors shadow-lg shadow-pink-500/25 whitespace-nowrap"
+            title="Download Executive Compliance & Governance Summary PDF"
+          >
+            <Download className="w-3.5 h-3.5 text-pink-100" />
+            Compliance PDF
+          </button>
+        </div>
       </div>
     </div>
   );

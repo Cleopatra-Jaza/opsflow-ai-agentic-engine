@@ -71,6 +71,8 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const [refreshingCrm, setRefreshingCrm] = useState(false);
   const [expandedCustomers, setExpandedCustomers] = useState<Set<number>>(new Set());
   const [showPolicyPreview, setShowPolicyPreview] = useState(false);
+  const [demoScenariosOpen, setDemoScenariosOpen] = useState(true);
+  const [liveCrmOpen, setLiveCrmOpen] = useState(true);
 
   const policyLoaded = !!uploadProgress && !uploadProgress.status.startsWith("error") && uploadProgress.status !== "offline";
 
@@ -252,29 +254,6 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
     <aside className="flex flex-col h-full border-r border-emerald-500/15 bg-[#06140f]/70 backdrop-blur-sm overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
-          <div className="rounded-xl border border-emerald-500/20 bg-[#0b221a]/90 p-4 shadow-md">
-            <div className="flex items-center justify-between mb-2.5 gap-2">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">2-Step Demo Guide</span></h2>
-              <span className="text-xs text-emerald-200/60">~60 sec</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className={`rounded-xl border px-3 py-2.5 backdrop-blur-xl transition-all duration-300 ${!policyLoaded ? "border-emerald-400/45 bg-emerald-500/15 ring-1 ring-emerald-400/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(16,185,129,0.12)]" : "border-emerald-400/25 bg-emerald-500/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"}`}>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                  {policyLoaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
-                  <span className="text-emerald-300">STEP 1</span>
-                </div>
-                <div className="text-xs text-emerald-50 font-medium mt-1.5">{policyLoaded ? "Policy Ready" : "Load Policy PDF"}</div>
-              </div>
-              <div className={`rounded-xl border px-3 py-2.5 backdrop-blur-xl transition-all duration-300 ${policyLoaded ? "border-yellow-400/45 bg-yellow-400/15 ring-1 ring-yellow-400/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_0_18px_rgba(250,204,21,0.10)]" : "border-yellow-400/20 bg-yellow-400/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]"}`}>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                  <span className={`w-1.5 h-1.5 rounded-full ${policyLoaded ? "bg-yellow-300 animate-pulse shadow-[0_0_10px_rgba(250,204,21,0.8)]" : "bg-yellow-500/40"}`} />
-                  <span className={policyLoaded ? "text-yellow-200" : "text-yellow-200/60"}>STEP 2</span>
-                </div>
-                <div className={`text-xs mt-1.5 font-medium ${policyLoaded ? "text-yellow-50" : "text-yellow-100/50"}`}>Run Agent Scenario</div>
-              </div>
-            </div>
-          </div>
-
           <div className="space-y-2">
             <button
               onClick={handleLoadDemo}
@@ -405,11 +384,18 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
           </div>
 
           <div className="pt-4 border-t border-emerald-500/15">
-            <div className="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              onClick={() => setDemoScenariosOpen((v) => !v)}
+              className="w-full flex items-center justify-between mb-3 text-left"
+              aria-expanded={demoScenariosOpen}
+            >
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">1-Click Demo Scenarios</span></h3>
               {policyLoaded && <span className="text-xs font-medium text-yellow-300">Step 2 ready</span>}
-            </div>
-            <div className="space-y-2">
+              <span className="text-emerald-200/60 text-xs">{demoScenariosOpen ? "▾" : "▸"}</span>
+            </button>
+            {demoScenariosOpen && (
+              <div className="space-y-2">
               {scenarios.map((s, idx) => {
                     const isGreen = s.id === "policy-lookup";
                     const isYellow = s.id === "crm-check";
@@ -436,20 +422,30 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                       </div>
                       <Play className={`w-3.5 h-3.5 shrink-0 ${isPink ? "text-pink-300/70 group-hover:text-pink-200" : isYellow ? "text-yellow-300/70 group-hover:text-yellow-200" : "text-emerald-300/70 group-hover:text-emerald-200"}`} />
                     </button>
-                  );})}
-            </div>
-          </div>
-        </section>
+                   );})}
+             </div>
+            )}
+           </div>
+         </section>
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setLiveCrmOpen((v) => !v)}
+            className="w-full flex items-center justify-between text-left"
+            aria-expanded={liveCrmOpen}
+          >
             <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               <Database className="w-3.5 h-3.5" />
               <span className="tracking-tight">Live CRM</span>
             </h2>
-            <div className="flex items-center gap-2">
-              <select
-                value={statusFilter}
+            <span className="text-emerald-200/60 text-xs">{liveCrmOpen ? "▾" : "▸"}</span>
+          </button>
+          {liveCrmOpen && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <select
+                  value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 bg-white/[0.05] backdrop-blur-xl text-emerald-50/90 focus:outline-none focus:ring-1 focus:ring-yellow-400/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)]"
                 aria-label="Filter CRM by status"
@@ -485,7 +481,6 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 Reset
               </button>
             </div>
-          </div>
 
           {!crm ? (
             <CrmSkeleton />
@@ -549,8 +544,10 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
                 <span>{crm.customers.length} customers</span>
                 <span>{crm.orders.length} orders</span>
               </div>
-            </div>
+</div>
           )}
+        </div>
+      )}
         </section>
       </div>
 
