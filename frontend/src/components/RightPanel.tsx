@@ -3,6 +3,7 @@
 import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, Radio, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { exportAuditPdf, exportCompliancePdf, getApprovals, getIntegrationStatus, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import Card3D from "@/components/Card3D";
 
 function RiskBadge() {
   return (
@@ -292,7 +293,8 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                 const pending = a.pending_actions[0];
                 const args = pending?.tool_args || {};
                 return (
-                  <div key={a.thread_id} className="tilt-3d animate-fade-slide-up rounded-xl border border-white/[0.10] bg-white/[0.03] backdrop-blur-xl p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] ring-1 ring-white/[0.04]">
+                  <Card3D key={a.thread_id} maxTilt={4} className="tilt-3d animate-card-in">
+                  <div className="rounded-xl border border-white/[0.10] bg-white/[0.03] backdrop-blur-xl p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] ring-1 ring-white/[0.04]">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-1.5">
@@ -396,6 +398,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
                       </button>
                     </div>
                   </div>
+                  </Card3D>
                 );
               })}
             </div>

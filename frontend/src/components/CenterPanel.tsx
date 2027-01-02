@@ -1,4 +1,5 @@
 ﻿"use client";
+import Card3D from "@/components/Card3D";
 
 import { ArrowRight, Bot, CheckCircle2, Clock, Loader2, RefreshCw, Search, ShieldAlert, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -371,16 +372,17 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                 { prompt: "Summarize SLA credit tiers", icon: "📄", title: "SLA Tiers", desc: "Policy-grounded SLA credits" },
                 { prompt: "List enterprise VIP customers", icon: "👥", title: "VIP Customers", desc: "CRM lookup & order history" },
               ].map((p) => (
+                <Card3D key={p.prompt} maxTilt={4}>
                 <button
-                  key={p.prompt}
                   type="button"
                   onClick={() => { setInput(p.prompt); void startStream(p.prompt); }}
-                  className="obs-btn-glass tilt-3d group flex flex-col items-start gap-2 rounded-xl p-4 text-left"
+                  className="obs-btn-glass tilt-3d group flex flex-col items-start gap-2 rounded-xl p-4 text-left animate-card-in"
                 >
                   <span className="text-2xl">{p.icon}</span>
                   <span className="text-sm font-semibold text-white/90">{p.title}</span>
                   <span className="text-[11px] text-white/50">{p.desc}</span>
                 </button>
+                </Card3D>
               ))}
             </div>
           </div>
@@ -419,7 +421,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             }
             return (
               <div key={idx} className="flex justify-end">
-                <div className="animate-fade-slide-up max-w-[92%] xl:max-w-[86%] min-w-0 rounded-2xl rounded-br-md bg-white/[0.06] border border-white/[0.10] backdrop-blur-xl px-4 py-3 text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words [overflow-wrap:anywhere] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.14)] transition-colors duration-300 hover:border-white/[0.18]">
+                <div className="animate-fade-slide-up max-w-[92%] xl:max-w-[86%] min-w-0 animate-card-in rounded-2xl rounded-br-md bg-white/[0.06] border border-white/[0.10] backdrop-blur-xl px-4 py-3 text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words [overflow-wrap:anywhere] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.14)] transition-colors duration-300 hover:border-white/[0.18]">
                   {msg.content}
                 </div>
               </div>
@@ -431,7 +433,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
               <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.12] flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
                 <Bot className="w-4 h-4 text-white/70" />
               </div>
-              <div className="animate-fade-slide-up flex-1 min-w-0 max-w-full overflow-hidden rounded-2xl rounded-tl-md bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:border-white/[0.14] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_14px_28px_rgba(0,0,0,0.22)]">
+              <div className="animate-fade-slide-up flex-1 min-w-0 max-w-full overflow-hidden animate-card-in rounded-2xl rounded-tl-md bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:border-white/[0.14] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_14px_28px_rgba(0,0,0,0.22)]">
                 <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
                   <RichAssistantContent content={msg.content} />
                 </div>

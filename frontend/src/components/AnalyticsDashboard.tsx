@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Card3D from "@/components/Card3D";
 import {
   BarChart3,
   CheckCircle2,
@@ -223,7 +224,7 @@ export default function AnalyticsDashboard() {
   ];
 
   return (
-    <div className="h-full overflow-y-auto p-4 md:p-6 space-y-4">
+    <div className="h-full overflow-y-auto p-4 md:p-6 space-y-4 animate-card-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-xl md:text-2xl font-semibold text-white tracking-tight">Executive Analytics</h1>
@@ -255,7 +256,8 @@ export default function AnalyticsDashboard() {
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
-            <div key={k.label} className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
+            <Card3D key={k.label} maxTilt={4} className="animate-card-in">
+            <div className="obs-surface tilt-3d rounded-xl border border-white/[0.08] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50 leading-tight">{k.label}</div>
@@ -270,6 +272,7 @@ export default function AnalyticsDashboard() {
                 <div className={`h-full rounded-full ${k.accent === "text-rose-300" ? "bg-rose-400" : k.accent === "text-amber-300" ? "bg-amber-400" : "bg-white/60"}`} style={{ width: `${k.bar}%` }} />
               </div>
             </div>
+            </Card3D>
           );
         })}
       </div>
