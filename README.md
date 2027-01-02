@@ -41,6 +41,28 @@ flowchart LR
     H --> E
 ```
 
+## Product Walkthrough & Visual Showcase
+
+A guided tour of the four primary surfaces plus the two client reports generated from the audit log. Every image is stored in `docs/screenshots/` under the exact filename shown; all data is tenant-scoped and rendered from the current JWT session.
+
+### Core UI screens
+
+| Screen | Screenshot | Filename | What you see |
+| --- | --- | --- | --- |
+| **3D Interactive Governance Landing** | ![3D Interactive Governance Landing](docs/screenshots/intro-3d.png) | `intro-3d.png` | Obsidian landing page with a live WebGL governance core, the four-step pipeline, and a single path into the demo console. |
+| **Zero-Trust Enterprise Login & JWT RBAC** | ![Zero-Trust Enterprise Login & JWT RBAC](docs/screenshots/enterprise-login.png) | `enterprise-login.png` | Dark enterprise login with tenant selection, JWT issuance, and role-aware access (`support_agent` vs `finance_admin`). |
+| **Autonomous Operations Console & HITL Gate** | ![Autonomous Operations Console & HITL Gate](docs/screenshots/operations-console.png) | `operations-console.png` | RAG chat with citations and streaming traces, plus the human-in-the-loop approval queue for sensitive actions such as refunds and outbound email. |
+| **Executive FinOps & Telemetry Dashboard** | ![Executive FinOps & Telemetry Dashboard](docs/screenshots/analytics-dashboard.png) | `analytics-dashboard.png` | FinOps KPIs, latency/token/cost telemetry, the governance audit table, and PDF export controls. |
+
+### Downloadable client reports
+
+| Downloadable report | Screenshot | Filename | What it contains |
+| --- | --- | --- | --- |
+| **Audit Execution Trace PDF** | ![Audit Execution Trace PDF](docs/screenshots/audit-report-pdf.png) | `audit-report-pdf.png` | Per-tenant execution trace and step audit log with latency, tokens, cost, PII-redaction, and approval events for compliance review. |
+| **Executive Compliance Report PDF** | ![Executive Compliance Report PDF](docs/screenshots/compliance-report-pdf.png) | `compliance-report-pdf.png` | Executive governance summary: PII shield status, HITL pause counts, spend/token totals, and audit events. |
+
+Both PDFs are served by `GET /api/v1/audit/export/pdf` with the user's JWT and filtered to the token's tenant. The console's **Audit PDF** button saves `opsflow-audit-report.pdf`; the **Compliance PDF** button saves `opsflow-compliance-report.pdf`. The `/export/compliance-pdf` fpdf2 endpoint remains available for the executive-summary layout.
+
 ### Runtime flow (production control path)
 1. **JWT Auth + RBAC (demo-login):** The UI calls `POST /api/v1/auth/demo-login` with the selected tenant and role (`support_agent` / `finance_admin`), stores the signed JWT, and sends `Authorization: Bearer <token>` on every backend request. Tenant and role are resolved exclusively from verified JWT claims.
 2. **PII Redaction & Prompt Injection Guardrails:** Incoming message is scanned for PII and prompt-injection patterns before model execution; redaction counts are logged to audit traces.
@@ -141,6 +163,8 @@ flowchart LR
 
 - `GET /api/v1/health` - service health (Postgres/Redis)
 - `POST /api/v1/auth/demo-login` - issue a JWT for a tenant + role (`support_agent` / `finance_admin`) for demo/testing
+- `POST /api/v1/auth/login` - exchange an email + password (and optional `tenant_id`) for a JWT via the demo credential store; returns the same `access_token` / `user` payload as `demo-login`
+- `GET /api/v1/audit/export/pdf` - tenant-scoped PDF compliance audit report generated from the audit log (Bearer JWT required; the console downloads it as `opsflow-audit-report.pdf` for Audit PDF and `opsflow-compliance-report.pdf` for Compliance PDF)
 - `POST /api/v1/agent/stream` - SSE agent execution (trace/approval/answer/metrics)
 - `GET /api/v1/agent/approvals` / `POST /api/v1/agent/approve` - HITL queue and approval actions (`finance_admin` required)
 - `POST /api/v1/rag/upload` - PDF upload persisted to shared volume + Celery ingestion (`processing`)
