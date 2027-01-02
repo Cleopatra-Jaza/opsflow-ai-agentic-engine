@@ -262,7 +262,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             >
               <span className="flex items-center gap-2.5">
                 {policyLoaded ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Upload className="w-4 h-4 text-pink-100" />}
-                <span className="font-medium">{policyLoaded ? "Policy Loaded" : "1-Click Load Policy PDF"}</span>
+                <span className="font-medium">{policyLoaded ? "Policy Loaded" : "Load Reference Policy"}</span>
               </span>
               {loading ? (
                 <span className="text-xs text-emerald-100/75 animate-pulse">Loading...</span>
@@ -274,7 +274,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
             <label className="flex items-center justify-between px-3.5 py-3 rounded-lg border border-emerald-500/20 bg-[#0b221a]/75 hover:bg-emerald-950/50 text-sm text-emerald-50/90 cursor-pointer transition-colors shadow-sm">
               <span className="flex items-center gap-2.5">
                 <Upload className="w-4 h-4 text-emerald-200/60" />
-                <span>Drag &amp; Drop PDF</span>
+                <span>Ingest Policy Document (.PDF)</span>
               </span>
               <span className="text-xs text-emerald-200/60">.pdf</span>
               <input type="file" accept=".pdf" className="sr-only" onChange={handleFileUpload} />
@@ -323,7 +323,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
 
           <div className="pt-4 border-t border-emerald-500/15">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">Active Policy Docs</span></h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">Indexed Knowledge Base</span></h3>
               <div className="flex items-center gap-2">
                 {isProcessing && <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />syncing</span>}
                 <button
@@ -390,7 +390,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
               className="w-full flex items-center justify-between mb-3 text-left"
               aria-expanded={demoScenariosOpen}
             >
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">1-Click Demo Scenarios</span></h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pink-400"><span className="inline-block mr-2 align-middle h-3 w-1 rounded-full bg-pink-500"></span><span className="tracking-tight">EXECUTIVE PLAYBOOKS</span></h3>
               {policyLoaded && <span className="text-xs font-medium text-yellow-300">Step 2 ready</span>}
               <span className="text-emerald-200/60 text-xs">{demoScenariosOpen ? "▾" : "▸"}</span>
             </button>
@@ -437,7 +437,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
           >
             <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               <Database className="w-3.5 h-3.5" />
-              <span className="tracking-tight">Live CRM</span>
+              <span className="tracking-tight">Connected CRM Accounts</span>
             </h2>
             <span className="text-emerald-200/60 text-xs">{liveCrmOpen ? "▾" : "▸"}</span>
           </button>

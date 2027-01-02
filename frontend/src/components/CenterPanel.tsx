@@ -362,8 +362,8 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
               <Sparkles className="w-7 h-7 text-pink-300" />
             </div>
             <div>
-              <div className="text-emerald-50 font-semibold text-lg mb-1">Ready for a live ops run</div>
-              <div className="text-xs text-emerald-100/75 leading-relaxed max-w-md">Use the guided flow on the left, or start with a quick prompt below. Answers stream here with evidence citations and execution traces.</div>
+              <div className="text-emerald-50 font-semibold text-lg mb-1">Autonomous Operations Workspace</div>
+              <div className="text-xs text-emerald-100/75 leading-relaxed max-w-md">Query indexed corporate policies, inspect customer accounts, or initiate governed workflows.</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
               {[

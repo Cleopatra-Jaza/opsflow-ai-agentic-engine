@@ -501,7 +501,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         <span className="tracking-tight">Human-in-the-Loop gate active.</span> Sensitive actions (refunds &gt; $500, outbound email) pause for operator approval.
       </div>
       <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#06140f]/95 backdrop-blur-xl px-3 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-100/75 mb-1.5">Execution Trace &amp; Cost Exports</div>
+        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-100/75 mb-1.5">Compliance &amp; Telemetry Reports</div>
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => { void handleExportAuditPdf(); }}

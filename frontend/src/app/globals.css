@@ -223,11 +223,30 @@
   from { stroke-dashoffset: 220; opacity: .2; }
   to { stroke-dashoffset: 0; opacity: 1; }
 }
+@keyframes orbDriftA {
+  0%,100% { transform: translate3d(0,0,0) scale(1); }
+  33% { transform: translate3d(4vw,6vh,0) scale(1.12); }
+  66% { transform: translate3d(-3vw,-4vh,0) scale(0.95); }
+}
+@keyframes orbDriftB {
+  0%,100% { transform: translate3d(0,0,0) scale(1); }
+  33% { transform: translate3d(-6vw,5vh,0) scale(1.08); }
+  66% { transform: translate3d(5vw,-6vh,0) scale(0.92); }
+}
+@keyframes ringPulse {
+  0% { transform: scale(0.9); opacity: .35; }
+  50% { transform: scale(1.15); opacity: .9; }
+  100% { transform: scale(0.9); opacity: .35; }
+}
 @keyframes hitlPulse {
   0% { box-shadow: 0 0 0 0 rgba(236,72,153,0.55), 0 0 18px rgba(236,72,153,0.35); }
   70% { box-shadow: 0 0 0 10px rgba(236,72,153,0), 0 0 28px rgba(236,72,153,0.45); }
   100% { box-shadow: 0 0 0 0 rgba(236,72,153,0), 0 0 0 rgba(236,72,153,0); }
 }
+.animate-orb { animation: orbDriftA 18s ease-in-out infinite; }
+.animate-orb-delay { animation: orbDriftB 22s ease-in-out infinite; }
+.animate-ring { animation: ringPulse 7s ease-in-out infinite; }
+.animate-ring-delay { animation: ringPulse 9s ease-in-out infinite reverse; }
 .hitl-highlight {
   animation: hitlPulse 1.2s ease-out 2;
   border-radius: 0.75rem;

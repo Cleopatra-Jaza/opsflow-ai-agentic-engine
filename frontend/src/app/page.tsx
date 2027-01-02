@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/Header";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
+import LandingIntro from "@/components/LandingIntro";
 import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
 import RightPanel from "@/components/RightPanel";
@@ -33,6 +34,7 @@ export default function Page() {
   const [approvalTrigger, setApprovalTrigger] = useState<ApprovalTrigger>(null);
   const [role, setRole] = useState<UserRole>("admin");
   const [view, setView] = useState<"console" | "dashboard">("console");
+  const [showLanding, setShowLanding] = useState(true);
 
   useEffect(() => {
     setRole(getUserRole());
@@ -67,7 +69,11 @@ export default function Page() {
 
   return (
     <div className="flex flex-col h-full bg-transparent">
-      <Header view={view} onViewChange={setView} />
+      {showLanding ? (
+        <LandingIntro onEnter={() => setShowLanding(false)} />
+      ) : (
+      <>
+      <Header view={view} onViewChange={setView} onBackToLanding={() => setShowLanding(true)} />
 
       {view === "dashboard" ? (
         <main className="flex-1 min-h-0 overflow-hidden p-3 pt-0">
@@ -157,6 +163,8 @@ export default function Page() {
         content={activeCitation?.content ?? ""}
         rerankScore={activeCitation?.rerankScore ?? 0}
       />
+      </>
+      )}
     </div>
   );
 }

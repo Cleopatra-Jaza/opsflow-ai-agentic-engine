@@ -87,7 +87,7 @@ function ViewSwitcher({ view, onChange }: { view: "console" | "dashboard"; onCha
   );
 }
 
-export default function Header({ view = "console", onViewChange }: { view?: "console" | "dashboard"; onViewChange?: (v: "console" | "dashboard") => void }) {
+export default function Header({ view = "console", onViewChange, onBackToLanding }: { view?: "console" | "dashboard"; onViewChange?: (v: "console" | "dashboard") => void; onBackToLanding?: () => void }) {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetLoading, setResetLoading] = useState(false);
@@ -214,10 +214,15 @@ export default function Header({ view = "console", onViewChange }: { view?: "con
               <Activity className="w-4 h-4 text-pink-300 drop-shadow-[0_0_10px_rgba(236,72,153,0.55)]" />
             </div>
             <div className="min-w-0 hidden sm:block">
-              <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onBackToLanding}
+                title="Back to Overview"
+                className="group flex items-center gap-2 rounded-lg transition-opacity hover:opacity-90"
+              >
                 <span className="font-semibold text-[15px] text-emerald-50 tracking-tight">OpsFlow AI</span>
                 <span className="text-[10px] font-semibold bg-pink-500/15 text-pink-200 px-1.5 py-0.5 rounded-md border border-pink-400/35 shadow-[0_0_18px_rgba(236,72,153,0.16),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl tracking-tight">Agentic Engine</span>
-              </div>
+              </button>
             </div>
             <ViewSwitcher view={view} onChange={(next) => onViewChange?.(next)} />
           </div>
