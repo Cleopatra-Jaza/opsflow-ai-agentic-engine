@@ -2,7 +2,7 @@
 
 import { BellRing, Bot, CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Clock3, DollarSign, Download, Lock, Radio, ShieldAlert, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { exportAuditPdf, exportCompliancePdf, getApprovals, getIntegrationStatus, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
+import { exportAuditPdf, getApprovals, getIntegrationStatus, getTraces, getUserRole, ROLE_EVENT, type ApprovalItem, type TraceEntry, type UserRole } from "@/lib/api";
 import Card3D from "@/components/Card3D";
 
 function RiskBadge() {
@@ -229,19 +229,27 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
     URL.revokeObjectURL(url);
   }, [approvals, latestRunLatency, sessionCost, sessionTokens, traces]);
 
+  const [exporting, setExporting] = useState<"audit" | "compliance" | null>(null);
+
   const handleExportAuditPdf = useCallback(async () => {
+    setExporting("audit");
     try {
       await exportAuditPdf();
     } catch (e) {
       alert(e instanceof Error ? e.message : "Failed to export audit PDF");
+    } finally {
+      setExporting(null);
     }
   }, []);
 
   const handleExportCompliancePdf = useCallback(async () => {
+    setExporting("compliance");
     try {
-      await exportCompliancePdf();
+      await exportAuditPdf("opsflow-compliance-report.pdf");
     } catch (e) {
       alert(e instanceof Error ? e.message : "Failed to export compliance PDF");
+    } finally {
+      setExporting(null);
     }
   }, []);
 
@@ -508,19 +516,23 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => { void handleExportAuditPdf(); }}
-            className="obs-btn-glass px-2 py-1.5 text-xs font-medium whitespace-nowrap"
+            disabled={exporting !== null}
+            aria-busy={exporting === "audit"}
+            className="obs-btn-glass px-2 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
             title="Download detailed Execution Trace & Audit Log PDF"
           >
             <Download className="w-3.5 h-3.5 text-white/60" />
-            Audit PDF
+            {exporting === "audit" ? "Generating..." : "Audit PDF"}
           </button>
           <button
             onClick={() => { void handleExportCompliancePdf(); }}
-            className="obs-btn-primary px-2 py-1.5 text-xs font-medium whitespace-nowrap"
+            disabled={exporting !== null}
+            aria-busy={exporting === "compliance"}
+            className="obs-btn-primary px-2 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
             title="Download Executive Compliance & Governance Summary PDF"
           >
             <Download className="w-3.5 h-3.5" />
-            Compliance PDF
+            {exporting === "compliance" ? "Generating..." : "Compliance PDF"}
           </button>
         </div>
       </div>
