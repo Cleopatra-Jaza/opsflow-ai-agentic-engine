@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/Header";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
+import GovernanceCore3D from "@/components/GovernanceCore3D";
 import LandingIntro from "@/components/LandingIntro";
 import LeftPanel from "@/components/LeftPanel";
 import CenterPanel from "@/components/CenterPanel";
@@ -76,8 +77,13 @@ export default function Page() {
       <Header view={view} onViewChange={setView} onBackToLanding={() => setShowLanding(true)} />
 
       {view === "dashboard" ? (
-        <main className="flex-1 min-h-0 overflow-hidden p-3 pt-0">
-          <AnalyticsDashboard />
+        <main className="relative flex-1 min-h-0 overflow-hidden p-3 pt-0">
+          <div className="pointer-events-none absolute inset-0 z-0 opacity-25">
+            <GovernanceCore3D />
+          </div>
+          <div className="relative z-10 h-full">
+            <AnalyticsDashboard />
+          </div>
         </main>
       ) : (
       <main className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)_320px] xl:grid-cols-[310px_minmax(0,1.4fr)_340px] gap-3 p-3 pt-0 perspective-1000">

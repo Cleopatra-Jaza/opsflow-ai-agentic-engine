@@ -3,6 +3,7 @@
 import { Check, LockKeyhole, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import Card3D from "@/components/Card3D";
+import GovernanceCore3D from "@/components/GovernanceCore3D";
 import LoginModal from "@/components/LoginModal";
 
 type PipelineStep = { title: string; detail: string };
@@ -50,8 +51,10 @@ export default function LandingIntro({ onEnter }: { onEnter: () => void }) {
         <div className="grid-floor__scan" />
       </div>
 
+      <GovernanceCore3D />
+
       <div
-        className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center px-6 py-16 text-center sm:py-20 transition-all duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+        className="relative mx-auto z-10 flex min-h-screen w-full max-w-5xl flex-col items-center px-6 py-16 text-center sm:py-20 transition-all duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
         style={{
           transform: launching ? "scale(0.97) translateZ(-40px)" : "scale(1) translateZ(0)",
           opacity: launching ? 0 : 1,

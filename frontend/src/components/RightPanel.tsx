@@ -256,7 +256,7 @@ export default function RightPanel({ onApprovalAction }: { onApprovalAction?: (t
   const costSeries = (latestRuns.length ? [...latestRuns].reverse().map((t) => Number((t.estimated_cost_usd || 0) * 1000)) : [0, 0, 0, 0, 0, 0]).slice(-8); // milli-USD for visible shape
 
   return (
-    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full min-w-0 rounded-2xl border border-white/[0.08] bg-[#0C1018]/70 backdrop-blur-xl backdrop-saturate-150 overflow-hidden">
+    <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex flex-col h-full min-w-0 rounded-2xl border border-white/[0.08] bg-[#0C1018]/80 backdrop-blur-xl backdrop-saturate-150 overflow-hidden">
       <div className="glow-layer" />
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 space-y-4">
         <section

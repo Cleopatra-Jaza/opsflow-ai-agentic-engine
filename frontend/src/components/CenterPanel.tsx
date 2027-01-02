@@ -1,5 +1,6 @@
 ﻿"use client";
 import Card3D from "@/components/Card3D";
+import GovernanceCore3D from "@/components/GovernanceCore3D";
 
 import { ArrowRight, Bot, CheckCircle2, Clock, Loader2, RefreshCw, Search, ShieldAlert, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -296,7 +297,10 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
   return (
     <div onMouseMove={onHoverGlow} className="cursor-glow lux-panel lux-noise flex-1 min-w-0 flex flex-col h-full rounded-2xl border border-white/[0.08] bg-[#0C1018]/70 backdrop-blur-xl backdrop-saturate-150 relative overflow-hidden">
       <div className="glow-layer" />
-      <div className="px-4 py-3 obs-divider bg-white/[0.03] backdrop-blur-xl flex items-center justify-between gap-3 flex-wrap">
+      <div className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-700 ${messages.length > 0 ? "opacity-35" : "opacity-65"}`}>
+        <GovernanceCore3D isStreaming={streaming} />
+      </div>
+      <div className="relative z-10 px-4 py-3 obs-divider bg-white/[0.03] backdrop-blur-xl flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="relative w-9 h-9 shrink-0">
             <div className={`absolute inset-0 rounded-full blur-md transition-opacity duration-500 ${streaming ? "opacity-100 bg-white/20 animate-pulse" : "opacity-30 bg-white/10"}`} />
@@ -333,7 +337,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         </button>
       </div>
 
-      <div className="px-4 py-2.5 obs-divider bg-white/[0.02] overflow-x-auto overflow-y-hidden backdrop-blur-xl">
+      <div className="relative z-10 px-4 py-2.5 obs-divider bg-white/[0.02] overflow-x-auto overflow-y-hidden backdrop-blur-xl">
         <div className="flex items-center min-w-max">
           {pipeline.map((step, i) => {
             const isActive = step.state === "active";
@@ -356,7 +360,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4" ref={scrollRef}>
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4" ref={scrollRef}>
         {messages.length === 0 && !streaming && (
           <div className="obs-surface-subtle tilt-3d rounded-2xl border border-white/[0.10] p-6 text-sm text-white/60 animate-fade-slide-up flex flex-col items-center justify-center text-center min-h-[50vh] gap-5">
             <div className="w-14 h-14 rounded-2xl bg-white/[0.05] border border-white/[0.12] flex items-center justify-center shadow-[0_0_32px_rgba(255,255,255,0.06)]">
@@ -376,7 +380,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
                 <button
                   type="button"
                   onClick={() => { setInput(p.prompt); void startStream(p.prompt); }}
-                  className="obs-btn-glass tilt-3d group flex flex-col items-start gap-2 rounded-xl p-4 text-left animate-card-in"
+                  className="bg-[#0C1018]/75 backdrop-blur-xl border-white/[0.10] tilt-3d group flex flex-col items-start gap-2 rounded-xl p-4 text-left animate-card-in"
                 >
                   <span className="text-2xl">{p.icon}</span>
                   <span className="text-sm font-semibold text-white/90">{p.title}</span>
@@ -421,7 +425,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
             }
             return (
               <div key={idx} className="flex justify-end">
-                <div className="animate-fade-slide-up max-w-[92%] xl:max-w-[86%] min-w-0 animate-card-in rounded-2xl rounded-br-md bg-white/[0.06] border border-white/[0.10] backdrop-blur-xl px-4 py-3 text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words [overflow-wrap:anywhere] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.14)] transition-colors duration-300 hover:border-white/[0.18]">
+                <div className="animate-fade-slide-up max-w-[92%] xl:max-w-[86%] min-w-0 animate-card-in rounded-2xl rounded-br-md bg-[#0C1018]/75 border border-white/[0.10] backdrop-blur-xl px-4 py-3 text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words [overflow-wrap:anywhere] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_20px_rgba(0,0,0,0.14)] transition-colors duration-300 hover:border-white/[0.18]">
                   {msg.content}
                 </div>
               </div>
@@ -433,7 +437,7 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
               <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.12] flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
                 <Bot className="w-4 h-4 text-white/70" />
               </div>
-              <div className="animate-fade-slide-up flex-1 min-w-0 max-w-full overflow-hidden animate-card-in rounded-2xl rounded-tl-md bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl backdrop-saturate-150 px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:border-white/[0.14] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_14px_28px_rgba(0,0,0,0.22)]">
+              <div className="animate-fade-slide-up flex-1 min-w-0 max-w-full overflow-hidden animate-card-in rounded-2xl rounded-tl-md bg-[#0C1018]/75 border border-white/[0.10] backdrop-blur-xl px-4 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:border-white/[0.14] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_14px_28px_rgba(0,0,0,0.22)]">
                 <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
                   <RichAssistantContent content={msg.content} />
                 </div>
@@ -495,9 +499,9 @@ export default function CenterPanel({ onApprovalRequired, externalPrompt, onExte
         )}
       </div>
 
-      <div className="px-4 py-3 obs-divider bg-white/[0.03] backdrop-blur-xl">
+      <div className="relative z-10 px-4 py-3 obs-divider bg-white/[0.03] backdrop-blur-xl">
         <form onSubmit={handleSend} className="flex items-end gap-2 min-w-0">
-          <div className="flex-1 min-w-0 rounded-xl bg-[#0C1018] border border-white/[0.10] focus-within:border-white/[0.25] transition-colors duration-300">
+          <div className="flex-1 min-w-0 rounded-xl bg-[#0C1018]/75 backdrop-blur-xl border border-white/[0.10] focus-within:border-white/[0.25] transition-colors duration-300">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}

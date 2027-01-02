@@ -251,7 +251,7 @@ export default function LeftPanel({ onSendMessage, onLoadDemo }: LeftPanelProps)
   const isProcessing = documents.some((d) => d.status === "processing");
 
   return (
-    <aside className="flex flex-col h-full border-r border-white/[0.08] bg-[#0C1018]/70 backdrop-blur-xl overflow-hidden">
+    <aside className="flex flex-col h-full border-r border-white/[0.08] bg-[#0C1018]/80 backdrop-blur-xl overflow-hidden">
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         <section className="space-y-3">
           <div className="space-y-2">
