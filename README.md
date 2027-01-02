@@ -8,6 +8,11 @@
 [![Redis](https://img.shields.io/badge/Redis-Cache_&_Rate_Limit-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-1--Command_Deploy-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
+[![Live Interactive Demo](https://img.shields.io/badge/Live_Interactive_Demo-Cloud_Demo_Mode-059669?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.app)
+
+> **Live Interactive Demo — Cloud Demo Mode**
+> Open the hosted Vercel frontend: **https://vercel.app**. It runs as a standalone interactive preview with simulated RAG, JWT RBAC, and HITL approvals — no backend required — so you can explore the console, login flows, approvals, and exports immediately. For full backend execution (real retrieval/LLM calls, audit records, and PDF exports), use the **1-Command Docker Quickstart** below.
+
 OpsFlow AI is an enterprise-grade agentic operations engine built for US & UK organizations that need AI automation with financial controls, compliance evidence, and human accountability. It combines policy-grounded RAG, stateful LangGraph workflows, and zero-trust approval gates to automate support and operations workflows without sacrificing governance.
 
 ## Executive Summary (Business ROI)
